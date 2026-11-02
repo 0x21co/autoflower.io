@@ -8,6 +8,8 @@ auch Folgen außerhalb der Software haben. Bitte melde Lücken verantwortungsvol
 **Bitte kein öffentliches Issue.** Nutze stattdessen die vertrauliche Meldung auf GitHub:
 im Repository unter **Security → Report a vulnerability**
 (<https://github.com/0x21co/autoflower.io/security/advisories/new>).
+Steht dieser Weg nicht zur Verfügung, schreibe eine E-Mail an **mail@0x21.co** mit dem Betreff
+„AutoFlower Sicherheit". Bitte beschreibe das Problem darin, ohne es vorab öffentlich zu machen.
 
 Schreibe, was betroffen ist (Version oder Commit, Komponente), wie man das Problem
 nachstellt und welche Auswirkung du erwartest. Ich bestätige den Eingang in der Regel binnen
