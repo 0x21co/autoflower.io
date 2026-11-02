@@ -1,0 +1,255 @@
+/* Grow Companion UX layer (UX-001 ff.).
+ *
+ * Absichtlich als eigene Schicht über globals.css: die bestehende Slash-Designbasis bleibt
+ * unangetastet, während die neue Produktarchitektur iterativ ausgerollt werden kann.
+ */
+
+.eyebrow {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.setup-nudge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-container-low);
+}
+.setup-nudge > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.setup-nudge span {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* Messwerte je Zone (WP-164, Zonen-Akkordeon seit WP-331). Ueber jeder Reihe steht ihr
+   Ort; bei mehreren Zonen steht standardmaessig nur eine offen (die mit einer
+   Auffaelligkeit, sonst die erste), der Rest per Klick auf die Kopfzeile aufklappbar. */
+.home-zones {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.home-zone {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0 16px;
+  background: var(--surface-container-low);
+}
+.home-zone[open] {
+  padding-bottom: 14px;
+}
+
+.home-zones-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--border-accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.home-zones-empty div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.home-zones-empty span {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.section-heading h2,
+.card .section-heading h2 {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 24px;
+}
+.section-heading > a {
+  flex: 0 0 auto;
+  margin-top: 7px;
+  font-size: 13px;
+}
+
+.chart.compact .chart-legend {
+  margin-top: 8px;
+}
+.chart.compact .axis {
+  font-size: 11px;
+}
+
+.empty-state {
+  max-width: 680px;
+  margin: 9vh auto 0;
+  padding: 36px;
+}
+.empty-state h1 {
+  margin: 0 0 12px;
+  color: var(--text-strong);
+  font-family: var(--font-display);
+  font-size: 38px;
+  font-weight: 400;
+}
+.button-link {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
+  text-decoration: none;
+}
+.button-link.primary {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.button-link:hover {
+  text-decoration: none;
+}
+.compact-empty p {
+  margin-top: 0;
+}
+
+.insight-evidence {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+  margin: 0 0 16px;
+}
+.insight-evidence > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+}
+.insight-evidence dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+.insight-evidence dd {
+  margin: 0;
+  color: var(--text-strong);
+  font-family: var(--font-body);
+  font-size: 13px;
+}
+
+@media (max-width: 860px) {
+  body {
+    padding-bottom: calc(74px + env(safe-area-inset-bottom));
+  }
+  .app {
+    display: block;
+  }
+  .sidebar {
+    position: fixed;
+    z-index: 100;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    top: auto;
+    display: block;
+    width: auto;
+    height: calc(68px + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    padding: 0 0 env(safe-area-inset-bottom);
+    border: 0;
+    border-top: 1px solid var(--border);
+    background: color-mix(in srgb, var(--surface) 96%, transparent);
+    backdrop-filter: blur(12px);
+    overflow: visible;
+  }
+  .sidebar-brand,
+  .sidebar-status,
+  .sidebar > .language-choice,
+  .sidebar-footer {
+    display: none !important;
+  }
+  .sidebar-nav {
+    display: grid;
+    height: 100%;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0;
+  }
+  .sidebar-nav a {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 6px 2px 5px;
+    border: 0;
+    border-radius: 0;
+    font-size: 10px;
+  }
+  .sidebar-nav a span:last-child {
+    display: block;
+    overflow: hidden;
+    max-width: 100%;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sidebar-nav a svg {
+    width: 20px;
+    height: 20px;
+  }
+  .sidebar-nav a[aria-current="page"] {
+    border: 0;
+    background: transparent;
+    color: var(--primary);
+  }
+  .sidebar-nav a[aria-current="page"] svg {
+    color: var(--primary);
+  }
+  .main-area {
+    width: 100%;
+  }
+  .shell {
+    padding-bottom: 20px;
+  }
+  .setup-nudge {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .home-zones-empty {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 520px) {
+  .section-heading h2,
+  .card .section-heading h2 {
+    font-size: 21px;
+  }
+}

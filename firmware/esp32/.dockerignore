@@ -1,0 +1,5 @@
+# Der native Test (Dockerfile.native) braucht nur core/ und test/ — .pio/ ist der
+# Hardware-Build (PlatformIO), oft mehrere hundert MB und manchmal root-eigen (WP-093-Fall:
+# ein `docker run ... pio run` als root schreibt hier root:700-Verzeichnisse, die der
+# COPY-Kontext dann nicht lesen kann und den Build mit "permission denied" abbricht).
+.pio/

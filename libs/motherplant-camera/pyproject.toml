@@ -1,0 +1,52 @@
+# Der gemeinsame V4L2-Kern (CAMERA_EDGE_NODE.md §26).
+#
+# **Ein eigenes Paket und nicht noch ein Verzeichnis unter `backend/`.** Es hat zwei
+# Abnehmer mit verschiedenen Laufzeiten: das Backend laeuft mit Quellwurzel `/app`
+# (ADR-0006, kein `pip install`), der Camera Edge Node ist eine eigenstaendige
+# Installation auf einem Raspberry Pi. Nur ein installierbares Paket bedient beide, ohne
+# dass eine Seite die Verzeichnisstruktur der anderen kennen muss.
+#
+# **Keine Abhaengigkeiten, und das ist Absicht.** Der Kern spricht ueber `v4l2-ctl` mit
+# der Kamera — dieselbe Entscheidung wie im Treiber, aus dem er stammt: ein
+# Systemwerkzeug statt einer kompilierten Python-Abhaengigkeit (kein `opencv-python`).
+# Damit ist er auf Raspberry Pi OS Lite ohne Compiler installierbar.
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "motherplant-camera"
+version = "0.1.0"
+description = "V4L2-Kern fuer USB-/UVC-Kameras: Identitaet, Aufnahme, Steuerungen"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.setuptools]
+packages = ["motherplant_camera"]
+
+# Typangaben mitliefern: der Edge Node installiert das Paket, und ohne diesen Marker
+# behandelt mypy es dort als untypisiert.
+[tool.setuptools.package-data]
+motherplant_camera = ["py.typed"]
+
+# **Dieselben Regeln wie das Backend, und das ist keine Kosmetik.**
+# `docker/docker-compose.yml` haengt dieses Paket als `/app/motherplant_camera` neben
+# `core` und `media` ein — `scripts/check.sh lint` prueft es also mit der Konfiguration
+# aus `backend/pyproject.toml` mit. Ohne diese Sektion gaelte hier die Voreinstellung
+# (Zeilenlaenge 88), und `ruff format` haette zwei Meinungen ueber dieselbe Datei: die
+# Testreihe des Pakets waere gruen und das Qualitaetsgate rot.
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "UP", "B", "C4", "SIM", "RUF", "T20", "BLE", "SLF"]
+allowed-confusables = ["–", "—", "×", "’", "·", "„"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unreachable = true
+mypy_path = "."
+explicit_package_bases = true
+namespace_packages = true

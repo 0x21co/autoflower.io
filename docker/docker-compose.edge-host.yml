@@ -1,0 +1,77 @@
+# Kante: ein nginx, das schon auf der Maschine laeuft (ADR-0025, WP-190).
+#
+# **Fuer eine Maschine, die nicht uns allein gehoert.** Auf `<VPS-IP>` stehen die
+# Website und weitere Anwendungen hinter einem System-nginx, und der hat 80 und 443. Ein
+# zweiter Proxy daneben kann sie nicht bekommen; **also ist der vorhandene die Kante.**
+#
+# Der Unterschied zur Container-Kante ist genau eine Zeile: das Frontend bekommt einen
+# Port auf **127.0.0.1**, und das nginx des Hosts leitet dorthin weiter.
+#
+# **Warum 127.0.0.1 und nicht 0.0.0.0** — das ist keine Formalie. Ein Frontend auf der
+# oeffentlichen Adresse waere unverschluesselt und ohne den `default_server`-Riegel
+# erreichbar, also ein zweiter Weg in die Anlage eines Kunden, den niemand gemeint hat.
+# Die Vorgabe in `docker-compose.yml` ist `BIND_ADDRESS`, und die steht auf 127.0.0.1;
+# hier wird sie **fest** gesetzt, damit eine `.env` sie nicht versehentlich aufmacht.
+#
+# **Was dabei verloren geht, gehoert benannt:** die Netztrennung zwischen den Instanzen
+# bleibt (jede hat ihr eigenes Docker-Netz), aber ein Prozess auf dem Host kann jedes
+# Frontend auf 127.0.0.1 erreichen — auch die anderen Anwendungen, die dort laufen. Auf
+# einer Maschine, die nur Kunden traegt, ist die Container-Kante darum die bessere Wahl.
+
+services:
+  frontend:
+    ports: !override
+      - "127.0.0.1:${FRONTEND_PORT:?FRONTEND_PORT muss gesetzt sein (scripts/instance.sh)}:3000"
+
+  backend:
+    # **Nur fuer die Live-Ansicht der Kamera** (WP-261/ADR-0031), sonst bleibt der
+    # normale Weg ueber das Frontend bestehen. Next.js' eingebauter Rewrite-Proxy reisst
+    # eine lang offene, aber inaktive Antwort verfrueht ab — fuer den nie endenden
+    # `multipart/x-mixed-replace`-Kamerastrom (ADR-0030) traf das jede Anfrage, nicht nur
+    # gelegentlich. `docker/proxy/site-host.conf.template` schickt darum genau einen
+    # Pfad (`/api/v1/cameras/*/stream`) direkt hierher, alles andere weiterhin ans
+    # Frontend.
+    #
+    # **Eine eigene Variable, nicht `BACKEND_PORT`.** Die heisst schon etwas anderes: die
+    # Vorgabe `8000` fuer eine einzelne, lokale Installation (`.env.example`). Jede neue
+    # Kundeninstanz kopiert diese Vorgabe unveraendert — mit demselben Namen haetten auf
+    # dieser Maschine irgendwann zwei Instanzen denselben Port 8000 haben wollen.
+    ports: !override
+      - "127.0.0.1:${STREAM_BACKEND_PORT:?STREAM_BACKEND_PORT muss gesetzt sein (scripts/instance.sh)}:8000"
+
+  mqtt:
+    # **Die Zertifikate der Maschine**, nicht die eines Compose-Projekts (WP-214). Bei der
+    # Host-Kante verwaltet certbot sie unter `/etc/letsencrypt`; ein `external`-Volume gibt
+    # es hier nicht, und der Verweis darauf brach jeden Compose-Aufruf ab.
+    #
+    # **Ein Bind-Mount, schreibgeschuetzt.** Der ganze Baum, weil `live/<name>/` nur
+    # Verweise auf `archive/<name>/` enthaelt — ein Mount nur auf `live` ergaebe Symlinks
+    # ins Leere.
+    #
+    # ── Der Weg von aussen zum Broker (WP-222) ───────────────────────────────────
+    #
+    # **An dieser Kante ein veroeffentlichter Port, kein SNI-Router.** Hier stand der
+    # Hinweis, der Broker sei von aussen nicht erreichbar — und genau das war er: ein
+    # Node bekam `<hostname>:8883` aufs Board geschrieben und fand niemanden (WP-219).
+    #
+    # **Warum nicht `stream` + `ssl_preread` wie im Kantenproxy** (WP-211): das nginx
+    # dieser Maschine hat gar keinen `stream`-Block — `/etc/nginx/nginx.conf` bindet nur
+    # `conf.d/*.conf` und `sites-enabled/*` ein, und beide liegen **innerhalb** von
+    # `http`. Ein Stream-Router waere ein Eingriff in die Hauptkonfiguration einer
+    # Maschine, auf der fremde Websites laufen; ein fehlgeschlagener Reload nimmt sie
+    # mit. Ein veroeffentlichter Port kostet nginx nichts und ist einzeln ruecknehmbar.
+    #
+    # **Der Preis, und er gehoert genannt:** ein Port je Instanz. Mit einer zweiten
+    # Instanz auf dieser Maschine braucht die zweite 8884 — das ist genau, was WP-211 mit
+    # SNI vermeiden wollte, und an der Container-Kante bleibt es dabei. Wer hier mehr als
+    # eine Instanz betreibt, holt den Stream-Router nach (WP-206).
+    #
+    # **Der Broker haelt sein Zertifikat selbst** (`entrypoint.sh`, `MQTT_TLS_DIR`), also
+    # steht hinter diesem Port TLS und kein Klartext.
+    ports:
+      - "8883:8883"
+    environment:
+      MOTHERPLANT_EDGE_OVERLAY: host
+      MQTT_TLS_DIR: /mosquitto/le/live/${PUBLIC_HOSTNAME:?PUBLIC_HOSTNAME muss gesetzt sein}
+    volumes:
+      - /etc/letsencrypt:/mosquitto/le:ro

@@ -1,0 +1,170 @@
+# AutoFlower Camera Edge Node (docs/CAMERA_EDGE_NODE.md §17).
+#
+# Wird von `scripts/install.sh` nach /etc/motherplant-camera-edge/config.yaml kopiert,
+# falls dort noch keine liegt. Eine bestehende Konfiguration wird **nie** ueberschrieben.
+#
+# Nach jeder Aenderung:
+#   sudo motherplant-camera-edge --config /etc/motherplant-camera-edge/config.yaml --check
+#   sudo systemctl restart motherplant-camera-edge
+
+cloud:
+  # Wohin die Bilder gehen. **Nur HTTPS** (§24) — `http://` wird abgelehnt, ausser mit
+  # `allow_plaintext: true`, und das ist ausschliesslich fuer einen Test gegen einen
+  # Ingest auf demselben Rechner gedacht.
+  #
+  # **Ein Platzhalter, der sich nicht aufloesen laesst — mit Absicht.** Hier stand einmal
+  # `https://cloud.motherplant.io`. Das sieht aus wie ein gueltiger Wert, ist aber keiner:
+  # jede Anlage hat ihren eigenen Namen (`site-001.`, `site-002.`, …) mit eigenem
+  # Zertifikat, und ein gemeinsamer Name waere beim naechsten Kunden falsch. Wer die Zeile
+  # uebersah, bekam einen DNS-Fehler statt einer Meldung, die sagt, was fehlt.
+  # Dieselbe Schreibweise benutzt der Block, den die Oberflaeche ausgibt.
+  url: "https://<Adresse dieser Anlage>"
+
+  # Wer der Node ist. Wird in AutoFlower angelegt (§18 Phase 1: Node, Node-Token,
+  # Kamera, Zuordnung Kamera -> Node).
+  node_id: "edge-growzelt-01"
+
+  # **Das Geheimnis steht nicht in dieser Datei.** Sie traegt Pfade und Aufloesungen und
+  # wird darum gern herumgeschickt; der Token liegt daneben, mit 0600 (§24). Der Dienst
+  # bricht beim Start ab, wenn die Datei fuer Gruppe oder alle lesbar ist.
+  token_file: "/etc/motherplant-camera-edge/node-token"
+
+camera:
+  # Die Kamera-ID **aus AutoFlower**, nicht ein Name, den man sich hier ausdenkt: die
+  # Cloud prueft, ob diese Kamera diesem Node zugeordnet ist (§16).
+  id: "cam-canopy"
+
+  # `v4l2` (echte USB-/UVC-Kamera) oder `simulation` (ohne Hardware, Spec §49).
+  driver: "v4l2"
+
+  # **Die stabile Kennung, nicht /dev/video0** (§8): Hersteller, Modell, Seriennummer,
+  # Knotennummer. Der Kernel vergibt die Geraetenummer beim Anstecken neu — die
+  # Seriennummer aendert sich nicht. Welche Kameras angeschlossen sind, zeigt:
+  #   motherplant-camera-edge --cameras
+  device_key: "046d:085e:7AC013F9:0"
+
+  # Ein fester Pfad bleibt als Ausweichweg erlaubt (§8), etwa zur Fehlersuche.
+  # device: "/dev/video0"
+
+  # Gemessen an einer Logitech BRIO: MJPG bis 4096x2160, 3840x2160 vorhanden. Was die
+  # eigene Kamera kann, zeigt `v4l2-ctl --list-formats-ext -d /dev/video0`.
+  width: 3840
+  height: 2160
+
+  # Verworfene Bilder vor der Aufnahme (§9.5). Eine frisch geoeffnete Webcam hat ihre
+  # Belichtung noch nicht eingeregelt; bei einem Intervall von Minuten kostet das
+  # Verwerfen nichts.
+  warmup_frames: 15
+
+  # Zeitgrenze fuer einen `v4l2-ctl`-Aufruf. 30 s statt der 10 s des Backend-Treibers:
+  # eine 4K-Aufnahme dauert rund 1,7 s, aber zwei unmittelbar aufeinanderfolgende laufen
+  # in `VIDIOC_REQBUFS: Device or resource busy` (am 2026-09-07 an einer BRIO am Pi 4
+  # gemessen). Im Stundenbetrieb kostet die hoehere Grenze nichts.
+  timeout_seconds: 30
+
+  # **Feste Bildeinstellungen — der Punkt, an dem §9.4 haengt.** Zwei Bilder
+  # verschiedener Tage sind nur vergleichbar, wenn Belichtung, Fokus und Weissabgleich
+  # gleich waren; fuer AI-Auswertung und Timelapse ist genau das die Voraussetzung.
+  #
+  # Die Automatikschalter gehen zuerst raus, in einem eigenen Aufruf — solange eine
+  # Automatik laeuft, lehnt `v4l2-ctl` den zugehoerigen Wert **ohne Fehler** ab. Darum
+  # kuemmert sich der Dienst; hier stehen nur die Werte.
+  #
+  # Welche Steuerungen die Kamera kennt und welche Bereiche sie haben:
+  #   v4l2-ctl -d /dev/video0 --list-ctrls-menus
+  #
+  # **Die Werte unten sind Startwerte, keine Wahrheit.** An einer BRIO im Zelt mit
+  # Vollbeleuchtung gemessen (mittlere Helligkeit 78 bei exposure 3, 158 bei 20, 190 bei
+  # 60). Der Fokus haengt am Abstand zwischen Kamera und Bestand und ist hier fast sicher
+  # falsch — am 2026-09-07 hat genau dieser uebernommene Startwert ein unscharfes Bild
+  # verursacht, das niemand einem Beispiel zugeordnet haette.
+  #
+  # **Seit WP-233 sind diese Werte nur noch der Anfang.** Sobald die Anlage
+  # Bildeinstellungen fuer diese Kamera fuehrt, holt der Dienst sie ab
+  # (`GET /api/v1/ingest/cameras/{id}/config`, ADR-0029) und benutzt sie statt der Werte
+  # hier. Einstellen also in der Oberflaeche; was hier steht, gilt, bis die Anlage etwas
+  # sagt — und wenn sie nicht erreichbar ist, gilt der zuletzt bekannte Stand.
+  controls:
+    auto_exposure: 1                 # 1 = Handbetrieb, 3 = Automatik (Werkseinstellung)
+    exposure_time_absolute: 20
+    gain: 0
+    focus_automatic_continuous: 0    # Autofokus findet auf Blattwerk keinen Anker
+    focus_absolute: 68
+    white_balance_automatic: 0
+    white_balance_temperature: 4600
+    brightness: 128
+
+capture:
+  # §9.1: Startwert, eine Aufnahme pro Stunde. Seit WP-547 nur noch die erste Vorgabe —
+  # sobald die Anlage fuer diese Kamera einen Takt fuehrt, gilt er statt dieser Zahl
+  # (`GET /api/v1/ingest/cameras/{id}/config`, dieselbe Quelle wie die Bildwerte unten).
+  # Einstellen also in der Oberflaeche; was hier steht, gilt nur, bis die Anlage etwas
+  # dazu sagt — oder wenn sie nicht erreichbar ist.
+  interval_minutes: 60
+
+  # Nachtruhe (§10, optional). Aus, weil eine Anlage mit Dauerlicht oder Infrarot keine
+  # hat und ein Schalter, der ungefragt Bilder unterdrueckt, der falsche Standard ist.
+  # Anfang einschliesslich, Ende ausschliesslich; das Fenster darf ueber Mitternacht
+  # gehen — das ist der Normalfall.
+  night_skip_enabled: false
+  # night_start: "22:00"
+  # night_end: "06:00"
+
+spool:
+  # Die persistente Warteschlange (§11). Uebersteht Prozessneustart und Reboot.
+  path: "/var/lib/motherplant-camera-edge/spool"
+  state_path: "/var/lib/motherplant-camera-edge/state"
+
+  # 5 GiB. Bei 1 MB je Aufnahme und einer Aufnahme pro Stunde reicht das fuer Monate
+  # Netzausfall — die Grenze ist gegen den Fehlerfall da, nicht gegen den Normalbetrieb.
+  max_bytes: 5368709120
+
+  # 0 = nicht nach Alter verwerfen. Aufnahmen sind Historie, kein Zwischenstand.
+  max_age_days: 0
+
+  # **Die Grenze, die den Rechner schuetzt** (§11.2): darunter wird nicht mehr
+  # geschrieben. Ein vollgelaufenes `/` nimmt alles mit, nicht nur diesen Dienst — dann
+  # ist auch kein `ssh` mehr da, mit dem man es aufraeumen koennte.
+  min_free_bytes: 536870912
+
+upload:
+  connect_timeout_seconds: 10
+  request_timeout_seconds: 60
+
+  # Zurueckweichen nach §21: 30 s, 60 s, 120 s … hoechstens 30 min, mit Streuung.
+  retry_initial_seconds: 30
+  retry_max_seconds: 1800
+
+  # Wie viele Aufnahmen ein Durchlauf hoechstens nachholt. Alle in einem Zug zu senden
+  # blockierte den Dienst, und in dieser Zeit faellt die naechste Aufnahme aus.
+  max_batch: 12
+
+heartbeat:
+  # §22: empfohlen, nicht zwingend. Ohne ihn ist eine Kamera, die seit drei Tagen nichts
+  # liefert, nicht von einer zu unterscheiden, die nichts liefern soll.
+  enabled: true
+  interval_minutes: 5
+
+# Live-Ansicht (WP-450, ADR-0034). Optional — die Vorgaben gelten, wenn der Abschnitt fehlt.
+# Ein Live-Bild soll schnell sein, nicht das beste: eigene, kleine Werte statt der
+# 4K-Aufnahme oben. Der Takt gilt nur, solange jemand die Ansicht offen hat.
+live:
+  width: 1280
+  height: 720
+  warmup_frames: 3
+  tick_seconds: 1.0
+
+# Kamera-Zeile in der Anlage, fuer die `ptz` unten gilt (WP-548) — faellt meist mit
+# `camera.id` oben zusammen, wenn dieser Pi genau diese Kamera auch aufnimmt (z. B. eine
+# OBSBOT Tail Air per USB/UVC). Pflicht, sobald `ptz.enabled` an ist.
+# remote_camera_id: "cam-tail-air"
+
+# PTZ-Relais (WP-548). Optional, aus wenn der Abschnitt fehlt oder `enabled: false` —
+# die meisten Edge-Kameras koennen nicht schwenken. `visca_host` ist die Kamera **im
+# LAN dieses Pi** (z. B. eine OBSBOT Tail Air), nicht die Cloud: der Node haelt die
+# Verbindung zur Kamera, das Backend sieht sie nie (§20). Die VISCA-Bytefolgen sind noch
+# nicht an echter Hardware gegengeprueft — siehe `motherplant_edge/ptz.py`.
+# ptz:
+#   enabled: true
+#   visca_host: "192.168.1.50"
+#   visca_port: 52381

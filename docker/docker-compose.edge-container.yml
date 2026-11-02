@@ -1,0 +1,65 @@
+# Kante: ein eigener nginx im Container (ADR-0025, WP-184).
+#
+# **Fuer eine Maschine, auf der 80 und 443 frei sind.** Der Proxy laeuft als eigenes
+# Compose-Projekt (`docker/proxy/`) und wird in das Netz jeder Instanz gehaengt.
+#
+# Die Alternative ist `docker-compose.edge-host.yml` — fuer eine Maschine, auf der schon
+# ein nginx steht. `scripts/instance.sh` waehlt anhand von `instanzen/EDGE`.
+
+services:
+  frontend:
+    # **Kein veroeffentlichter Port.** Die Instanz ist ausschliesslich ueber den
+    # Kantenproxy erreichbar. Ein Port auf dem Host waere ein zweiter Weg hinein, an dem
+    # weder TLS noch der `default_server`-Riegel haengen — und er waere sofort da, ohne
+    # dass jemand ihn gemeint haette.
+    ports: !override []
+    networks:
+      default:
+        aliases:
+          # **Der Alias steht im *eigenen* Netz der Instanz, nicht in einem gemeinsamen.**
+          #
+          # Der erste Entwurf hatte ein gemeinsames Kantennetz, in dem alle Frontends
+          # hingen. Der Testlauf am 2026-09-06 hat gezeigt, warum das keine Grenze ist:
+          # das Frontend leitet `/api/*` containerintern an sein Backend weiter
+          # (WP-016b). Wer also `http://site-002-frontend:3000/api/v1/...` aufrufen kann,
+          # spricht mit dem Backend von site-002 — die Anmeldung steht davor, aber der
+          # **Netzweg** ist offen, und genau den soll „eine Instanz je Kunde" (ADR-0025)
+          # zumachen. Ein uebernommener Container eines Kunden haette Reichweite zu allen
+          # anderen gehabt.
+          #
+          # Jetzt sieht keine Instanz eine andere. Der Proxy wird von
+          # `scripts/instance.sh` in **jedes** Instanznetz gehaengt; er ist der einzige,
+          # der alle sieht. Der Alias muss trotzdem eindeutig sein, denn aus seiner Sicht
+          # liegen alle Namen nebeneinander — hiesse jeder Dienst `frontend`, entschiede
+          # Dockers DNS bei jeder Anfrage neu, welchen er meint.
+          - ${INSTANZ:?INSTANZ muss gesetzt sein (scripts/instance.sh)}-frontend
+
+  backend:
+    # **Nur fuer die Live-Ansicht der Kamera** (WP-261/ADR-0031), sonst bleibt der
+    # normale Weg ueber das Frontend bestehen — siehe die Begruendung beim Frontend-Alias
+    # oben. Next.js' eingebauter Rewrite-Proxy reisst eine lang offene, aber inaktive
+    # Antwort verfrueht ab; fuer den nie endenden `multipart/x-mixed-replace`-Kamerastrom
+    # (ADR-0030) traf das jede Anfrage. `docker/proxy/site.conf.template` schickt darum
+    # genau einen Pfad (`/api/v1/cameras/*/stream`) direkt an diesen Alias, alles andere
+    # weiterhin ans Frontend. Eindeutig je Instanz, aus demselben Grund wie beim
+    # Frontend-Alias: kein Container kann das Backend einer *anderen* Instanz erreichen.
+    networks:
+      default:
+        aliases:
+          - ${INSTANZ:?INSTANZ muss gesetzt sein (scripts/instance.sh)}-backend
+
+  mqtt:
+    # **Das Let's-Encrypt-Zertifikat aus dem Kantenprojekt** (WP-211/214). Weil
+    # `ssl_preread` nicht entschluesselt, muss Mosquitto es selbst halten.
+    environment:
+      MOTHERPLANT_EDGE_OVERLAY: container
+      MQTT_TLS_DIR: /mosquitto/le/live/${PUBLIC_HOSTNAME:?PUBLIC_HOSTNAME muss gesetzt sein}
+    volumes:
+      - letsencrypt:/mosquitto/le:ro
+
+volumes:
+  letsencrypt:
+    # **Gehoert dem Kantenprojekt** — certbot schreibt dort hinein. Schreibgeschuetzt
+    # eingehaengt: ein Broker, der ein Zertifikat aendern kann, ist kein Vertrauensanker.
+    external: true
+    name: motherplant-edge_letsencrypt

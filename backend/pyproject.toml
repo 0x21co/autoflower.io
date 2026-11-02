@@ -1,0 +1,92 @@
+# Nur Werkzeug-Konfiguration. Das Backend wird nicht als Paket installiert,
+# sondern als Anwendung mit Quell-Wurzel /app ausgefuehrt (siehe ADR-0006).
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["."]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",    # pycodestyle
+    "F",         # pyflakes
+    "I",         # isort
+    "N",         # pep8-naming
+    "UP",        # pyupgrade
+    "B",         # flake8-bugbear
+    "C4",        # comprehensions
+    "SIM",       # simplify
+    "RUF",       # ruff-spezifisch
+    "ASYNC",     # async-Fallen
+    "T20",       # kein print()
+    "BLE",       # kein blindes `except Exception` ohne Absicht
+    "SLF",       # kein Zugriff auf private Attribute fremder Objekte
+]
+ignore = ["B008"]  # FastAPI nutzt Aufrufe in Defaults (Depends)
+
+# Deutschsprachige Dokumentation benutzt Gedankenstriche und das Malzeichen.
+# Ohne diese Liste meldet ruff sie als verwechselbare Zeichen (RUF001-003).
+allowed-confusables = ["–", "—", "×", "’", "·"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["T20"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+plugins = ["pydantic.mypy"]
+mypy_path = "."
+explicit_package_bases = true
+namespace_packages = true
+
+[[tool.mypy.overrides]]
+module = ["aiomqtt.*", "pythonjsonlogger.*"]
+ignore_missing_imports = true
+
+# reportlab (WP-036c) bringt keine Typangaben mit (kein py.typed-Marker) — eine reine
+# Laufzeit-Luecke der Bibliothek, nicht unseres Codes.
+[[tool.mypy.overrides]]
+module = ["reportlab.*"]
+ignore_missing_imports = true
+
+# pyarrow ist eine **optionale** Abhaengigkeit (WP-036b): 197 MB im Image, und CSV und
+# NDJSON gibt es ohne. Es steht darum nicht in requirements.txt, und mypy soll das nicht
+# als fehlenden Stub melden. Der Code dahinter ist mit `parquet_available()` abgesichert.
+[[tool.mypy.overrides]]
+module = ["pyarrow.*"]
+ignore_missing_imports = true
+
+# pyserial kommt mit esptool (WP-166b2) und bringt keine Typangaben mit (kein py.typed) —
+# dieselbe Luecke wie bei reportlab. Der Import steht ausserdem in einer Funktion, damit ein
+# Image ohne esptool nicht beim Start scheitert, sondern erst beim Zugriff und mit einer
+# Meldung, die sagt, was fehlt.
+[[tool.mypy.overrides]]
+module = ["serial.*", "esptool.*"]
+ignore_missing_imports = true
+
+# Migrationen sind teils generiert; SQLAlchemys Dialekt-Typen sind dort untypisiert.
+# Strenge Pruefung bringt hier keinen Nutzen, nur Rauschen.
+[[tool.mypy.overrides]]
+module = ["migrations.*"]
+disallow_untyped_calls = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-q --strict-markers"
+filterwarnings = [
+    # **Eigene Verwarnungen sind Fehler.** Eine Deprecation, die niemand sieht, wird zu
+    # einem Bruch, den niemand kommen sah.
+    "error::DeprecationWarning",
+    # Die eine Ausnahme, und sie ist keine unserer (WP-124). `starlette` — hereingezogen
+    # von `fastapi==0.115.6`, festgenagelt — importiert `anyio.abc.BlockingPortal`; neuere
+    # `anyio` nennen das veraltet. `anyio` selbst ist nicht festgenagelt, also entsteht die
+    # Kombination bei jeder frischen Installation neu, und der Import von
+    # `fastapi.testclient` liess den **ganzen** Testlauf schon beim Einsammeln scheitern.
+    #
+    # Nicht `anyio` festnageln: das hiesse, eine Bibliothek einzufrieren, um eine Warnung
+    # einer anderen zu vermeiden. Wenn `fastapi` nachzieht, faellt diese Zeile weg.
+    "ignore:The anyio.abc.BlockingPortal alias is deprecated:DeprecationWarning",
+]

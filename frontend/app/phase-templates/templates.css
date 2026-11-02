@@ -1,0 +1,95 @@
+.template-page {
+  padding-bottom: 5rem;
+}
+.template-picker {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+.template-filters {
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.template-filters label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.template-summary h2 {
+  margin: 0.35rem 0;
+}
+.template-workspace {
+  display: grid;
+  grid-template-columns: minmax(11rem, 14rem) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.template-phase-list {
+  display: grid;
+  gap: 0.35rem;
+}
+.template-phase-list button {
+  text-align: left;
+}
+.template-phase-list button.active,
+.template-sections button.active {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.template-phase-list small {
+  display: block;
+}
+.template-sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1rem 0;
+}
+.template-target-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0.7rem;
+  margin-bottom: 1rem;
+}
+.template-target-grid .card {
+  padding: 0.8rem;
+}
+.template-advanced summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.template-advanced[open] summary {
+  margin-bottom: 1rem;
+}
+.template-ramp {
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.template-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.8rem 1rem;
+  background: var(--surface, #151b1b);
+  border: 1px solid var(--border);
+  border-radius: 0.7rem;
+}
+@media (max-width: 700px) {
+  .template-workspace {
+    grid-template-columns: 1fr;
+  }
+  .template-phase-list {
+    display: flex;
+    overflow-x: auto;
+  }
+  .template-phase-list h2 {
+    display: none;
+  }
+  .template-phase-list button {
+    min-width: 9rem;
+  }
+}

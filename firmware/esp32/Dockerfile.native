@@ -1,0 +1,10 @@
+# Baut und führt die nativen Firmware-Tests aus (ADR-0014). Gepinnt, damit der Gate-Check
+# reproduzierbar bleibt — ein ungepinntes `docker run gcc:...` wäre das nicht.
+FROM gcc:13
+
+WORKDIR /fw
+COPY . .
+
+RUN g++ -std=c++17 -Wall -Wextra -Werror -I. core/*.cpp test/native/*.cpp -o /usr/local/bin/gm_firmware_native_tests
+
+CMD ["gm_firmware_native_tests"]

@@ -1,0 +1,628 @@
+<div id="mp-dashboard-redesign">
+  <style>
+    #mp-dashboard-redesign {
+      --mp-bg: #0f1318;
+      --mp-nav: #0a0e12;
+      --mp-surface: #171c22;
+      --mp-surface-raised: #1c232a;
+      --mp-surface-soft: #13191f;
+      --mp-line: #29323a;
+      --mp-line-strong: #35414b;
+      --mp-text: #edf2ef;
+      --mp-text-soft: #c5cec9;
+      --mp-muted: #84918a;
+      --mp-green: #63d4a2;
+      --mp-green-soft: #193629;
+      --mp-green-deep: #12271f;
+      --mp-amber: #e0b15f;
+      --mp-amber-soft: #332918;
+      --mp-red: #ed8279;
+      color: var(--mp-text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      width: 100%;
+      min-width: 0;
+    }
+
+    #mp-dashboard-redesign * { box-sizing: border-box; }
+    #mp-dashboard-redesign button { font: inherit; color: inherit; }
+
+    #mp-dashboard-redesign .mp-app {
+      display: grid;
+      grid-template-columns: 194px minmax(0, 1fr);
+      min-height: 760px;
+      background: var(--mp-bg);
+      border: 1px solid var(--mp-line);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    #mp-dashboard-redesign .mp-sidebar {
+      background: var(--mp-nav);
+      border-right: 1px solid #1c232a;
+      padding: 18px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    #mp-dashboard-redesign .mp-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 8px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 19px;
+      color: var(--mp-text);
+    }
+
+    #mp-dashboard-redesign .mp-brand-icon {
+      width: 29px;
+      height: 29px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--mp-green-soft);
+      color: var(--mp-green);
+    }
+
+    #mp-dashboard-redesign .mp-brand-icon svg { width: 17px; height: 17px; }
+    #mp-dashboard-redesign .mp-nav { display: grid; gap: 5px; }
+    #mp-dashboard-redesign .mp-nav-button {
+      min-height: 40px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #8b9891;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 11px;
+      text-align: left;
+      cursor: default;
+      font-size: 13px;
+    }
+
+    #mp-dashboard-redesign .mp-nav-button svg { width: 16px; height: 16px; }
+    #mp-dashboard-redesign .mp-nav-button.mp-selected { background: var(--mp-green-soft); color: #c2f1da; }
+    #mp-dashboard-redesign .mp-nav-count {
+      margin-left: auto;
+      min-width: 18px;
+      height: 18px;
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+      color: var(--mp-amber);
+      background: var(--mp-amber-soft);
+      font-size: 10px;
+    }
+
+    #mp-dashboard-redesign .mp-instance {
+      margin-top: auto;
+      padding: 10px 9px 0;
+      border-top: 1px solid #1c232a;
+      color: #75857d;
+      font-size: 11px;
+      display: grid;
+      gap: 9px;
+    }
+
+    #mp-dashboard-redesign .mp-instance-state { display: flex; align-items: center; gap: 7px; }
+    #mp-dashboard-redesign .mp-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mp-green); flex: none; }
+    #mp-dashboard-redesign .mp-main { min-width: 0; padding: 30px clamp(18px, 3.5vw, 42px) 36px; }
+    #mp-dashboard-redesign .mp-content { max-width: 1160px; margin: 0 auto; }
+
+    #mp-dashboard-redesign .mp-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    #mp-dashboard-redesign .mp-kicker {
+      color: var(--mp-muted);
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    #mp-dashboard-redesign .mp-day-icon { color: var(--mp-amber); display: inline-flex; }
+    #mp-dashboard-redesign .mp-day-icon svg { width: 14px; height: 14px; }
+    #mp-dashboard-redesign h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(28px, 4vw, 39px);
+      line-height: 1.08;
+      font-weight: 400;
+      letter-spacing: -.02em;
+    }
+
+    #mp-dashboard-redesign .mp-header-actions { display: flex; align-items: center; gap: 10px; padding-top: 5px; }
+    #mp-dashboard-redesign .mp-live { color: var(--mp-muted); font-size: 11px; display: flex; align-items: center; gap: 7px; }
+    #mp-dashboard-redesign .mp-action {
+      min-height: 38px;
+      border: 1px solid var(--mp-line-strong);
+      background: var(--mp-surface);
+      border-radius: 999px;
+      padding: 8px 14px;
+      color: var(--mp-text-soft);
+      cursor: pointer;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    #mp-dashboard-redesign .mp-action:hover { border-color: var(--mp-green); }
+    #mp-dashboard-redesign .mp-action svg { width: 14px; height: 14px; }
+
+    #mp-dashboard-redesign .mp-overview {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(250px, .65fr);
+      gap: 13px;
+      margin-bottom: 13px;
+    }
+
+    #mp-dashboard-redesign .mp-health,
+    #mp-dashboard-redesign .mp-system,
+    #mp-dashboard-redesign .mp-panel {
+      background: var(--mp-surface);
+      border: 1px solid var(--mp-line-strong);
+      border-radius: 11px;
+    }
+
+    #mp-dashboard-redesign .mp-health { padding: 21px 22px 17px; }
+    #mp-dashboard-redesign .mp-health-top { display: flex; align-items: center; gap: 14px; }
+    #mp-dashboard-redesign .mp-health-symbol {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--mp-green-soft);
+      color: var(--mp-green);
+      flex: none;
+    }
+
+    #mp-dashboard-redesign .mp-health-symbol svg { width: 24px; height: 24px; }
+    #mp-dashboard-redesign .mp-health-title { font-size: 20px; color: var(--mp-text); font-weight: 500; }
+    #mp-dashboard-redesign .mp-health-sub { font-size: 12px; color: var(--mp-muted); margin-top: 2px; }
+    #mp-dashboard-redesign .mp-attention {
+      margin-left: auto;
+      border: 1px solid #554629;
+      background: var(--mp-amber-soft);
+      color: var(--mp-amber);
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 10px;
+      white-space: nowrap;
+    }
+
+    #mp-dashboard-redesign .mp-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-top: 19px;
+      border-top: 1px solid var(--mp-line);
+    }
+
+    #mp-dashboard-redesign .mp-metric {
+      appearance: none;
+      border: 0;
+      border-right: 1px solid var(--mp-line);
+      background: transparent;
+      text-align: left;
+      padding: 15px 15px 2px 0;
+      cursor: pointer;
+      min-width: 0;
+    }
+
+    #mp-dashboard-redesign .mp-metric + .mp-metric { padding-left: 16px; }
+    #mp-dashboard-redesign .mp-metric:last-child { border-right: 0; }
+    #mp-dashboard-redesign .mp-metric[aria-pressed="true"] .mp-metric-label { color: var(--mp-green); }
+    #mp-dashboard-redesign .mp-metric-label { color: var(--mp-muted); font-size: 11px; }
+    #mp-dashboard-redesign .mp-metric-value { margin-top: 4px; font-size: 25px; color: var(--mp-text); font-variant-numeric: tabular-nums; }
+    #mp-dashboard-redesign .mp-metric-value span { font-size: 11px; color: var(--mp-muted); margin-left: 3px; }
+    #mp-dashboard-redesign .mp-metric-state { margin-top: 3px; color: var(--mp-green); font-size: 10px; display: flex; align-items: center; gap: 5px; }
+
+    #mp-dashboard-redesign .mp-system { padding: 19px 19px 15px; }
+    #mp-dashboard-redesign .mp-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    #mp-dashboard-redesign .mp-section-head h2 { margin: 0; font-size: 14px; font-weight: 500; }
+    #mp-dashboard-redesign .mp-chart-heading { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    #mp-dashboard-redesign .mp-auto-mode {
+      border: 1px solid #315341;
+      background: var(--mp-green-deep);
+      color: var(--mp-green);
+      border-radius: 999px;
+      padding: 4px 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    #mp-dashboard-redesign .mp-auto-mode svg { width: 11px; height: 11px; }
+    #mp-dashboard-redesign .mp-auto-mode[aria-pressed="false"] { border-color: var(--mp-line); background: transparent; color: var(--mp-muted); }
+    #mp-dashboard-redesign .mp-section-link { border: 0; background: transparent; color: var(--mp-green); font-size: 11px; cursor: pointer; padding: 0; }
+    #mp-dashboard-redesign .mp-system-list { display: grid; gap: 1px; margin-top: 13px; }
+    #mp-dashboard-redesign .mp-system-row {
+      display: grid;
+      grid-template-columns: 27px 1fr auto;
+      align-items: center;
+      gap: 9px;
+      min-height: 46px;
+      border-bottom: 1px solid var(--mp-line);
+    }
+
+    #mp-dashboard-redesign .mp-system-row:last-child { border-bottom: 0; }
+    #mp-dashboard-redesign .mp-system-icon {
+      width: 27px;
+      height: 27px;
+      display: grid;
+      place-items: center;
+      border-radius: 7px;
+      background: var(--mp-green-deep);
+      color: var(--mp-green);
+    }
+
+    #mp-dashboard-redesign .mp-system-icon svg { width: 14px; height: 14px; }
+    #mp-dashboard-redesign .mp-system-name { font-size: 12px; color: var(--mp-text-soft); }
+    #mp-dashboard-redesign .mp-system-detail { font-size: 10px; color: var(--mp-muted); }
+    #mp-dashboard-redesign .mp-system-value { color: var(--mp-green); font-size: 10px; }
+
+    #mp-dashboard-redesign .mp-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(290px, .8fr);
+      gap: 13px;
+      align-items: stretch;
+    }
+
+    #mp-dashboard-redesign .mp-panel { padding: 19px; min-width: 0; }
+    #mp-dashboard-redesign .mp-periods { display: inline-flex; gap: 3px; padding: 3px; border-radius: 8px; background: var(--mp-surface-soft); }
+    #mp-dashboard-redesign .mp-period {
+      border: 0;
+      background: transparent;
+      color: var(--mp-muted);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 10px;
+      cursor: pointer;
+    }
+
+    #mp-dashboard-redesign .mp-period[aria-pressed="true"] { background: var(--mp-green-soft); color: var(--mp-green); }
+    #mp-dashboard-redesign .mp-chart-summary { display: flex; align-items: baseline; gap: 8px; margin-top: 14px; }
+    #mp-dashboard-redesign .mp-chart-value { font-size: 24px; font-variant-numeric: tabular-nums; }
+    #mp-dashboard-redesign .mp-chart-context { color: var(--mp-muted); font-size: 11px; }
+    #mp-dashboard-redesign .mp-chart-wrap { margin-top: 8px; height: 136px; position: relative; }
+    #mp-dashboard-redesign .mp-climate-chart { width: 100%; height: 100%; display: block; overflow: visible; }
+    #mp-dashboard-redesign .mp-climate-chart .mp-grid-line { stroke: var(--mp-line); stroke-width: 1; }
+    #mp-dashboard-redesign .mp-climate-chart .mp-target-band { fill: var(--mp-green-soft); opacity: .65; }
+    #mp-dashboard-redesign .mp-climate-chart .mp-data-line { fill: none; stroke: var(--mp-green); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: d .22s ease; }
+    #mp-dashboard-redesign .mp-climate-chart text { fill: var(--mp-muted); font-size: 10px; }
+    #mp-dashboard-redesign .mp-chart-legend { margin-top: 6px; display: flex; align-items: center; gap: 13px; color: var(--mp-muted); font-size: 10px; }
+    #mp-dashboard-redesign .mp-legend-mark { width: 14px; height: 3px; border-radius: 3px; background: var(--mp-green); display: inline-block; margin-right: 5px; }
+    #mp-dashboard-redesign .mp-legend-band { width: 14px; height: 8px; border-radius: 2px; background: var(--mp-green-soft); display: inline-block; margin-right: 5px; }
+
+    #mp-dashboard-redesign .mp-side-stack { display: grid; gap: 13px; }
+    #mp-dashboard-redesign .mp-devices { padding: 17px 18px 13px; }
+    #mp-dashboard-redesign .mp-device-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 13px; }
+    #mp-dashboard-redesign .mp-device {
+      border: 1px solid var(--mp-line);
+      background: var(--mp-surface-soft);
+      border-radius: 8px;
+      padding: 10px;
+      min-width: 0;
+    }
+
+    #mp-dashboard-redesign .mp-device-top { display: flex; justify-content: space-between; gap: 7px; align-items: center; }
+    #mp-dashboard-redesign .mp-device-icon { color: var(--mp-green); display: inline-flex; }
+    #mp-dashboard-redesign .mp-device-icon svg { width: 14px; height: 14px; }
+    #mp-dashboard-redesign .mp-device-output { font-size: 11px; color: var(--mp-text-soft); font-variant-numeric: tabular-nums; }
+    #mp-dashboard-redesign .mp-device-name { margin-top: 7px; color: var(--mp-muted); font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    #mp-dashboard-redesign .mp-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 13px;
+      margin-top: 13px;
+    }
+
+    #mp-dashboard-redesign .mp-brief { min-height: 112px; }
+    #mp-dashboard-redesign .mp-brief-row { display: grid; grid-template-columns: 52px 8px 1fr auto; gap: 9px; align-items: center; min-height: 40px; border-bottom: 1px solid var(--mp-line); }
+    #mp-dashboard-redesign .mp-brief-row:last-child { border-bottom: 0; }
+    #mp-dashboard-redesign .mp-time { color: var(--mp-muted); font-size: 10px; }
+    #mp-dashboard-redesign .mp-brief-title { color: var(--mp-text-soft); font-size: 11px; }
+    #mp-dashboard-redesign .mp-brief-value { color: var(--mp-muted); font-size: 10px; text-align: right; }
+
+    #mp-dashboard-redesign .mp-mobile-nav { display: none; }
+    #mp-dashboard-redesign.mp-compact .mp-health { padding-top: 17px; padding-bottom: 13px; }
+    #mp-dashboard-redesign.mp-compact .mp-panel { padding-top: 15px; padding-bottom: 15px; }
+    #mp-dashboard-redesign.mp-compact .mp-chart-wrap { height: 116px; }
+    #mp-dashboard-redesign.mp-compact .mp-bottom { display: none; }
+
+    @media (max-width: 880px) {
+      #mp-dashboard-redesign .mp-app { grid-template-columns: 1fr; padding-bottom: 64px; position: relative; }
+      #mp-dashboard-redesign .mp-sidebar { display: none; }
+      #mp-dashboard-redesign .mp-overview,
+      #mp-dashboard-redesign .mp-grid { grid-template-columns: 1fr; }
+      #mp-dashboard-redesign .mp-system-list { grid-template-columns: 1fr 1fr; gap: 0 18px; }
+      #mp-dashboard-redesign .mp-mobile-nav {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 64px;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        background: var(--mp-nav);
+        border-top: 1px solid var(--mp-line);
+      }
+      #mp-dashboard-redesign .mp-mobile-button { border: 0; background: transparent; color: var(--mp-muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 9px; }
+      #mp-dashboard-redesign .mp-mobile-button svg { width: 16px; height: 16px; }
+      #mp-dashboard-redesign .mp-mobile-button.mp-selected { color: var(--mp-green); }
+    }
+
+    @media (max-width: 580px) {
+      #mp-dashboard-redesign .mp-app { border-radius: 10px; }
+      #mp-dashboard-redesign .mp-main { padding: 20px 12px 25px; }
+      #mp-dashboard-redesign .mp-header { align-items: flex-start; }
+      #mp-dashboard-redesign .mp-live { display: none; }
+      #mp-dashboard-redesign .mp-action span { display: none; }
+      #mp-dashboard-redesign .mp-action { width: 38px; padding: 0; justify-content: center; }
+      #mp-dashboard-redesign .mp-health-top { align-items: flex-start; flex-wrap: wrap; }
+      #mp-dashboard-redesign .mp-attention { margin-left: 60px; }
+      #mp-dashboard-redesign .mp-metrics { grid-template-columns: 1fr; }
+      #mp-dashboard-redesign .mp-metric,
+      #mp-dashboard-redesign .mp-metric + .mp-metric { padding: 12px 0; border-right: 0; border-bottom: 1px solid var(--mp-line); display: grid; grid-template-columns: 1fr auto; align-items: center; }
+      #mp-dashboard-redesign .mp-metric:last-child { border-bottom: 0; }
+      #mp-dashboard-redesign .mp-metric-value { grid-row: 1 / span 2; grid-column: 2; }
+      #mp-dashboard-redesign .mp-system-list { grid-template-columns: 1fr; }
+      #mp-dashboard-redesign .mp-bottom { grid-template-columns: 1fr; }
+      #mp-dashboard-redesign .mp-device-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+
+  <section class="mp-app" aria-label="Neues AutoFlower Dashboard">
+    <aside class="mp-sidebar" aria-label="Hauptnavigation">
+      <div class="mp-brand"><span class="mp-brand-icon"><i data-lucide="sprout" aria-hidden="true"></i></span>AutoFlower</div>
+      <nav class="mp-nav">
+        <button class="mp-nav-button mp-selected" type="button"><i data-lucide="layout-dashboard" aria-hidden="true"></i>Überblick</button>
+        <button class="mp-nav-button" type="button"><i data-lucide="history" aria-hidden="true"></i>Verlauf</button>
+        <button class="mp-nav-button" type="button"><i data-lucide="camera" aria-hidden="true"></i>Kamera</button>
+        <button class="mp-nav-button" type="button"><i data-lucide="plug-zap" aria-hidden="true"></i>Geräte</button>
+        <button class="mp-nav-button" type="button"><i data-lucide="menu" aria-hidden="true"></i>Mehr</button>
+      </nav>
+      <div class="mp-instance">
+        <div class="mp-instance-state"><span class="mp-dot"></span>local · verbunden</div>
+        <span>Deutsch · admin</span>
+      </div>
+    </aside>
+
+    <main class="mp-main">
+      <div class="mp-content">
+        <header class="mp-header">
+          <div>
+            <div class="mp-kicker"><span class="mp-day-icon"><i data-lucide="sun" aria-hidden="true"></i></span>Heute · Blüte · Tag 17</div>
+            <h1>White Widow Auto #001</h1>
+          </div>
+          <div class="mp-header-actions">
+            <span class="mp-live"><span class="mp-dot"></span>live</span>
+            <button class="mp-action" type="button"><i data-lucide="settings-2" aria-hidden="true"></i><span>Grow verwalten</span></button>
+          </div>
+        </header>
+
+        <section class="mp-overview" aria-label="Gesamtzustand">
+          <div class="mp-health">
+            <div class="mp-health-top">
+              <span class="mp-health-symbol"><i data-lucide="check" aria-hidden="true"></i></span>
+              <div>
+                <div class="mp-health-title">Alles läuft stabil</div>
+                <div class="mp-health-sub">Klima im Ziel · Automatik aktiv · alle Systeme erreichbar</div>
+              </div>
+              <span class="mp-attention">1 Hinweis</span>
+            </div>
+            <div class="mp-metrics" aria-label="Kernwerte">
+              <button class="mp-metric" type="button" data-metric="temperature" aria-pressed="false">
+                <span class="mp-metric-label">Temperatur</span>
+                <div class="mp-metric-value">22,2<span>°C</span></div>
+                <span class="mp-metric-state"><span class="mp-dot"></span>im Ziel</span>
+              </button>
+              <button class="mp-metric" type="button" data-metric="humidity" aria-pressed="true">
+                <span class="mp-metric-label">Luftfeuchte</span>
+                <div class="mp-metric-value">66,8<span>%</span></div>
+                <span class="mp-metric-state"><span class="mp-dot"></span>im Ziel</span>
+              </button>
+              <button class="mp-metric" type="button" data-metric="vpd" aria-pressed="false">
+                <span class="mp-metric-label">VPD</span>
+                <div class="mp-metric-value">0,89<span>kPa</span></div>
+                <span class="mp-metric-state"><span class="mp-dot"></span>im Ziel</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="mp-system">
+            <div class="mp-section-head"><h2>Gesamtsystem</h2><button class="mp-section-link" type="button">Details</button></div>
+            <div class="mp-system-list">
+              <div class="mp-system-row"><span class="mp-system-icon"><i data-lucide="bot" aria-hidden="true"></i></span><div><div class="mp-system-name">Klima-Automatik</div><div class="mp-system-detail">7 Aufgaben</div></div><span class="mp-system-value">Aktiv</span></div>
+              <div class="mp-system-row"><span class="mp-system-icon"><i data-lucide="plug-zap" aria-hidden="true"></i></span><div><div class="mp-system-name">Geräte</div><div class="mp-system-detail">5 von 5</div></div><span class="mp-system-value">Online</span></div>
+              <div class="mp-system-row"><span class="mp-system-icon"><i data-lucide="radio-tower" aria-hidden="true"></i></span><div><div class="mp-system-name">Sensoren</div><div class="mp-system-detail">zuletzt vor 6 s</div></div><span class="mp-system-value">Aktuell</span></div>
+              <div class="mp-system-row"><span class="mp-system-icon"><i data-lucide="shield-check" aria-hidden="true"></i></span><div><div class="mp-system-name">Sicherheit</div><div class="mp-system-detail">Grenzen gesetzt</div></div><span class="mp-system-value">Bereit</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="mp-grid">
+          <div class="mp-panel">
+            <div class="mp-section-head">
+              <div class="mp-chart-heading">
+                <h2 id="mp-chart-title">Luftfeuchtigkeit</h2>
+                <button class="mp-auto-mode" id="mp-auto-mode" type="button" aria-pressed="true"><i data-lucide="sparkles" aria-hidden="true"></i><span>Automatisch gewählt</span></button>
+              </div>
+              <div class="mp-periods" aria-label="Zeitraum">
+                <button class="mp-period" type="button" data-period="6h" aria-pressed="true">6 h</button>
+                <button class="mp-period" type="button" data-period="24h" aria-pressed="false">24 h</button>
+              </div>
+            </div>
+            <div class="mp-chart-summary"><span class="mp-chart-value" id="mp-chart-value">66,8 %</span><span class="mp-chart-context" id="mp-chart-context">steigend · Ziel 58–75 %</span></div>
+            <div class="mp-chart-wrap">
+              <svg class="mp-climate-chart" viewBox="0 0 620 136" role="img" aria-labelledby="mp-chart-title mp-chart-desc">
+                <desc id="mp-chart-desc">Die Luftfeuchtigkeit steigt, liegt aber noch innerhalb des Zielbereichs.</desc>
+                <rect class="mp-target-band" x="34" y="39" width="568" height="51" rx="3"></rect>
+                <line class="mp-grid-line" x1="34" y1="22" x2="602" y2="22"></line>
+                <line class="mp-grid-line" x1="34" y1="64" x2="602" y2="64"></line>
+                <line class="mp-grid-line" x1="34" y1="106" x2="602" y2="106"></line>
+                <text x="0" y="26">27°</text><text x="0" y="68">24°</text><text x="0" y="110">21°</text>
+                <text x="34" y="131">10:00</text><text x="292" y="131">13:00</text><text x="566" y="131">16:00</text>
+                <path class="mp-data-line" id="mp-data-line" d="M34 82 C82 83,112 80,150 81 S202 77,238 73 S286 70,324 68 S372 66,412 64 S474 61,520 59 S566 58,602 56"></path>
+              </svg>
+            </div>
+            <div class="mp-chart-legend"><span><i class="mp-legend-mark"></i>Messwert</span><span><i class="mp-legend-band"></i>Zielbereich</span></div>
+          </div>
+
+          <div class="mp-side-stack">
+            <div class="mp-panel mp-devices">
+              <div class="mp-section-head"><h2>Geräte jetzt</h2><button class="mp-section-link" type="button">Alle</button></div>
+              <div class="mp-device-grid">
+                <div class="mp-device"><div class="mp-device-top"><span class="mp-device-icon"><i data-lucide="wind" aria-hidden="true"></i></span><span class="mp-device-output">90 %</span></div><div class="mp-device-name">Abluft</div></div>
+                <div class="mp-device"><div class="mp-device-top"><span class="mp-device-icon"><i data-lucide="fan" aria-hidden="true"></i></span><span class="mp-device-output">40 %</span></div><div class="mp-device-name">Umluft</div></div>
+                <div class="mp-device"><div class="mp-device-top"><span class="mp-device-icon"><i data-lucide="sun" aria-hidden="true"></i></span><span class="mp-device-output">30 %</span></div><div class="mp-device-name">Licht</div></div>
+                <div class="mp-device"><div class="mp-device-top"><span class="mp-device-icon" style="color:var(--mp-muted)"><i data-lucide="droplets" aria-hidden="true"></i></span><span class="mp-device-output">Aus</span></div><div class="mp-device-name">Befeuchter</div></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="mp-bottom">
+          <div class="mp-panel mp-brief">
+            <div class="mp-section-head"><h2>Zuletzt</h2><button class="mp-section-link" type="button">Verlauf</button></div>
+            <div class="mp-brief-row"><span class="mp-time">16:03</span><span class="mp-dot"></span><span class="mp-brief-title">Abluft automatisch erhöht</span><span class="mp-brief-value">40 → 90 %</span></div>
+            <div class="mp-brief-row"><span class="mp-time">15:58</span><span class="mp-dot"></span><span class="mp-brief-title">Klima wieder im Ziel</span><span class="mp-brief-value">automatisch</span></div>
+          </div>
+          <div class="mp-panel mp-brief">
+            <div class="mp-section-head"><h2>Als Nächstes</h2></div>
+            <div class="mp-brief-row"><span class="mp-time">18:00</span><span class="mp-dot"></span><span class="mp-brief-title">Lichtplan</span><span class="mp-brief-value">Licht aus</span></div>
+            <div class="mp-brief-row"><span class="mp-time">laufend</span><span class="mp-dot"></span><span class="mp-brief-title">Klima-Automatik</span><span class="mp-brief-value">überwacht</span></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <nav class="mp-mobile-nav" aria-label="Mobile Navigation">
+      <button class="mp-mobile-button mp-selected" type="button"><i data-lucide="layout-dashboard" aria-hidden="true"></i>Heute</button>
+      <button class="mp-mobile-button" type="button"><i data-lucide="history" aria-hidden="true"></i>Verlauf</button>
+      <button class="mp-mobile-button" type="button"><i data-lucide="camera" aria-hidden="true"></i>Kamera</button>
+      <button class="mp-mobile-button" type="button"><i data-lucide="menu" aria-hidden="true"></i>Mehr</button>
+    </nav>
+  </section>
+
+  <script>
+    (() => {
+      const root = document.getElementById('mp-dashboard-redesign');
+      if (!root) return;
+
+      const title = root.querySelector('#mp-chart-title');
+      const value = root.querySelector('#mp-chart-value');
+      const context = root.querySelector('#mp-chart-context');
+      const line = root.querySelector('#mp-data-line');
+      const description = root.querySelector('#mp-chart-desc');
+      const autoMode = root.querySelector('#mp-auto-mode');
+
+      const metricData = {
+        temperature: {
+          title: 'Temperatur', value: '22,2 °C', context: 'stabil · Ziel 22–26 °C',
+          desc: 'Temperaturverlauf innerhalb des Zielbereichs.',
+          paths: {
+            '6h': 'M34 54 C72 52,98 51,132 52 S190 50,220 52 S270 55,304 56 S348 58,386 57 S442 59,476 61 S534 59,602 62',
+            '24h': 'M34 78 C64 81,88 46,118 49 S166 83,198 80 S244 44,276 47 S328 84,362 82 S406 43,444 48 S494 81,528 78 S568 56,602 60'
+          }
+        },
+        humidity: {
+          title: 'Luftfeuchtigkeit', value: '66,8 %', context: 'steigend · Ziel 58–75 %',
+          desc: 'Luftfeuchtigkeit steigt, liegt aber noch im Zielbereich.',
+          paths: {
+            '6h': 'M34 82 C82 83,112 80,150 81 S202 77,238 73 S286 70,324 68 S372 66,412 64 S474 61,520 59 S566 58,602 56',
+            '24h': 'M34 63 C66 67,98 83,128 78 S180 55,214 58 S262 82,298 76 S350 53,386 58 S434 80,470 74 S526 53,556 56 S584 59,602 56'
+          }
+        },
+        vpd: {
+          title: 'VPD', value: '0,89 kPa', context: 'stabil · Ziel 0,70–1,00 kPa',
+          desc: 'VPD-Verlauf stabil innerhalb des Zielbereichs.',
+          paths: {
+            '6h': 'M34 61 C78 60,108 61,142 60 S194 62,230 62 S284 64,322 63 S378 65,420 66 S480 66,526 67 S566 67,602 68',
+            '24h': 'M34 70 C64 65,94 43,124 48 S174 72,206 70 S256 44,290 48 S340 73,378 68 S428 45,462 49 S514 71,548 68 S580 64,602 66'
+          }
+        }
+      };
+
+      let selectedMetric = 'humidity';
+      let selectedPeriod = '6h';
+      let automaticSelection = true;
+      const design = { density: 'comfortable', systemStyle: 'detailed' };
+
+      function renderChart() {
+        const data = metricData[selectedMetric];
+        title.textContent = data.title;
+        value.textContent = data.value;
+        context.textContent = data.context;
+        description.textContent = `${data.desc} Zeitraum ${selectedPeriod}.`;
+        line.setAttribute('d', data.paths[selectedPeriod]);
+        root.querySelectorAll('[data-metric]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.metric === selectedMetric)));
+        root.querySelectorAll('[data-period]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.period === selectedPeriod)));
+        autoMode.setAttribute('aria-pressed', String(automaticSelection));
+        autoMode.querySelector('span').textContent = automaticSelection ? 'Automatisch gewählt' : 'Zur Automatik';
+      }
+
+      root.addEventListener('click', (event) => {
+        const metric = event.target.closest('[data-metric]');
+        if (metric) {
+          selectedMetric = metric.dataset.metric;
+          automaticSelection = false;
+          renderChart();
+          return;
+        }
+        if (event.target.closest('#mp-auto-mode')) {
+          selectedMetric = 'humidity';
+          automaticSelection = true;
+          renderChart();
+          return;
+        }
+        const period = event.target.closest('[data-period]');
+        if (period) {
+          selectedPeriod = period.dataset.period;
+          renderChart();
+        }
+      });
+
+      function applyDesign() {
+        root.classList.toggle('mp-compact', design.density === 'compact');
+        const systemDetails = root.querySelectorAll('.mp-system-detail');
+        systemDetails.forEach((detail) => { detail.hidden = design.systemStyle === 'minimal'; });
+      }
+
+      renderChart();
+      applyDesign();
+
+      if (globalThis.Tweak) {
+        const tweak = new Tweak({ container: root, onChange: applyDesign });
+        tweak.addSelect(design, 'density', {
+          label: 'Informationsdichte',
+          reference: 'dashboard.density',
+          options: [
+            { label: 'Ruhig', value: 'comfortable' },
+            { label: 'Kompakt', value: 'compact' }
+          ]
+        });
+        tweak.addSelect(design, 'systemStyle', {
+          label: 'Systemstatus',
+          reference: 'dashboard.system-style',
+          options: [
+            { label: 'Mit Details', value: 'detailed' },
+            { label: 'Minimal', value: 'minimal' }
+          ]
+        });
+      }
+    })();
+  </script>
+</div>

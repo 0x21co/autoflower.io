@@ -1,0 +1,158 @@
+# Eine Kundeninstanz am **System-nginx** (ADR-0025, WP-190).
+#
+# Fuer eine Maschine, auf der schon ein nginx laeuft und 80/443 haelt — dort ist der
+# vorhandene Proxy die Kante, nicht ein zweiter im Container.
+#
+# `scripts/instance.sh` ersetzt `__NAME__` (Hostname), `__PORT__` (der Port, den das
+# Frontend dieser Instanz auf 127.0.0.1 veroeffentlicht) und `__BACKEND_PORT__` (derselbe
+# fuer das Backend, nur fuer die Live-Ansicht der Kamera, WP-261/ADR-0031) und legt das
+# Ergebnis nach /etc/nginx/sites-available/ mit einem Verweis in sites-enabled/.
+#
+# **Kein `default_server` hier.** Der gehoert der Maschine und ihren anderen Anwendungen;
+# eine Kundeninstanz haengt sich daneben und nimmt niemandem etwas weg.
+
+# ── Mengenbegrenzung an der Kante (WP-191, Akzeptanzpunkt aus WP-224) ────────────────
+#
+# **Eine Grenze fuer die Instanz, nicht eine Zaehlung je Route.** Die Anwendung begrenzt
+# schon, was sie kennt: Messwerte und Bilder je Node (`MOTHERPLANT_INGEST_MAX_PER_MINUTE`,
+# `…_MAX_IMAGES_PER_MINUTE`). Alles andere — Anmeldeversuche, Suche, Export, der
+# Firmware-Download — hat keinen Zaehler, und ihn je Endpunkt nachzuruesten hiesse, ihn beim
+# naechsten Endpunkt zu vergessen.
+#
+# **`$binary_remote_addr` und nicht `$http_x_forwarded_for`**: der Kopf ist vom Client
+# setzbar, und eine Grenze, die der Begrenzte selbst umgehen kann, ist Zierde.
+limit_req_zone $binary_remote_addr zone=__ZONE___alle:10m rate=20r/s;
+
+# **Der Firmware-Download hat seine eigene, strenge Grenze.** Er ist seit WP-224 ohne
+# Anmeldung erreichbar (die Garantie dort ist die Signatur, nicht der Transportweg) und
+# liegt bei rund 1 MB je Aufruf — der teuerste offene Pfad dieser Anlage.
+#
+# **Die Kunst ist der leere Schluessel:** `limit_req` zaehlt eine Anfrage **nicht**, wenn
+# der Schluessel leer ist (nginx-Dokumentation). Damit gilt diese Zone ausschliesslich fuer
+# den Download, und der Rest der Anlage bleibt unberuehrt — ohne den ganzen `proxy_pass`
+# Block ein zweites Mal fuer eine eigene `location` hinzuschreiben.
+#
+# 6/min mit Puffer 2: ein Node aktualisiert selten, ein Mensch laedt eine Datei einmal.
+map $request_uri $__ZONE___fw_key {
+    default                                              "";
+    "~^/api/v1/firmware/releases/[^/]+/binary"           $binary_remote_addr;
+}
+limit_req_zone $__ZONE___fw_key zone=__ZONE___fw:1m rate=6r/m;
+
+# **429 und nicht 503.** Die Vorgabe von nginx ist „Service Unavailable" — das sagt einem
+# Node „die Anlage ist kaputt", und er behandelt es entsprechend. `429` sagt „zu schnell",
+# und genau darauf reagiert die Firmware richtig (`SendMeasurementsToApi`: naechste Runde
+# erneut).
+limit_req_status 429;
+
+# ── Verbindungslimits, nicht nur Rate (S6, dem Review vom 2026-09-08) ────────
+#
+# **`limit_req` deckelt, wie schnell Anfragen kommen — nicht, wie viele gleichzeitig
+# offen bleiben.** WebSockets und lang laufende Bildauswertungs-Anfragen
+# (`proxy_read_timeout 300s` unten) sind schnell **und** lang offen zugleich — ein
+# Client, der viele davon gleichzeitig oeffnet, umgeht `limit_req` vollstaendig, ohne
+# auch nur eine einzige Anfrage pro Sekunde zu ueberschreiten.
+#
+# **Zwei Zonen, zwei verschiedene Missbraeuche** (dieselbe Begruendung wie in
+# `site.conf.template` — beide Vorlagen bedienen dieselbe Bedrohung, nur zwei
+# verschiedene Kanten):
+#   je IP     — ein einzelner Client, der so viele Tabs/Verbindungen aufmacht, dass er
+#               allein den Worker-Pool des Frontends fuellt.
+#   Instanz   — viele verschiedene Adressen (Botnetz, verteilter Angriff), die zusammen
+#               dasselbe bewirken; `$server_name` ist derselbe Wert fuer jede Anfrage
+#               dieser Instanz und wirkt damit als ein gemeinsamer Zaehler.
+limit_conn_zone $binary_remote_addr zone=__ZONE___conn_ip:10m;
+limit_conn_zone $server_name zone=__ZONE___conn_alle:10m;
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name __NAME__;
+
+    # Die ACME-Pruefung laeuft ueber denselben Weg wie die Erstausstellung. Der Pfad ist
+    # der von certbot auf Debian/Ubuntu vorgegebene.
+    location /.well-known/acme-challenge/ {
+        root /var/www/html;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name __NAME__;
+
+    ssl_certificate     /etc/letsencrypt/live/__NAME__/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/__NAME__/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+
+    add_header Strict-Transport-Security "max-age=15768000" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header Referrer-Policy "same-origin" always;
+
+    # Die beiden Grenzen aus WP-191. `nodelay`, weil ein Seitenaufbau fuenfzehn Aufrufe
+    # gleichzeitig macht: ohne das wuerden sie **verzoegert** statt durchgelassen, und die
+    # Oberflaeche fuehlte sich zaeh an, ohne dass irgendwo ein Fehler stuende.
+    limit_req zone=__ZONE___alle burst=60 nodelay;
+    limit_req zone=__ZONE___fw burst=2 nodelay;
+
+    # 20 gleichzeitige Verbindungen je IP, 200 fuer die ganze Instanz — dieselben Werte
+    # wie in `site.conf.template`, damit beide Kanten dieselbe Anlage gleich schuetzen.
+    limit_conn __ZONE___conn_ip 20;
+    limit_conn __ZONE___conn_alle 200;
+
+    client_max_body_size 64m;
+
+    # **Die Live-Ansicht der Kamera geht am Frontend vorbei, direkt zum Backend**
+    # (WP-261/ADR-0031) — dieselbe Begruendung wie in `site.conf.template`: Next.js'
+    # eingebauter Rewrite-Proxy reisst eine lang offene, aber inaktive Antwort verfrueht
+    # ab, und fuer den nie endenden `multipart/x-mixed-replace`-Kamerastrom (ADR-0030)
+    # traf das jede Anfrage. Die Anmeldung bleibt dieselbe wie bei jedem anderen
+    # API-Aufruf; dieser Ort entscheidet nur, welcher Container antwortet.
+    #
+    # Eine Regex-Location, keine Praefix-Location: nginx zieht sie vor `location /`
+    # unabhaengig von der Reihenfolge.
+    location ~ ^/api/v1/cameras/[^/]+/stream$ {
+        # **127.0.0.1, nicht der Containername** — wie bei `location /` unten: ein
+        # Prozess auf dem Host kann Dockers internes DNS nicht benutzen.
+        proxy_pass http://127.0.0.1:__BACKEND_PORT__;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        # **Kein Puffern.** Der ganze Sinn dieses Pfads ist, Bytes durchzureichen, sobald
+        # sie da sind — ein Bild alle paar Sekunden, kein Dokument, das erst vollstaendig
+        # vorliegen muss.
+        proxy_buffering off;
+        proxy_read_timeout 300s;
+    }
+
+    location / {
+        # **127.0.0.1, nicht der Containername.** Ein Prozess auf dem Host kann Dockers
+        # internes DNS nicht benutzen; erreichbar ist die Instanz ueber den Port, den sie
+        # auf der Loopback-Adresse veroeffentlicht (docker-compose.edge-host.yml).
+        proxy_pass http://127.0.0.1:__PORT__;
+        proxy_http_version 1.1;
+
+        # **Ohne diese beiden Zeilen hoert der WebSocket lautlos auf zu funktionieren**
+        # (ADR-0017). Kein Fehler, keine Meldung — die Oberflaeche faellt auf Abfragen
+        # zurueck. `$connection_upgrade` muss die Maschine im `http`-Block definiert
+        # haben; `instance.sh` prueft das und legt es sonst an.
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        # Die Bildauswertung dauert ~36 s; die Vorgabe von 60 s ist knapp daran vorbei.
+        proxy_read_timeout 300s;
+    }
+}

@@ -1,0 +1,429 @@
+# AutoFlower — lokaler Stack. Laeuft auf amd64 und arm64 (Raspberry Pi, Spec §5).
+#
+#   docker compose -f docker/docker-compose.yml up
+#
+# Ohne weitere Konfiguration startet das Backend im SIMULATION-Modus: keine Hardware
+# noetig (Spec §49).
+#
+# ── Warum hier `env_file` steht (WP-123) ──────────────────────────────────────
+#
+# **Die `.env` im Projektwurzelverzeichnis wurde bis WP-123 nicht gelesen.** Compose
+# sucht sie im *Projektverzeichnis*, und das ist bei `-f docker/docker-compose.yml`
+# der Ordner `docker/` — nicht die Wurzel, in der sie liegt und in der
+# `scripts/install.sh` sie erzeugt.
+#
+# Die Folge war stumm und ernst: jeder `${VAR:-vorgabe}`-Ausdruck unten fiel auf seine
+# Vorgabe zurueck. Ein frisch installierter Server lief damit mit
+# `POSTGRES_PASSWORD=motherplant` statt dem zufaelligen Passwort, ohne Anmeldepflicht
+# und ohne Node-Tokens — also mit dem genauen Gegenteil dessen, was das
+# Installationsskript zusagt. Aufgefallen ist es erst, als eine geaenderte Zeitzone
+# keine Wirkung zeigte.
+#
+# **Behoben mit `docker/.env` als Verweis auf `../.env`.** Compose findet damit die Datei
+# dort, wo es sucht, und jeder Aufruf wirkt — ohne dass irgendjemand `--env-file`
+# mitfuehren muss und es irgendwann vergisst.
+#
+# `env_file:` an den Diensten waere **nicht** dasselbe: das setzt Variablen *im
+# Container*, macht aber keine Substitution in dieser Datei. Fuer
+# `${POSTGRES_PASSWORD:-motherplant}` unten braucht Compose den Wert beim Lesen der
+# Datei, nicht beim Starten des Containers.
+#
+# Fehlt die `.env` (frische Arbeitskopie), zeigt der Verweis ins Leere und Compose
+# uebergeht ihn — dann gelten die Vorgaben und der Stack startet ohne Vorbereitung
+# (Spec §49).
+
+name: motherplant
+
+services:
+  db:
+    image: timescale/timescaledb:2.17.2-pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-motherplant}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-motherplant}
+      POSTGRES_DB: ${POSTGRES_DB:-motherplant}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-motherplant} -d ${POSTGRES_DB:-motherplant}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  mqtt:
+    image: eclipse-mosquitto:2.0.20
+    entrypoint: ["/bin/sh", "/entrypoint.sh"]
+    environment:
+      # Ohne Passwort bleibt der Broker anonym erreichbar — die Vorgabe, damit eine frische
+      # Installation laeuft (ADR-0001). Mit Passwort ist anonym aus (Spec §58, WP-038b).
+      MQTT_USERNAME: ${MQTT_USERNAME:-motherplant}
+      MQTT_PASSWORD: ${MQTT_PASSWORD:-}
+      # Oeffentliches Zertifikat des Proxys (certbot) auch fuer MQTT-TLS, z. B.
+      # /mosquitto/le/live/<PUBLIC_HOSTNAME>. Leer = Haus-CA aus ../certs (entrypoint.sh).
+      MQTT_TLS_DIR: ${MQTT_TLS_DIR:-}
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/entrypoint.sh:/entrypoint.sh:ro
+      # Zertifikate, falls vorhanden (WP-038c1). Liegt hier nichts, laeuft der Broker ohne
+      # TLS weiter — `entrypoint.sh` prueft die Dateien, nicht eine Variable. Der Mount ist
+      # schreibgeschuetzt: ein privater Schluessel, den ein Container aendern kann, ist keiner.
+      - ../certs:/mosquitto/certs:ro
+      - letsencrypt:/mosquitto/le:ro
+      # **Zugangsdaten je Node** (WP-213, ADR-0028). Das Backend schreibt, der Broker liest —
+      # darum `:ro`. Liegt hier nichts, laeuft alles wie vor WP-213: ein gemeinsames Konto.
+      - mqtt-auth:/mosquitto/auth:ro
+      - mqtt-data:/mosquitto/data
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${MQTT_PORT:-1883}:1883"
+      - "${MQTT_TLS_BIND:-127.0.0.1}:${MQTT_TLS_PORT:-8883}:8883"
+      - "${BIND_ADDRESS:-127.0.0.1}:${MQTT_WS_PORT:-9001}:9001"
+    healthcheck:
+      # Die Zugangsdaten muessen mit: sonst meldet der Broker sich als krank, sobald er
+      # geschuetzt ist — und ein Healthcheck, der bei richtiger Konfiguration fehlschlaegt,
+      # bringt jemanden dazu, die Konfiguration zurueckzunehmen.
+      test:
+        - CMD-SHELL
+        - >-
+          mosquitto_sub -h localhost -t '$$SYS/broker/uptime' -C 1 -W 3
+          ${MQTT_PASSWORD:+-u "$$MQTT_USERNAME" -P "$$MQTT_PASSWORD"} || exit 1
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.backend
+      target: ${BACKEND_TARGET:-dev}
+    environment:
+      MOTHERPLANT_MODE: ${MOTHERPLANT_MODE:-SIMULATION}
+      MOTHERPLANT_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-motherplant}:${POSTGRES_PASSWORD:-motherplant}@db:5432/${POSTGRES_DB:-motherplant}
+      MOTHERPLANT_MQTT_HOST: mqtt
+      # Dieselben Variablen wie beim Broker — sonst steht in der einen Konfiguration etwas
+      # anderes als in der anderen, und der Hub kommt nicht mehr an seine Messwerte.
+      MOTHERPLANT_MQTT_USERNAME: ${MQTT_PASSWORD:+${MQTT_USERNAME:-motherplant}}
+      MOTHERPLANT_MQTT_PASSWORD: ${MQTT_PASSWORD:-}
+      # TLS zum Broker (Spec §58, WP-038c1). **Eine Variable, zwei Einstellungen:**
+      # `MQTT_TLS` ist der TLS-Port (also `MQTT_TLS=8883`), und dieselbe Variable schaltet
+      # die CA-Datei ein. Wer nur die CA setzt und den Port vergisst, bekommt sonst einen
+      # Protokollfehler, bei dem niemand an die Portnummer denkt.
+      MOTHERPLANT_MQTT_PORT: ${MQTT_TLS:-1883}
+      MOTHERPLANT_MQTT_TLS_CA_FILE: ${MQTT_TLS:+/certs/ca.crt}
+      MOTHERPLANT_MQTT_TLS_INSECURE: ${MOTHERPLANT_MQTT_TLS_INSECURE:-false}
+      # **Zugangsdaten je Node** (WP-213, ADR-0028). An das gemeinsame Broker-Passwort
+      # gebunden: ohne `MQTT_PASSWORD` ist der Broker anonym erreichbar (ADR-0001, eine Box
+      # im Heimnetz), und dort waere eine Passwortdatei je Node Zeremonie — sie wuerde
+      # niemanden aussperren, weil anonym daneben erlaubt bleibt.
+      MOTHERPLANT_MQTT_AUTH_DIR: ${MQTT_PASSWORD:+/mosquitto/auth}
+      # Firmware-Signierung (WP-039b, ADR-0018). scripts/firmware_key.sh legt die Datei an;
+      # ohne sie lehnt POST /firmware/releases mit einer klaren 503 ab, statt unsigniert
+      # weiterzumachen.
+      MOTHERPLANT_FIRMWARE_SIGNING_KEY: /certs/firmware-signing.key
+      MOTHERPLANT_LOG_LEVEL: ${MOTHERPLANT_LOG_LEVEL:-INFO}
+      MOTHERPLANT_TIMEZONE: ${MOTHERPLANT_TIMEZONE:-UTC}
+      MOTHERPLANT_REQUIRE_NODE_TOKEN: ${MOTHERPLANT_REQUIRE_NODE_TOKEN:-false}
+      # Anmeldepflicht fuer die API (Spec §57, ADR-0013). Vorgabe aus: §57 sagt "fuer
+      # Einzelbenutzer zunaechst optional", und eine erzwungene Anmeldung im Heimnetz fuehrt
+      # zu einem Passwort auf einem Zettel am Zelt. `GET /health` weist den Wert aus.
+      MOTHERPLANT_REQUIRE_AUTH: ${MOTHERPLANT_REQUIRE_AUTH:-false}
+      # **Der Riegel fuer eine oeffentliche Anlage** (ADR-0025, WP-183a). Er verlangt die
+      # beiden Zeilen darueber plus `SESSION_COOKIE_SECURE` weiter unten; fehlt eine,
+      # startet das Backend nicht.
+      #
+      # **Diese Zeile muss hier stehen, und ihr Fehlen war stumm.** Am 2026-09-06 stand
+      # `MOTHERPLANT_PUBLIC_INSTANCE=true` in der `.env` einer Testinstanz, und
+      # `/health` meldete `public_instance: false` — Compose zaehlt die Umgebung
+      # **einzeln** auf, und was hier nicht steht, erreicht den Container nie. Der Riegel
+      # sah damit konfiguriert aus und war wirkungslos: schlimmer als keiner.
+      # `tests/test_compose_env.py` haelt das seither fest.
+      MOTHERPLANT_PUBLIC_INSTANCE: ${MOTHERPLANT_PUBLIC_INSTANCE:-false}
+      # Leerlauf-Ablauf der Sitzung in Tagen (WP-202). `0` = keiner, dann gilt nur die
+      # absolute Hoechstdauer von 30 Tagen (ADR-0013). Kundeninstanzen setzen 7.
+      MOTHERPLANT_SESSION_IDLE_DAYS: ${MOTHERPLANT_SESSION_IDLE_DAYS:-0}
+      # Worueber ein neu eingerichteter Node sendet (WP-211). MQTT ist die Vorgabe; die
+      # Begruendung steht in .env.example und an `NodeTransport` in core/config.py.
+      MOTHERPLANT_NODE_TRANSPORT: ${MOTHERPLANT_NODE_TRANSPORT:-MQTT}
+      # Broker-Adresse, wie ein Node sie erreicht — nicht die im Containernetz.
+      MOTHERPLANT_NODE_MQTT_HOST: ${MOTHERPLANT_NODE_MQTT_HOST:-}
+      MOTHERPLANT_NODE_MQTT_PORT: ${MOTHERPLANT_NODE_MQTT_PORT:-8883}
+      # Mengenbegrenzung am Ingest (WP-183b). `0` schaltet ab.
+      MOTHERPLANT_INGEST_MAX_PER_MINUTE: ${MOTHERPLANT_INGEST_MAX_PER_MINUTE:-600}
+      # Dieselbe Begrenzung fuer den Bildpfad der Edge-Kameras (WP-216) — ein eigener
+      # Zaehler, weil Bilder und Messwerte verschiedene Groessen sind. `0` schaltet ab.
+      MOTHERPLANT_INGEST_MAX_IMAGES_PER_MINUTE: ${MOTHERPLANT_INGEST_MAX_IMAGES_PER_MINUTE:-60}
+      # Build-Kennung (kurzer Git-Hash), von scripts/update.sh gesetzt; nur zur Anzeige.
+      MOTHERPLANT_BUILD: ${MOTHERPLANT_BUILD:-}
+      # Sitzungscookie nur ueber HTTPS. Vorgabe aus, weil die Anlage im Heimnetz meist ueber
+      # http:// erreicht wird — ein Secure-Cookie kaeme dort nie an. Wer TLS hat: true.
+      # Der Zugang, den `scripts/install.sh` beim Einrichten anlegt (WP-124). Leeres
+      # Passwort heisst: keinen anlegen — dann gilt die offene Erstanlage ueber die
+      # Oberflaeche, die im Heimnetz der bequemere Weg ist.
+      MOTHERPLANT_INITIAL_OWNER_NAME: ${MOTHERPLANT_INITIAL_OWNER_NAME:-admin}
+      MOTHERPLANT_INITIAL_OWNER_PASSWORD: ${MOTHERPLANT_INITIAL_OWNER_PASSWORD:-}
+      MOTHERPLANT_SESSION_COOKIE_SECURE: ${MOTHERPLANT_SESSION_COOKIE_SECURE:-false}
+      MOTHERPLANT_SIMULATION_SPEED: ${MOTHERPLANT_SIMULATION_SPEED:-1.0}
+      # Aufbewahrung von Intervallbildern in Tagen (Spec §26, WP-044). 0 = nichts loeschen,
+      # und das ist die Vorgabe: ein geratener Wert loescht Daten, die niemand freigegeben
+      # hat. `GET /health` meldet dafuer den Platzbedarf der Bildablage.
+      MOTHERPLANT_IMAGE_RETENTION_DAYS: ${MOTHERPLANT_IMAGE_RETENTION_DAYS:-0}
+      # Backups verschluesseln (Spec §65, WP-037c1). **Eines von beiden, nicht beides:**
+      #   RECIPIENT  = oeffentlicher GnuPG-Schluessel. Der private liegt woanders, also kann
+      #                auch jemand mit Zugriff auf die Anlage die Backups nicht lesen — die
+      #                Anlage kann sie dann aber auch nicht selbst pruefen, und sie sagt das.
+      #   PASSPHRASE = symmetrisch. Die Anlage kann vollstaendig pruefen, der Schluessel liegt
+      #                dafuer neben dem Backup (schuetzt gegen eine gestohlene Platte).
+      # Leer heisst unverschluesselt — und ein Backup enthaelt Passwort-Hashes (WP-031a).
+      MOTHERPLANT_BACKUP_GPG_RECIPIENT: ${MOTHERPLANT_BACKUP_GPG_RECIPIENT:-}
+      MOTHERPLANT_BACKUP_GPG_PASSPHRASE: ${MOTHERPLANT_BACKUP_GPG_PASSPHRASE:-}
+      # **Der Schluesselbund fuer den RECIPIENT-Betrieb muss ins Volume, nicht ins
+      # Containerheim.** `gpg --import` legt seinen Schluesselbund ohne diese Zeile unter
+      # `/home/motherplant/.gnupg` an — und das ist kein Volume (`docker-compose.prod.yml`
+      # haengt fuer `backend` nur `/certs`, `/backups`, `/data/media`, `/mosquitto/auth`
+      # ein). Jedes `instance.sh aktualisieren` erzeugt den Container neu und nimmt den
+      # importierten Schluessel mit — Backups sehen danach "verschluesselt" aus `check`
+      # oder brechen mit "No public key" beim naechsten Lauf, ohne dass am Code etwas
+      # geaendert wurde. `/backups` ist in Dev und Prod gleichermassen ein Volume; der
+      # Import (`docs/DEVELOPMENT.md`, "Backup verschluesseln") landet damit an derselben
+      # Stelle, die ohnehin schon ueberlebt.
+      GNUPGHOME: /backups/.gnupg
+      # Entferntes Backup-Ziel: S3 (Spec §65, WP-037c2) — optional, leer heisst nur lokal.
+      # Ist der Bucket gesetzt, sind Zugangsdaten und die Kostenobergrenze Pflicht
+      # (core/backup_remote.py verweigert sonst den Start).
+      MOTHERPLANT_BACKUP_S3_BUCKET: ${MOTHERPLANT_BACKUP_S3_BUCKET:-}
+      MOTHERPLANT_BACKUP_S3_ENDPOINT: ${MOTHERPLANT_BACKUP_S3_ENDPOINT:-}
+      MOTHERPLANT_BACKUP_S3_REGION: ${MOTHERPLANT_BACKUP_S3_REGION:-eu-central-1}
+      MOTHERPLANT_BACKUP_S3_ACCESS_KEY: ${MOTHERPLANT_BACKUP_S3_ACCESS_KEY:-}
+      MOTHERPLANT_BACKUP_S3_SECRET_KEY: ${MOTHERPLANT_BACKUP_S3_SECRET_KEY:-}
+      MOTHERPLANT_BACKUP_S3_PREFIX: ${MOTHERPLANT_BACKUP_S3_PREFIX:-motherplant}
+      MOTHERPLANT_BACKUP_S3_MAX_MONTHLY_GB: ${MOTHERPLANT_BACKUP_S3_MAX_MONTHLY_GB:-}
+      # Home Assistant (Spec §63, WP-035) — vorgegeben aus: keine ungefragten
+      # Discovery-Nachrichten auf dem eigenen Broker.
+      MOTHERPLANT_HOME_ASSISTANT_ENABLED: ${MOTHERPLANT_HOME_ASSISTANT_ENABLED:-false}
+      MOTHERPLANT_HOME_ASSISTANT_DISCOVERY_PREFIX: ${MOTHERPLANT_HOME_ASSISTANT_DISCOVERY_PREFIX:-homeassistant}
+    volumes:
+      # Live-Reload in der Entwicklung. Fuer den Produktivbetrieb entfernen.
+      - ../backend:/app
+      # Zertifikate (WP-038c1), schreibgeschuetzt: der Hub braucht nur `ca.crt`, um dem
+      # Broker zu glauben. Der private Schluessel liegt im selben Verzeichnis — deshalb `:ro`
+      # und deshalb hat der Backend-Container dort nichts zu suchen ausser zu lesen.
+      - ../certs:/certs:ro
+      # Geraetetreiber liegen nach Spec §48 neben dem Backend, werden aber als Paket
+      # `drivers` importiert — deshalb in die Quell-Wurzel gemountet.
+      - ../drivers:/app/drivers
+      # Der gemeinsame V4L2-Kern (CAMERA_EDGE_NODE.md §26) — aus demselben Grund wie
+      # `drivers` in die Quell-Wurzel gemountet, damit `import motherplant_camera` traegt.
+      - ../libs/motherplant-camera/motherplant_camera:/app/motherplant_camera
+      # Simulationsszenarien und Lasttests (Spec §49) — nur fuer die Entwicklung.
+      - ../simulations:/simulations:ro
+      # Beispiel-Plugins (Spec §60). Nur fuer die Entwicklung: ein Beispiel, das man
+      # nicht installieren und ausprobieren kann, ist eine Behauptung.
+      - ../examples:/examples:ro
+      # Backups (Spec §65, ADR-0012). Eigenes Volume, damit ein Backup einen Neubau des
+      # Images ueberlebt — genau das ist dem Medien-Volume in WP-028a einmal passiert.
+      - backup-data:/backups
+      # Bildablage (ADR-0009): Bilder liegen als Dateien, nicht als Blobs in der
+      # Datenbank. Eigenes Volume, weil es das mit Abstand groesste Datum der
+      # Installation ist — und weil ein Backup darum zwei Dinge sichern muss.
+      - media-data:/data/media
+      # **Zugangsdaten je Node fuer den Broker** (WP-213, ADR-0028). Hier schreibend, beim
+      # Broker schreibgeschuetzt — die Richtung ist die Entscheidung: die Datenbank ist die
+      # Wahrheit, diese Dateien sind daraus abgeleitet.
+      - mqtt-auth:/mosquitto/auth
+      # **Die Geraetedateien des Hosts** (WP-458). Ohne diese Zeile ist `/dev` im
+      # Container leer, und `motherplant_camera.discovery.ensure_node()` legt die Datei
+      # per `mknod` selbst an — das schlaegt **immer** fehl: der Container laeuft als
+      # `motherplant` (UID 10001), und ein Prozess ohne UID 0 hat unter Docker einen
+      # leeren Capability-Satz (`CapEff: 0000000000000000`), also kein `CAP_MKNOD`.
+      # `cap_add: [MKNOD]` hilft dabei nicht — es fuellt nur den erlaubten Satz, nicht
+      # den wirksamen eines Nicht-Root-Prozesses.
+      #
+      # Mit dem Mount ist die Datei schon da, `ensure_node()` faellt in seinen
+      # `ziel.exists()`-Zweig, und der Pfad bleibt so wechselnd wie vorher — nach einem
+      # Umstecken taucht `ttyUSB1` von allein auf, ohne Eintrag und ohne Neustart.
+      # Erlaubt ist trotzdem nur, was `device_cgroup_rules` unten freigibt (81, 188,
+      # 166); jede andere Geraeteklasse bleibt gesperrt, auch wenn sie hier sichtbar ist.
+      - /dev:/dev
+      # **USB-Datentraeger fuer Backups** (WP-463b). `/usb` ist der Einhaengepunkt, den der
+      # Host-Dienst `scripts/usb_agent.py` bedient (`rslave`: ein spaeter eingehaengter Stick
+      # erscheint im laufenden Container), `/usb-agent` der Austausch-Ordner mit ihm. Ohne den
+      # Dienst bleiben beide leer, und die Oberflaeche zeigt keine USB-Verwaltung. In **beide**
+      # Dateien, denn `docker-compose.prod.yml` ersetzt die Liste per `!override`.
+      - /srv/motherplant-usb:/usb:rslave
+      - /var/lib/motherplant-usb-agent:/usb-agent
+    # USB-Kameras (Spec §26, `drivers/camera_v4l2.py`).
+    #
+    # **Eine Regel statt einer Geraeteliste — und niemand muss einen Pfad kennen.**
+    #
+    # Der uebliche Weg waere `devices: - /dev/video0:/dev/video0`. Er hat zwei Fehler,
+    # und beide sind in der Praxis aufgetreten: der Pfad muss **vor** dem Start feststehen,
+    # und `/dev/video0` ist keine Eigenschaft der Kamera, sondern eine Reihenfolge — nach
+    # einem Portwechsel heisst dieselbe Kamera `/dev/video2`, und die Zeile zeigt ins Leere.
+    #
+    # Stattdessen: die Zugriffsregel fuer die Geraeteklasse „video4linux" (Major 81). Der
+    # Hub findet die Kameras ueber `/sys/class/video4linux` — das ist in jedem Container
+    # ohne Zutun sichtbar — und legt sich die Geraetedatei selbst an. Damit funktioniert
+    # jede Kamera an jedem Port, ohne dass jemand etwas eintraegt.
+    #
+    # **Seit WP-166b2 gilt dasselbe fuer die ESP32-Boards.** Der Hub flasht sie ueber USB
+    # (ADR-0024), und derselbe Einwand gilt: `/dev/ttyUSB0` ist eine Reihenfolge, keine
+    # Eigenschaft des Boards. Am 2026-09-05 mit beiden Boards gemessen (WP-166-Spike):
+    # ESP32 NodeMCU ueber `ch341`, M5Stack Atom Lite ueber `ftdi_sio` - **beide landen auf
+    # `ttyUSB`, Major 188**. Eine Regel genuegt fuer beide. 166 (`ttyACM`) steht daneben,
+    # weil ESP32-S2/S3 mit nativem USB dort erscheinen — seit WP-207 genutzt vom M5Stack
+    # AtomS3 Lite, der keinen externen USB-Seriell-Adapter mehr hat.
+    #
+    # **Die Regel allein reicht nicht.** Die Gerätedatei gehoert `root:dialout` mit
+    # `crw-rw----`; der Container laeuft als `motherplant` (UID 10001). Die
+    # Gruppenmitgliedschaft steht in `docker/Dockerfile.backend`.
+    #
+    # Die Regeln erlauben **nur** Video- und serielle Geraete. Andere Geraeteklassen
+    # bleiben gesperrt.
+    device_cgroup_rules:
+      - "c 81:* rmw"
+      - "c 188:* rmw"
+      - "c 166:* rmw"
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      mqtt:
+        condition: service_started
+    restart: unless-stopped
+
+  frontend:
+    image: node:22-alpine
+    working_dir: /app
+    # Abhaengigkeiten werden beim Start installiert, wenn sie fehlen. Kein eigenes
+    # Image: die Oberflaeche laeuft in der Entwicklung als Dev-Server, und ein
+    # Image-Build je Codeaenderung waere reine Wartezeit.
+    #
+    # Neu installiert wird, wenn die Lockdatei neuer ist als die letzte erfolgreiche
+    # Installation. Verglichen wird gegen `node_modules/.package-lock.json` (das
+    # schreibt npm selbst nach jedem Install) statt gegen das Verzeichnis
+    # `node_modules`: Bei einem frisch angelegten Volume existiert das leere
+    # Verzeichnis schon vor dem ersten Start und ist dabei juenger als die
+    # Lockdatei aus dem Checkout — die Pruefung faellt dann faelschlich "aktuell"
+    # aus, `npm ci` wird uebersprungen, und `next` fehlt beim Start.
+    command: >
+      sh -c "[ node_modules/.package-lock.json -nt package-lock.json ] || npm ci --no-audit --no-fund;
+             npm run dev"
+    environment:
+      MOTHERPLANT_API_URL: http://backend:8000
+      NEXT_TELEMETRY_DISABLED: "1"
+      # Weitere Adressen, unter denen die Oberflaeche im Entwicklungsmodus erreichbar sein
+      # soll (kommagetrennt). Die privaten Netzbereiche und `*.local` sind in
+      # `frontend/next.config.ts` bereits vorgegeben — hier steht nur, was darueber
+      # hinausgeht, etwa ein fester Hostname aus dem eigenen DNS. Ohne passenden Eintrag
+      # laedt der Browser die JavaScript-Dateien nicht, und die Oberflaeche sieht
+      # vollstaendig aus, reagiert aber auf nichts (WP-067).
+      MOTHERPLANT_DEV_ORIGINS: ${MOTHERPLANT_DEV_ORIGINS:-}
+    volumes:
+      - ../frontend:/app
+      # **Der Golden-Test des Node-Protokolls liest eine Datei aus dem Backend**
+      # (`frontend/tests/nodeSetup.test.mjs`, ADR-0026 Punkt 4): die aufgezeichnete
+      # Unterhaltung, die beide Abspieler Zeile fuer Zeile fuehren muessen.
+      #
+      # Er loest sie relativ zu seiner eigenen Datei auf — auf dem Host stimmt das, im
+      # Container nicht, denn dort ist nur `frontend/` eingehaengt. `check.sh` faehrt ihn
+      # durch den Container, also scheiterte er dort mit
+      # `ENOENT: /backend/tests/fixtures/node_setup_conversation.json`. Am 2026-09-07 fiel
+      # das erst auf, nachdem ein anderer Fehler im selben Schritt behoben war — der
+      # Schritt bricht beim ersten Fehlschlag ab, und der Test lief nie.
+      #
+      # **Eine Kopie in `frontend/tests/` waere ein zweites Original** und damit genau die
+      # Schuld, die ADR-0026 mit diesem Test vermeiden will. Also der Pfad, den der Test
+      # erwartet, schreibgeschuetzt. Im prod-Overlay entfaellt er mit allen Mounts —
+      # Tests laufen dort nicht.
+      - ../backend/tests/fixtures:/backend/tests/fixtures:ro
+      - frontend-modules:/app/node_modules
+      - frontend-next:/app/.next
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${FRONTEND_PORT:-3000}:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  proxy:
+    # TLS fuer die Oberflaeche (Spec §58, WP-038c2, ADR-0017). Opt-in ueber ein Profil: ohne
+    # Zertifikate (scripts/certs.sh) gibt es hier nichts zu tun, und `docker compose up`
+    # ohne `--profile tls` startet ihn darum gar nicht erst.
+    image: nginx:1.27-alpine
+    profiles: ["tls"]
+    entrypoint: ["/bin/sh", "/templates/entrypoint.sh"]
+    environment:
+      # Der Name, auf den das Zertifikat lautet — er waehlt zugleich das Verzeichnis unter
+      # /etc/letsencrypt/live/. Ohne ihn laeuft der Proxy im Notbetrieb (WP-124).
+      SERVER_NAME: ${PUBLIC_HOSTNAME:-_}
+    volumes:
+      # Der ganze Ordner, nicht zwei einzelne Dateien: `entrypoint.sh` waehlt zur Laufzeit
+      # zwischen `nginx.conf.template` und `bootstrap.conf` und rendert die Vorlage erst.
+      - ./nginx:/templates:ro
+      # Von certbot beschrieben, von nginx gelesen. **Nicht** schreibgeschuetzt einhaengen:
+      # certbot legt beim Erneuern neue Dateien darin an.
+      - letsencrypt:/etc/letsencrypt
+      - acme-webroot:/var/www/acme
+      # Dieselben Zertifikate wie beim MQTT-TLS-Listener (WP-038c1) — eine CA fuer die
+      # ganze Anlage, nicht eine je Dienst. Schreibgeschuetzt aus demselben Grund wie beim
+      # Broker: ein privater Schluessel, den der Container aendern kann, ist keiner.
+      - ../certs:/certs:ro
+    ports:
+      # **Der einzige Dienst, der absichtlich oeffentlich steht** (WP-124). Alle anderen
+      # haengen an `BIND_ADDRESS`, Vorgabe 127.0.0.1 — bis WP-124 stand hier ueberall
+      # nichts, und Compose bindet dann an 0.0.0.0. Auf einem Heim-NUC hinter NAT blieb
+      # das folgenlos; auf dem ersten Server mit oeffentlicher IP standen damit Postgres,
+      # Broker und eine API ohne Anmeldepflicht im Internet, waehrend `install.sh` im
+      # Schlusstext zusagte, es laufe "alles auf 127.0.0.1".
+      - "${PROXY_HTTP_PORT:-80}:80"
+      - "${PROXY_TLS_PORT:-443}:443"
+    depends_on:
+      - frontend
+    restart: unless-stopped
+
+  # ── Zertifikate erneuern (WP-124) ─────────────────────────────────────────────
+  #
+  # **Erneuern, nicht ausstellen.** Die Erstausstellung macht `scripts/tls.sh` einmal von
+  # Hand — sie braucht eine E-Mail-Adresse und die Zustimmung zu Let's Encrypts
+  # Bedingungen, und beides sollte niemand still im Hintergrund fuer den Betreiber
+  # abnicken. Danach laeuft die Verlaengerung ohne Zutun: `certbot renew` prueft alle
+  # zwoelf Stunden und handelt erst, wenn weniger als 30 Tage Restlaufzeit bleiben.
+  #
+  # Ein Zertifikat, das jemand alle drei Monate von Hand erneuern muss, laeuft irgendwann
+  # ab — verlaesslich an dem Tag, an dem der Betreiber im Urlaub ist.
+  certbot:
+    image: certbot/certbot:latest
+    profiles: ["tls"]
+    volumes:
+      - letsencrypt:/etc/letsencrypt
+      - acme-webroot:/var/www/acme
+    entrypoint: >
+      sh -c "trap exit TERM;
+             while :; do
+               certbot renew --webroot -w /var/www/acme --quiet;
+               sleep 12h & wait $${!};
+             done"
+    depends_on:
+      - proxy
+    restart: unless-stopped
+
+volumes:
+  db-data:
+  media-data:
+  backup-data:
+  mqtt-data:
+  # Zugangsdaten je Node fuer den Broker (WP-213, ADR-0028). Geteilt zwischen Backend
+  # (schreibt) und Broker (liest). **Kein Backup-Ziel:** der Inhalt ist aus der Datenbank
+  # abgeleitet und entsteht beim Start des Backends neu.
+  mqtt-auth:
+  frontend-modules:
+  frontend-next:
+  # Let's Encrypt: Zertifikate und Kontoschluessel. Ueberlebt `docker compose down`
+  # absichtlich — ein verlorener Kontoschluessel bedeutet neue Ausstellungen gegen ein
+  # Kontingent, das pro Woche zaehlt (WP-124).
+  letsencrypt:
+  # Der Ablageort fuer die Domainpruefung. Geteilt zwischen certbot (schreibt) und nginx
+  # (liefert aus) — deshalb ein Volume und kein Ordner im Container.
+  acme-webroot:

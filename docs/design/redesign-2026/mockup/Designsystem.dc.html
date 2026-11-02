@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Designsystem Kalk &amp; Wald</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mp.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&amp;family=Instrument+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.ds-sec{display:grid;grid-template-columns:220px minmax(0,1fr);gap:32px;padding:36px 0;border-top:1px solid var(--line)}
+.ds-sw{display:flex;flex-direction:column;gap:6px}
+.ds-sw i{display:block;height:64px;border-radius:12px;border:1px solid var(--line)}
+.ds-sw b{font-size:13px}
+.ds-sw span{font-size:12px;color:var(--ink3);font-family:ui-monospace,monospace}
+.is-focus{outline:3px solid var(--focus);outline-offset:2px}
+.ds-lab{font-size:12px;color:var(--ink3);margin-top:6px}
+.ds-box{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+</style>
+</helmet>
+<div class="mp dark" style="width: 1440px; height: 2100px; box-sizing: border-box; padding: 64px 72px; background: var(--bg); font-family: var(--f-body); color: var(--ink); display: flex; flex-direction: column">
+  <div style="padding-bottom: 36px">
+    <p class="eyebrow">AutoFlower · Designsystem für das Redesign</p>
+    <h1 style="font-size: 52px; margin-top: 10px">Nachtwald</h1>
+    <p class="muted" style="font-size: 17px; max-width: 760px; margin-top: 10px">Standard ist ein tiefer, grünstichiger Nachtgrund mit hellem Waldgrün als einziger Akzentfarbe. Die helle Variante „Kalk“ ist gleichwertig ausgearbeitet und per Umschalter wählbar. Zahlen und Titel in der Serife Fraunces, alles Bedienbare in Instrument Sans. Status wird immer mit Text und Form gezeigt, nie nur mit Farbe.</p>
+  </div>
+
+  <section class="ds-sec">
+    <div><h2>Farben</h2><p class="muted" style="margin-top: 6px; font-size: 13px">13 Tokens, hell und dunkel. Akzent nur für Handlung und Auswahl.</p></div>
+    <div class="stack" style="gap: 20px">
+      <p class="eyebrow">Nachtwald · Standard</p>
+      <div class="g12" style="grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 14px">
+        <sc-for list="{{darkC}}" as="c" hint-placeholder-count="13"><div class="ds-sw"><i style="background: {{c.hex}}"></i><b>{{c.name}}</b><span>{{c.token}} · {{c.hex}}</span></div></sc-for>
+      </div>
+      <div class="mp" style="padding: 18px; border-radius: 18px; background: var(--bg); display: flex; flex-direction: column; gap: 12px">
+        <p class="eyebrow">Kalk · helle Alternative</p>
+        <div class="g12" style="grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 14px">
+          <sc-for list="{{light}}" as="c" hint-placeholder-count="13"><div class="ds-sw"><i style="background: {{c.hex}}"></i><b style="color: var(--ink)">{{c.name}}</b><span>{{c.token}} · {{c.hex}}</span></div></sc-for>
+        </div>
+      </div>
+      <p class="hint">Kontraste (gerechnet, ≈) Nachtwald: Text 3 auf Fläche 6,4 : 1 · Fokusrahmen Blatt auf Grund deutlich über 3 : 1. Kalk: Text 3 auf Fläche 5,0 : 1 · Weiß auf Wald 7,8 : 1 · Warnung 5,2 : 1 · Störung 5,0 : 1. Alle Texte ≥ 4,5 : 1 (WCAG AA).</p>
+    </div>
+  </section>
+
+  <section class="ds-sec">
+    <div><h2>Typografie</h2><p class="muted" style="margin-top: 6px; font-size: 13px">Fraunces für Titel und Messwerte (tabellarische Ziffern), Instrument Sans für Bedienung.</p></div>
+    <div class="g12" style="gap: 32px">
+      <div class="span-7 stack" style="gap: 16px">
+        <div><span class="num" style="font-size: 58px; line-height: 1">25,8</span><span class="muted" style="font-size: 18px"> °C</span><p class="ds-lab">Messwert · Fraunces 58 / 500</p></div>
+        <div><h1>Guten Morgen</h1><p class="ds-lab">H1 · Fraunces 30 / 500</p></div>
+        <div><h2>Braucht Aufmerksamkeit</h2><p class="ds-lab">H2 · Fraunces 20 / 500</p></div>
+      </div>
+      <div class="span-5 stack" style="gap: 16px">
+        <div><h3>Luftentfeuchter 12 L</h3><p class="ds-lab">H3 · Instrument Sans 14 / 650</p></div>
+        <div><p>Die Regel „Feuchte senken“ hat ihn um 10:00 eingeschaltet.</p><p class="ds-lab">Text · 14 / 400, Zeilenhöhe 1,4</p></div>
+        <div><p class="muted" style="font-size: 12.5px">aktualisiert vor 12 s</p><p class="ds-lab">Klein · 12,5 / 500</p></div>
+        <div><p class="eyebrow">Nächste Phase</p><p class="ds-lab">Überzeile · 11 / 650, Versalien, +0,09 em</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ds-sec">
+    <div><h2>Raster</h2><p class="muted" style="margin-top: 6px; font-size: 13px">4er-Schritte, vier Radien, zwei Schatten.</p></div>
+    <div class="hrow" style="gap: 56px; align-items: flex-end; flex-wrap: wrap">
+      <div class="hrow" style="gap: 14px; align-items: flex-end">
+        <sc-for list="{{spaces}}" as="sp" hint-placeholder-count="6"><div class="ds-box"><i style="display: block; width: {{sp.v}}px; height: {{sp.v}}px; background: var(--brand); border-radius: 3px"></i><span class="ds-lab">{{sp.v}}</span></div></sc-for>
+      </div>
+      <div class="hrow" style="gap: 14px; align-items: flex-end">
+        <sc-for list="{{radii}}" as="r" hint-placeholder-count="4"><div class="ds-box"><i style="display: block; width: 64px; height: 64px; background: var(--brand-soft); border: 1.5px solid var(--brand); border-radius: {{r.v}}px"></i><span class="ds-lab">Radius {{r.v}}</span></div></sc-for>
+      </div>
+      <div class="hrow" style="gap: 20px; align-items: flex-end">
+        <div class="ds-box"><div class="card" style="width: 120px; height: 72px"></div><span class="ds-lab">Karte · schatten</span></div>
+        <div class="ds-box"><div style="width: 120px; height: 72px; background: var(--raised); border-radius: 18px; box-shadow: var(--shadow-lg)"></div><span class="ds-lab">Overlay · schatten-lg</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ds-sec">
+    <div><h2>Icons</h2><p class="muted" style="margin-top: 6px; font-size: 13px">Linien 1,7 px, 24er-Raster, runde Enden. 16 / 20 / 24 px.</p></div>
+    <div class="g12" style="grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 10px">
+      <sc-for list="{{icons}}" as="i" hint-placeholder-count="24"><div class="stack" style="align-items: center; gap: 6px; padding: 12px 4px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line)"><svg class="ic l" viewBox="0 0 24 24"><path d="{{i.d}}"></path></svg><span style="font-size: 11px; color: var(--ink2)">{{i.name}}</span></div></sc-for>
+    </div>
+  </section>
+
+  <section class="ds-sec">
+    <div><h2>Bedienelemente</h2><p class="muted" style="margin-top: 6px; font-size: 13px">Mindesthöhe 40 px am Desktop, 44 px für Felder und Touch.</p></div>
+    <div class="stack" style="gap: 22px">
+      <div class="hrow" style="flex-wrap: wrap; gap: 10px">
+        <button class="btn primary"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.plus}}"></path></svg>Ereignis eintragen</button>
+        <button class="btn">Sekundär</button>
+        <button class="btn ghost">Ruhig</button>
+        <button class="btn danger">Gerät entfernen</button>
+        <button class="btn sm">Klein</button>
+        <button class="btn primary" disabled="{{yes}}">Gesperrt</button>
+        <button class="btn primary"><span class="spin"></span>Speichert …</button>
+        <button class="btn is-focus">Fokus</button>
+        <button class="btn icon ghost" aria-label="Suchen"><svg class="ic" viewBox="0 0 24 24"><path d="{{ic.search}}"></path></svg></button>
+      </div>
+      <div class="g12" style="gap: 20px">
+        <div class="span-4 field"><label for="ds-a">Menge in Litern</label><input id="ds-a" class="input" value="1,5"><span class="hint">Zuletzt 1,5 L</span></div>
+        <div class="span-4 field"><label for="ds-b">Menge in Litern</label><input id="ds-b" class="input err" value="35" aria-invalid="true"><span class="errtxt">Bitte eine Menge zwischen 0,1 und 20 Litern angeben.</span></div>
+        <div class="span-4 field"><label for="ds-c">Suche</label><div class="searchfield"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.search}}"></path></svg><input id="ds-c" class="input" placeholder="Name, Rolle oder Messort"></div></div>
+      </div>
+      <div class="hrow" style="flex-wrap: wrap; gap: 24px">
+        <div class="hrow" style="gap: 10px"><button class="switch on" role="switch" aria-checked="true" aria-label="An"></button><button class="switch" role="switch" aria-checked="false" aria-label="Aus"></button><button class="switch" role="switch" aria-checked="false" aria-label="Gesperrt" disabled="{{yes}}"></button></div>
+        <div class="seg"><button class="on">Zeitleiste</button><button>Tabelle</button></div>
+        <div class="chips"><button class="chip on"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.drop}}"></path></svg>Gießen <span class="cnt">29</span></button><button class="chip"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.flask}}"></path></svg>Düngen <span class="cnt">11</span></button><button class="chip"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.x}}"></path></svg>Filter zurücksetzen</button></div>
+        <div style="width: 220px"><input type="range" min="0" max="100" value="55" aria-label="Ausgang"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ds-sec">
+    <div><h2>Karten &amp; Listen</h2><p class="muted" style="margin-top: 6px; font-size: 13px">Kachel mit Zielband, Statuszeile, Zeitleisten-Eintrag.</p></div>
+    <div class="g12" style="gap: 20px; align-items: start">
+      <div class="span-4 g2">
+        <button class="tile"><span class="hrow" style="gap: 8px; color: var(--ink2); font-size: 13px; font-weight: 600"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.thermo}}"></path></svg>Temperatur</span><span class="hrow" style="gap: 4px; align-items: baseline"><span class="num" style="font-size: 30px">25,8</span><span class="muted">°C</span></span><span class="band"><i style="left: 50%; width: 18.75%"></i><b style="left: 61%"></b></span><span class="tile-note">im Zielbereich</span></button>
+        <button class="tile warn"><span class="hrow" style="gap: 8px; color: var(--ink2); font-size: 13px; font-weight: 600"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.drop}}"></path></svg>Luftfeuchte</span><span class="hrow" style="gap: 4px; align-items: baseline"><span class="num" style="font-size: 30px">63</span><span class="muted">%</span></span><span class="band"><i style="left: 30%; width: 20%"></i><b style="left: 66%"></b></span><span class="tile-note warn">8 % über Ziel</span></button>
+      </div>
+      <div class="span-4 card" style="padding: 8px">
+        <button class="row"><span class="avatar"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.fan}}"></path></svg></span><span class="grow1"><b style="display: block">Abluft 150 mm</b><span class="muted" style="font-size: 12.5px">Lüftung · 55 %</span></span><span class="pill ok">An</span></button>
+        <button class="row on"><span class="avatar"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.drop}}"></path></svg></span><span class="grow1"><b style="display: block">Luftentfeuchter 12 L</b><span class="muted" style="font-size: 12.5px">Klima · an</span></span><span class="pill ok">An</span></button>
+        <button class="row"><span class="avatar bad"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.fan}}"></path></svg></span><span class="grow1"><b style="display: block">Umluft rechts</b><span class="muted" style="font-size: 12.5px">Nicht erreichbar seit 10:04</span></span><span class="pill bad">Störung</span></button>
+      </div>
+      <div class="span-4 tl">
+        <div class="tl-item"><div class="ev"><span class="avatar" style="width: 32px; height: 32px; border-radius: 10px"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.drop}}"></path></svg></span><div class="grow1"><div class="hrow" style="justify-content: space-between"><b>Gegossen</b><span class="faint" style="font-size: 12.5px">19:40</span></div><p class="muted" style="font-size: 13px">1,5 L · pH 6,2 · EC 1,4</p><span class="src"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.user}}"></path></svg>Von dir</span></div></div></div>
+        <div class="tl-item auto"><div class="ev"><span class="avatar gray" style="width: 32px; height: 32px; border-radius: 10px"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.plug}}"></path></svg></span><div class="grow1"><div class="hrow" style="justify-content: space-between"><b>Licht ausgeschaltet</b><span class="faint" style="font-size: 12.5px">19:00</span></div><p class="muted" style="font-size: 13px">Lichtplan Blüte</p><span class="src"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.bot}}"></path></svg>Automatisch</span></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ds-sec">
+    <div><h2>Rückmeldung</h2><p class="muted" style="margin-top: 6px; font-size: 13px">Status mit Text und Punkt, Hinweise mit Handlung, Laden als Platzhalter.</p></div>
+    <div class="g12" style="gap: 20px; align-items: start">
+      <div class="span-4 stack" style="gap: 10px">
+        <div class="hrow" style="gap: 8px; flex-wrap: wrap"><span class="pill ok"><span class="dot ok"></span>Im Zielbereich</span><span class="pill warn"><span class="dot warn"></span>Über dem Ziel</span><span class="pill bad"><span class="dot bad"></span>Störung</span><span class="pill">Aus</span></div>
+        <div class="banner warn"><svg class="ic" viewBox="0 0 24 24"><path d="{{ic.bot}}"></path></svg><p><b>Seit 42 min über dem Ziel.</b> Die Automatik hat den Entfeuchter eingeschaltet.</p></div>
+        <div class="banner bad"><svg class="ic" viewBox="0 0 24 24"><path d="{{ic.alert}}"></path></svg><p><b>Speichern fehlgeschlagen.</b> Deine Eingaben bleiben erhalten.</p></div>
+      </div>
+      <div class="span-4 stack" style="gap: 12px">
+        <div class="hrow" style="gap: 12px; padding: 12px 16px; border-radius: 14px; background: var(--ink); color: var(--bg); box-shadow: var(--shadow-lg)"><svg class="ic" viewBox="0 0 24 24" style="color: var(--leaf)"><path d="{{ic.check}}"></path></svg><span class="grow1">Gegossen eingetragen · Zelt Nord</span><b style="color: var(--leaf); text-decoration: underline">Rückgängig</b></div>
+        <div class="card pad stack" style="gap: 10px"><div class="skel" style="width: 40%; height: 12px"></div><div class="skel" style="width: 70%; height: 28px"></div><div class="skel" style="height: 60px"></div></div>
+      </div>
+      <div class="span-4 card"><div class="empty" style="padding: 28px"><span class="avatar gray"><svg class="ic l" viewBox="0 0 24 24"><path d="{{ic.search}}"></path></svg></span><b>Keine Einträge gefunden</b><span class="muted" style="font-size: 13px">Nichts passt zu „Heizung“ mit den gewählten Filtern.</span><button class="btn sm">Filter zurücksetzen</button></div></div>
+    </div>
+  </section>
+
+  <section class="ds-sec">
+    <div><h2>Navigation &amp; Overlays</h2><p class="muted" style="margin-top: 6px; font-size: 13px">Leiste am Desktop, Tab-Leiste am Smartphone, Palette, Drawer und Sheet.</p></div>
+    <div class="hrow" style="gap: 24px; align-items: flex-start; flex-wrap: wrap">
+      <nav class="rail" style="border-radius: 18px; height: 330px" aria-label="Beispiel Hauptnavigation">
+        <div class="brand"><svg class="ic l" viewBox="0 0 24 24"><path d="{{ic.leaf}}"></path></svg></div>
+        <button class="rail-item on"><svg class="ic" viewBox="0 0 24 24"><path d="{{ic.home}}"></path></svg><span>Heute</span></button>
+        <button class="rail-item"><svg class="ic" viewBox="0 0 24 24"><path d="{{ic.sprout}}"></path></svg><span>Grow</span></button>
+        <button class="rail-item"><svg class="ic" viewBox="0 0 24 24"><path d="{{ic.plug}}"></path></svg><span>Geräte</span></button>
+      </nav>
+      <div class="stack" style="gap: 16px; width: 390px">
+        <div style="position: relative; height: 80px; border-radius: 18px; overflow: hidden; border: 1px solid var(--line)"><nav class="tabbar" aria-label="Beispiel Tab-Leiste">
+          <button class="tab on"><span class="pip"><svg class="ic" viewBox="0 0 24 24"><path d="{{ic.home}}"></path></svg></span>Heute</button><button class="tab"><span class="pip"><svg class="ic" viewBox="0 0 24 24"><path d="{{ic.sprout}}"></path></svg></span>Grow</button><button class="tab"><span class="pip"><svg class="ic" viewBox="0 0 24 24"><path d="{{ic.history}}"></path></svg></span>Verlauf</button><button class="tab"><span class="pip"><svg class="ic" viewBox="0 0 24 24"><path d="{{ic.plug}}"></path></svg></span>Geräte</button><button class="tab"><span class="pip"><svg class="ic" viewBox="0 0 24 24"><path d="{{ic.grid}}"></path></svg></span>Mehr</button>
+        </nav></div>
+        <nav class="crumb" aria-label="Beispiel Brotkrumen"><button>Geräte</button><svg class="ic s faint" viewBox="0 0 24 24"><path d="{{ic.chevR}}"></path></svg><button>Lüftung</button><svg class="ic s faint" viewBox="0 0 24 24"><path d="{{ic.chevR}}"></path></svg><b>Abluft 150 mm</b></nav>
+        <button class="searchbtn"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.search}}"></path></svg><span class="grow1">Suchen oder springen …</span><kbd>Strg</kbd><kbd>K</kbd></button>
+      </div>
+      <div style="width: 420px; background: var(--raised); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow-lg); overflow: hidden">
+        <div class="hrow" style="padding: 12px 14px; border-bottom: 1px solid var(--line)"><svg class="ic" viewBox="0 0 24 24" style="color: var(--ink3)"><path d="{{ic.search}}"></path></svg><span style="font-size: 16px">backup</span></div>
+        <div style="padding: 4px 8px 10px"><p class="eyebrow" style="padding: 10px 10px 4px">Einstellungen</p><div class="row on" style="padding: 9px 10px"><span class="avatar gray" style="width: 32px; height: 32px"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.db}}"></path></svg></span><b class="grow1">Backup</b><span class="faint" style="font-size: 12.5px">System</span></div></div>
+        <div class="palfoot"><span><kbd>↑</kbd> <kbd>↓</kbd> auswählen</span><span><kbd>↵</kbd> öffnen</span><span><kbd>Esc</kbd> schließen</span></div>
+      </div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2100}}'>
+const IC = {
+  home: 'M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6', sprout: 'M12 21v-9M12 12c0-4.4 3-7.5 8-7.5 0 5-3 8-8 7.5zM12 14.5C12 11.5 9.5 9 5 9c0 4 2.5 6 7 5.5z',
+  camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 100-7 3.5 3.5 0 000 7z', plug: 'M9 3v5M15 3v5M6 8h12v3a6 6 0 01-12 0zM12 17v4',
+  history: 'M3.5 12a8.5 8.5 0 102.5-6M3 4v4.5h4.5M12 8v4.5l3 2', grid: 'M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z',
+  search: 'M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4', plus: 'M12 5v14M5 12h14', drop: 'M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z',
+  thermo: 'M10 14.5V5a2 2 0 014 0v9.5a4 4 0 11-4 0zM12 11v6', wind: 'M3 8h11a3 3 0 10-3-3M3 12h15a3 3 0 11-3 3M3 16h7',
+  cloud: 'M7 18h10a4 4 0 00.6-7.95A6 6 0 006.2 9.1 4.5 4.5 0 007 18z', leaf: 'M5 19c0-8.5 5-14 15-14 0 10-5.5 15-14 15M5 19l7-7',
+  fan: 'M12 12c0-4 1-8 4-8s3 4.5-4 8zM12 12c4 0 8 1 8 4s-4.5 3-8-4zM12 12c0 4-1 8-4 8s-3-4.5 4-8zM12 12c-4 0-8-1-8-4s4.5-3 8 4z',
+  bulb: 'M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9V16h7v-2.1A6 6 0 0012 3z', flame: 'M12 21a6 6 0 006-6c0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-3-2 2-3 4.5-3 7a6 6 0 006 6z',
+  pump: 'M5 20h14M7 20V9h10v11M12 9V4M9 4h6M12 13v3', alert: 'M12 4l9 16H3zM12 10v4M12 17.5v.5', check: 'M5 12.5l4.5 4.5L19 7', x: 'M6 6l12 12M18 6L6 18',
+  chevR: 'M9 5l7 7-7 7', user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0', bot: 'M5 9h14v10H5zM12 5v4M9 14h.01M15 14h.01M9.5 4h5',
+  note: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5', flask: 'M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3M7.5 15h9',
+  shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', bell: 'M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4',
+  chip: 'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4',
+  db: 'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
+  branch: 'M6 3v12M18 9a3 3 0 100-6 3 3 0 000 6zM6 21a3 3 0 100-6 3 3 0 000 6zM18 9c0 6-12 3-12 9',
+  wifioff: 'M3 3l18 18M8.5 16.5a5 5 0 017 0M5 12.5a10 10 0 015-2.7M19 12.5a10 10 0 00-3-2M2 8.8a15 15 0 014-2.3M22 8.8A15 15 0 0012 5.5M12 20h.01',
+  target: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8zM12 12h.01'
+};
+const ICON_NAMES = [['home', 'Heute'], ['sprout', 'Grow'], ['camera', 'Kamera'], ['plug', 'Gerät'], ['history', 'Verlauf'], ['grid', 'Mehr'], ['search', 'Suche'], ['plus', 'Neu'], ['drop', 'Gießen'], ['thermo', 'Temperatur'], ['wind', 'VPD'], ['cloud', 'CO₂'], ['leaf', 'Pflege'], ['fan', 'Lüfter'], ['bulb', 'Licht'], ['flame', 'Heizung'], ['pump', 'Pumpe'], ['alert', 'Warnung'], ['bot', 'Automatik'], ['user', 'Von dir'], ['note', 'Notiz'], ['flask', 'Düngen'], ['shield', 'Sicherheit'], ['wifioff', 'Offline']];
+class Component extends DCLogic {
+  renderVals() {
+    const L = [['Grund', 'bg', '#F3F0E8'], ['Fläche', 'surface', '#FBFAF6'], ['Erhöht', 'raised', '#FFFFFF'], ['Vertieft', 'sunken', '#E9E5DA'], ['Linie', 'line', '#DDD8CA'], ['Text', 'ink', '#14251E'], ['Text 2', 'ink2', '#465850'], ['Text 3', 'ink3', '#61706A'], ['Wald', 'brand', '#1F5C46'], ['Wald hell', 'brand-soft', '#DCEBDD'], ['Blatt', 'leaf', '#6FB350'], ['Warnung', 'warn', '#9A4708'], ['Störung', 'bad', '#B3261E']];
+    const D = [['Grund', 'bg', '#0F1A16'], ['Fläche', 'surface', '#15231D'], ['Erhöht', 'raised', '#1B2C25'], ['Vertieft', 'sunken', '#0B1310'], ['Linie', 'line', '#2A3C34'], ['Text', 'ink', '#EAF1EC'], ['Text 2', 'ink2', '#B3C3B9'], ['Text 3', 'ink3', '#93A79C'], ['Wald', 'brand', '#7FD1A0'], ['Wald hell', 'brand-soft', '#1F3B2E'], ['Blatt', 'leaf', '#8FD46B'], ['Warnung', 'warn', '#F0A45C'], ['Störung', 'bad', '#F28B82']];
+    const m = (x) => ({ name: x[0], token: '--' + x[1], hex: x[2] });
+    return {
+      yes: true, ic: IC, light: L.map(m), darkC: D.map(m),
+      spaces: [4, 8, 12, 16, 24, 32].map((v) => ({ v })), radii: [8, 12, 18, 24].map((v) => ({ v })),
+      icons: ICON_NAMES.map((n) => ({ d: IC[n[0]], name: n[1] }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+# Gegenstueck zu humidity_spike_after_lights_off — die Vergleichsgruppe des
+# Experiments aus Spec §43: "Does predictive ventilation reduce RH spikes?"
+#
+# Einziger Unterschied: die Abluft geht 30 Minuten vor Lights-Off hoch, statt
+# konstant zu laufen. Alles andere ist identisch, damit der Vergleich etwas aussagt
+# (Spec §42).
+
+name: predictive_ventilation
+description: >
+  Wie humidity_spike_after_lights_off, aber mit vorgezogener Abluft-Erhoehung.
+question: >
+  Senkt eine Erhoehung der Abluft 30 Minuten vor Lights-Off den Feuchtigkeitspeak?
+
+duration_hours: 24
+step_seconds: 10
+seed: 42
+noise: 1.0
+
+box:
+  width_m: 0.6
+  depth_m: 0.6
+  height_m: 1.8
+  thermal_mass_kg: 25.0
+
+plants:
+  leaf_area_m2: 1.6
+  stomatal_conductance: 0.006
+
+outside:
+  # Ein Wohnraum mit 21 °C und 55 % — bei ueber 100 Luftwechseln pro Stunde bestimmt
+  # die Raumluft das Klima in der Box weitgehend mit.
+  temperature_c: 21.0
+  relative_humidity: 55.0
+  co2_ppm: 420.0
+
+start:
+  air_temperature: 22.0
+  relative_humidity: 58.0
+  substrate_moisture: 70.0
+  # Mittags starten, damit sich die Box vor dem Lights-Off eingeschwungen hat.
+  time_of_day: "12:00"
+
+light:
+  on: "07:00"
+  off: "19:00"
+  output: 100.0
+  ramp_minutes: 20
+
+devices:
+  light-main:
+    kind: light
+    heat_w: 190.0
+    power_w: 200.0
+    light_fraction: 1.0
+
+  exhaust-main:
+    kind: exhaust
+    airflow_m3_h: 180.0
+    power_w: 85.0
+    mixing: 0.3
+    setpoint:
+      mode: schedule
+      schedule:
+        "00:00": 20.0
+        "18:30": 75.0   # 30 Minuten vor Lights-Off hochfahren
+        "22:00": 20.0
+
+  circulation-main:
+    kind: circulation
+    mixing: 1.0
+    power_w: 25.0
+    heat_w: 20.0
+    setpoint:
+      mode: constant
+      output: 60.0
+
+  irrigation-pump:
+    kind: irrigation
+    water_ml_h: 3000.0
+    power_w: 18.0
+    setpoint:
+      # Taegliche Bewaesserung am Morgen: 30 Minuten bei 3 l/h sind 1,5 Liter.
+      mode: schedule
+      schedule:
+        "00:00": 0.0
+        "08:00": 100.0
+        "08:30": 0.0
+
+sensors:
+  - temperature
+  - humidity
+  - co2
+  - vpd
+  - leaf_temperature
+  - substrate_moisture

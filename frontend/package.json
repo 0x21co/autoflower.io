@@ -1,0 +1,33 @@
+{
+  "name": "motherplant-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "description": "AutoFlower — Oberflaeche. Laeuft im Container (ADR-0006).",
+  "scripts": {
+    "dev": "next dev --hostname 0.0.0.0 --port 3000",
+    "build": "next build",
+    "start": "next start --hostname 0.0.0.0 --port 3000",
+    "lint": "eslint app lib components --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run typecheck && npm run lint && prettier --check \"{app,lib,components}/**/*.{ts,tsx,css}\" && npm run test:companion",
+    "format": "prettier --write \"{app,lib,components}/**/*.{ts,tsx,css}\"",
+    "test:companion": "node --experimental-strip-types --test tests/companion.test.mjs tests/insight-resolution.test.mjs tests/nodeSetup.test.mjs tests/monitoring.test.mjs tests/today-focus.test.mjs tests/digital-twin.test.mjs tests/acknowledgement.test.mjs tests/ai-mode-ui.test.mjs tests/camera.test.mjs tests/automation-levels.test.mjs tests/backup-plan.test.mjs"
+  },
+  "dependencies": {
+    "esptool-js": "^0.5.4",
+    "next": "16.3.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.7",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@types/w3c-web-serial": "^1.0.8",
+    "eslint": "9.18.0",
+    "eslint-config-next": "16.3.6",
+    "prettier": "3.4.2",
+    "typescript": "5.7.3"
+  }
+}

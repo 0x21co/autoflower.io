@@ -1,0 +1,88 @@
+# Eine Kundeninstanz (ADR-0025, WP-185). Overlay ueber `docker-compose.prod.yml`.
+#
+#   docker compose -p site-001 --env-file instanzen/site-001/.env \
+#     -f docker/docker-compose.yml \
+#     -f docker/docker-compose.prod.yml \
+#     -f docker/docker-compose.instance.yml up -d
+#
+# Angelegt und gefahren wird das nicht von Hand, sondern mit `scripts/instance.sh` —
+# **weil die dritte Instanz sonst von der ersten abweicht und es niemandem auffaellt.**
+#
+# ── Was Compose hier von selbst richtig macht ─────────────────────────────────
+#
+# Volumes und Netze traegt Compose unter dem **Projektnamen**. `-p site-001` erzeugt
+# `site-001_db-data`, `site-001_default` und so weiter. Die Trennung zwischen zwei Kunden
+# ist damit keine Zutat dieses Overlays, sondern der Normalfall — genau der Gewinn, um
+# dessentwillen ADR-0025 „eine Instanz je Kunde" gewaehlt hat statt `tenant_id`.
+#
+# **Der Projektname ueberschreibt das `name: motherplant` aus der Hauptdatei.** Das ist die
+# Falle, vor der `STATUS.md` warnt: ohne `-p` fasst jeder Aufruf die Produktivinstanz an.
+#
+# ── Was dieses Overlay tut ────────────────────────────────────────────────────
+
+services:
+  # **Das Frontend steht hier absichtlich nicht.** Wie es erreichbar wird, entscheidet
+  # eines der beiden Kanten-Overlays daneben — das ist die einzige Stelle, an der sich
+  # eine Kundenmaschine von der anderen unterscheidet:
+  #
+  #   docker-compose.edge-container.yml   ein eigener nginx im Container (80/443 frei)
+  #   docker-compose.edge-host.yml        ein nginx, das schon auf der Maschine laeuft
+  #
+  # `scripts/instance.sh` waehlt anhand von `instanzen/EDGE`.
+
+  backend:
+    ports: !override []
+    # **Grundsaetzlich kein Alias und kein zweites Netz.** Der Browser spricht mit dem
+    # Frontend, und die Next-Rewrite leitet `/api/*` containerintern weiter (WP-016b).
+    # Ein Backend, das der Proxy direkt sehen koennte, waere ein Weg an dieser Rewrite
+    # vorbei.
+    #
+    # **Eine einzige, eng gefasste Ausnahme seit WP-261/ADR-0031:** die Live-Ansicht der
+    # Kamera ist ein nie endender `multipart/x-mixed-replace`-Strom, und Next.js'
+    # eingebauter Rewrite-Proxy reisst eine lang offene, aber inaktive Antwort verfrueht
+    # ab — kein Timeout-Wert, den man hochdrehen kann (ADR-0031). Die beiden
+    # Kanten-Overlays (`docker-compose.edge-container.yml`, `docker-compose.edge-host.yml`)
+    # geben dem Backend darum doch einen Weg zum Proxy — **nur** fuer genau diesen einen
+    # Pfad, den die jeweilige nginx-Vorlage explizit auf diesen Weg schickt, nicht
+    # generell. Der Grund, warum das die Isolation aus ADR-0025 nicht aufweicht: der
+    # Alias/Port ist wie beim Frontend und MQTT je Instanz eindeutig — kein Container
+    # kann das Backend einer *anderen* Instanz erreichen.
+
+  db:
+    ports: !override []
+
+  mqtt:
+    # **Kein Host-Port mehr** (WP-211). Hier stand `${MQTT_TLS_PORT}:8883` — ein
+    # veroeffentlichter Port je Kunde, der mit der Kundenzahl waechst und in jede
+    # Firewall-Zeile muss. Und hinter ihm horchte auf einer Cloud-Maschine nichts, weil der
+    # TLS-Listener ohne Zertifikate ausbleibt (der Fund in ADR-0026, und WP-206).
+    #
+    # Stattdessen erreicht ihn der Kantenproxy im Instanznetz und verteilt **einen** Port
+    # 8883 nach dem Namen aus dem TLS-Handshake (`ssl_preread`). Ein Node verbindet sich
+    # mit `site-001.motherplant.io:8883` wie jeder andere Kunde.
+    ports: !override []
+    environment:
+      # Eine Kundeninstanz ist ohne genau eines der beiden Kanten-Overlays unvollstaendig:
+      # `instance.yml` entfernt alle Broker-Ports, `edge-host.yml` veroeffentlicht
+      # 8883 wieder und `edge-container.yml` bindet den SNI-Proxy an. Am 2026-09-08
+      # wurde site-001 mit nur den ersten drei Dateien neu erstellt; der Broker war intern
+      # gesund, aber kein Node erreichte ihn. Der Entrypoint bricht mit dieser Markierung
+      # sichtbar ab, statt denselben Ausfall erneut gruen aussehen zu lassen.
+      MOTHERPLANT_EDGE_OVERLAY_REQUIRED: "true"
+    networks:
+      default:
+        aliases:
+          # Eindeutig je Instanz, aus demselben Grund wie beim Frontend: aus Sicht des
+          # Proxys liegen alle Namen nebeneinander.
+          - ${INSTANZ:?INSTANZ muss gesetzt sein (scripts/instance.sh)}-mqtt
+    # **Das Zertifikat kommt aus dem Kanten-Overlay**, nicht von hier (WP-214).
+    #
+    # Hier stand ein `external`-Volume `motherplant-edge_letsencrypt`. Auf einer Maschine
+    # mit **Host-Kante** gibt es kein `motherplant-edge`-Projekt und damit das Volume nicht —
+    # und Compose bricht dann **jeden** Aufruf fuer diese Instanz ab, nicht nur einen
+    # Zertifikatsschritt. Am 2026-09-07 auf der Kundenmaschine genau so: `instance.sh
+    # aktualisieren` starb vor dem Firmware-Schritt, und in der Ausgabe stand nur
+    # „external volume not found".
+    #
+    # **Wo die Zertifikate liegen, weiss die Kante** — und nur sie: bei der Container-Kante
+    # in einem Volume von certbot, bei der Host-Kante in `/etc/letsencrypt` der Maschine.

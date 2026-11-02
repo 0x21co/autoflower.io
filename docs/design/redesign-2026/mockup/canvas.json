@@ -1,0 +1,22 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-09-29T10:42:00Z"},"title":"Motherplant Redesign","launch":{"view":"canvas"},"pages":[],
+"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":1440,"h":900,"title":"Desktop · Heute (Prototyp)","is_interactive":true},
+"DesktopKlima.dc.html":{"x":1520,"y":0,"w":1440,"h":900,"title":"Desktop · Grow › Klima","is_interactive":true},
+"DesktopGeraete.dc.html":{"x":3040,"y":0,"w":1440,"h":900,"title":"Desktop · Geräte (Störung, gesperrt)","is_interactive":true},
+"DesktopVerlauf.dc.html":{"x":4560,"y":0,"w":1440,"h":900,"title":"Desktop · Verlauf + Eintragen","is_interactive":true},
+"Tablet.dc.html":{"x":0,"y":1320,"w":834,"h":1112,"title":"Tablet · Geräte","is_interactive":true},
+"TabletKlima.dc.html":{"x":914,"y":1320,"w":834,"h":1112,"title":"Tablet · Grow › Klima","is_interactive":true},
+"PhoneHeute.dc.html":{"x":1828,"y":1320,"w":390,"h":844,"title":"Smartphone · Heute","is_interactive":true},
+"PhoneVerlauf.dc.html":{"x":2298,"y":1320,"w":390,"h":844,"title":"Smartphone · Verlauf","is_interactive":true},
+"PhoneGeraet.dc.html":{"x":2768,"y":1320,"w":390,"h":844,"title":"Smartphone · Gerätedetail","is_interactive":true},
+"PhoneSheet.dc.html":{"x":3238,"y":1320,"w":390,"h":844,"title":"Smartphone · Gegossen eintragen","is_interactive":true},
+"Designsystem.dc.html":{"x":0,"y":2852,"w":1440,"h":2100,"title":"Designsystem · Nachtwald"},
+"Konzept.dc.html":{"x":1520,"y":2852,"w":1440,"h":1900,"title":"Informationsarchitektur & Zustände"}
+},
+"order":["Main.dc.html","DesktopKlima.dc.html","DesktopGeraete.dc.html","DesktopVerlauf.dc.html","Tablet.dc.html","TabletKlima.dc.html","PhoneHeute.dc.html","PhoneVerlauf.dc.html","PhoneGeraet.dc.html","PhoneSheet.dc.html","Designsystem.dc.html","Konzept.dc.html"],
+"notes":{
+"row1":{"x":0,"y":-300,"text":"Desktop · klickbarer Prototyp","kind":"title1","maxW":6000},
+"row2":{"x":0,"y":1020,"text":"Tablet & Smartphone","kind":"title1","maxW":3628},
+"row3":{"x":0,"y":2552,"text":"Designsystem & Konzept","kind":"title1","maxW":2960}
+},
+"designSystems":[]}

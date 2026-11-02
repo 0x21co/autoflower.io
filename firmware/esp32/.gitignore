@@ -1,0 +1,6 @@
+.pio/
+include/secrets.h
+include/node_config.h
+
+# Zusammengefuegte Factory-Images (WP-166b1) — Bauartefakte, entstehen aus .pio/
+factory-*.bin

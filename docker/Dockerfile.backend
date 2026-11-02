@@ -1,0 +1,131 @@
+# AutoFlower Backend. Eine Laufzeit fuer Entwicklung, Test und Produktion (ADR-0006).
+FROM python:3.12-slim AS base
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PYTHONPATH=/app
+
+WORKDIR /app
+
+# GnuPG fuer verschluesselte Backups (Spec §65, WP-037c, Entscheidung F-006).
+#
+# **Ein Systempaket, keine Python-Abhaengigkeit** — das war die Wahl: kein kompilierter
+# Anteil im Anfragepfad, und wer den Schluessel verwaltet, ist der Betreiber und nicht diese
+# Anwendung. Gemessen: 27 Pakete, 22 MB im Image (527 -> 549 MB). `openssl` und `tar`
+# liegen ohnehin drin.
+#
+# `--no-install-recommends`: ohne das kommen Dokumentation, `dirmngr` mit Netzzugriff und
+# `gnupg-l10n` mit — eine Anlage, die Backups verschluesselt, braucht keinen Schluesselserver.
+#
+# `v4l-utils` fuer die USB-Kamera (Spec §26, `drivers/camera_v4l2.py`).
+#
+# **Ein Systempaket, keine Python-Abhaengigkeit** — dieselbe Wahl wie bei `gnupg`: kein
+# `opencv-python` mit gebundener libv4l/FFmpeg fuer eine Aufgabe, die `v4l2-ctl` in einem
+# Aufruf erledigt. Gemessen: 5 Pakete, 4,3 MB im Image.
+#
+# `libcap2-bin` fuer `setcap` (WP-275, nur im `prod`-Ziel gebraucht, hier fuer beide
+# Ziele installiert statt einer dritten Paketliste).
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends gnupg v4l-utils libcap2-bin \
+    && rm -rf /var/lib/apt/lists/*
+
+# Startpunkt: migriert beim Serverstart und gibt dann an den CMD ab (ADR-0023).
+# Liegt in `base`, damit dev und prod dieselbe Reihenfolge haben — eine Anlage, die nur
+# im Entwicklungsbau migriert, hat den Fehler nur verschoben.
+COPY docker/backend-entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+ENTRYPOINT ["/entrypoint.sh"]
+
+# Abhaengigkeiten in eigener Schicht: Code-Aenderungen invalidieren den Cache nicht.
+COPY backend/requirements.txt backend/requirements-dev.txt ./
+
+FROM base AS dev
+RUN pip install --no-cache-dir -r requirements-dev.txt
+COPY backend/ /app/
+COPY drivers/ /app/drivers/
+# Der gemeinsame V4L2-Kern (CAMERA_EDGE_NODE.md §26). `drivers/camera_v4l2.py` importiert
+# ihn, und der Camera Edge Node auf dem Raspberry Pi benutzt dasselbe Paket — ohne diese
+# Zeile faellt der Kameratreiber beim Import um.
+COPY libs/motherplant-camera/motherplant_camera/ /app/motherplant_camera/
+CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+
+FROM base AS prod
+RUN pip install --no-cache-dir -r requirements.txt
+COPY backend/ /app/
+COPY drivers/ /app/drivers/
+# Der gemeinsame V4L2-Kern (CAMERA_EDGE_NODE.md §26). `drivers/camera_v4l2.py` importiert
+# ihn, und der Camera Edge Node auf dem Raspberry Pi benutzt dasselbe Paket — ohne diese
+# Zeile faellt der Kameratreiber beim Import um.
+COPY libs/motherplant-camera/motherplant_camera/ /app/motherplant_camera/
+# Gruppe 'video' statt Einzelrechten auf ein Geraet: dieselbe Gruppe, unter der
+# /dev/video* auf dem Host liegt (Debian/Ubuntu-ueblich) - der Container muss ihre GID
+# nicht kennen, `usermod` traegt die vorhandene Gruppe passend ein.
+#
+# **'dialout' aus demselben Grund, fuer die ESP32-Boards** (WP-166b2). Gemessen am
+# 2026-09-05: /dev/ttyUSB0 gehoert root:dialout mit crw-rw---- - **die cgroup-Regel allein
+# genuegt nicht.** Der erste Testlauf lief als root und haette das verdeckt; mit
+# `--user 10001:20` nachgemessen war die Gerätedatei schreibbar, ohne die Gruppe nicht.
+# Beide gemessenen Boards landen auf derselben Gruppe: das NodeMCU ueber ch341, der
+# M5Stack Atom Lite ueber ftdi_sio.
+RUN useradd --create-home --uid 10001 motherplant \
+    && usermod -aG video motherplant \
+    && usermod -aG dialout motherplant \
+    && chown -R motherplant:motherplant /app
+# **Die Einhaengepunkte muessen im Image existieren, und zwar dem Benutzer gehoeren**
+# (WP-126). Docker uebernimmt beim Anlegen eines leeren Named Volume die Rechte des
+# gleichnamigen Verzeichnisses **aus dem Image**; gibt es keins, legt es eins an, das root
+# gehoert. Der Container laeuft hier aber als `motherplant` (Zeile darunter) und kann darin
+# nichts erzeugen.
+#
+# Folge, bevor das hier stand: `PermissionError: '/backups/<zeitstempel>'`. Nicht beim
+# Start — der Zeitplan sichert alle 24 Stunden, also einen Tag spaeter, und `GET /health`
+# meldete bis dahin `ok`, weil es nur das **Alter** der letzten Sicherung misst. Eine
+# Anlage, die sich nicht sichert und dabei sagt, es sei alles in Ordnung.
+#
+# Im dev-Ziel gibt es das Problem nicht, weil der Container dort als root laeuft — genau
+# deshalb ist es erst auf dem ersten prod-Server aufgefallen.
+#
+# **Und `/mosquitto/auth` aus demselben Grund** (WP-213): dort schreibt das Backend die
+# Zugangsdaten je Node. Docker uebernimmt Eigentuemer und Rechte des **Verzeichnisses im
+# Abbild**, wenn es ein leeres benanntes Volume anlegt — steht es hier nicht, gehoert das
+# frische Volume `root` und der Dienst bekommt „Permission denied: /mosquitto/auth/
+# passwd.neu". Genau so passiert, am 2026-09-07 auf der laufenden Instanz.
+#
+# Ein `chown` zur Laufzeit waere die Alternative und die schlechtere: dafuer muesste der
+# Container als root starten, und das ist der Zustand, den §7 (Least Privilege) ausschliesst.
+RUN mkdir -p /backups /data/media /mosquitto/auth \
+    && chown -R motherplant:motherplant /backups /data /mosquitto
+
+# **`CAP_MKNOD` auf den Interpreter, damit der Hub sich selbst Geraeteknoten anlegen
+# kann** (WP-275). Ohne diese Zeile scheitert `drivers/esp32_serial.py::_ensure_node()`
+# und `motherplant_camera.discovery.ensure_node()` mit `PermissionError: [Errno 13]`,
+# sobald `/dev/ttyACM0`/`/dev/ttyUSB0`/`/dev/videoN` beim ersten Zugriff im Container
+# noch fehlen — `os.mknod()` (Anlegen eines Geraeteknotens) verlangt diese Fähigkeit
+# unabhaengig von Benutzer, Gruppenmitgliedschaft (`dialout`/`video`, oben) und den
+# `device_cgroup_rules` in `docker-compose.yml`: die erlauben zwar `m` (mknod) fuer
+# genau die drei dort gelisteten Major-Nummern (81/166/188), aber diese Cgroup-Pruefung
+# greift erst **nachdem** der Kernel die Faehigkeit selbst verlangt hat — ein
+# Nicht-root-Prozess ohne sie kommt gar nicht bis dorthin.
+#
+# **Warum auf dem ganzen Interpreter und nicht nur an einer Stelle im Code:**
+# Datei-Capabilities haengen am ELF-Binary, nicht an einer Codezeile — eine feinere
+# Faehigkeit braeuchte ein eigenes, kompiliertes Hilfsprogramm nur fuer den
+# `mknod`-Schritt (mehr Aufwand, eigener Build/Aufruf mit eigener Fehlerbehandlung).
+# Die tatsaechliche Reichweite bleibt trotzdem eng: `device_cgroup_rules` erlaubt
+# `mknod` nur fuer Major 81/166/188 — jeder andere Versuch scheitert weiterhin am
+# Cgroup, `CAP_MKNOD` allein reicht dafuer nicht.
+RUN setcap cap_mknod+ep "$(readlink -f "$(command -v python3)")"
+
+# CAP_MKNOD ersetzt keine Schreibrechte im Elternverzeichnis /dev (WP-092).
+# Eigener privater Knotenordner: Hotplug bleibt ohne Host-/dev-Mount möglich.
+RUN mkdir -p /run/motherplant-camera \
+    && chown motherplant:motherplant /run/motherplant-camera \
+    && chmod 0700 /run/motherplant-camera
+ENV MOTHERPLANT_CAMERA_DEVICE_ROOT=/run/motherplant-camera
+
+USER motherplant
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+    CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=4).status==200 else 1)"
+CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]

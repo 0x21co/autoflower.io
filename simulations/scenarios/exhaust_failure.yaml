@@ -1,0 +1,58 @@
+# Ausfall der Abluft bei laufendem Licht. Zeigt, wie schnell eine Box ohne Abluft
+# ueber die Grenzwerte laeuft — Grundlage fuer Alerting-Schwellen (Spec §38) und
+# Fail-Safe-Verhalten (§36).
+
+name: exhaust_failure
+description: Abluft steht, Licht laeuft. Temperatur und Feuchte laufen davon.
+question: Wie schnell wird es kritisch, wenn die Abluft ausfaellt?
+
+duration_hours: 6
+step_seconds: 10
+seed: 7
+noise: 1.0
+
+outside:
+  temperature_c: 24.0
+  relative_humidity: 55.0
+
+start:
+  air_temperature: 25.0
+  relative_humidity: 58.0
+  substrate_moisture: 75.0
+  time_of_day: "10:00"
+
+light:
+  on: "07:00"
+  off: "19:00"
+  output: 100.0
+
+devices:
+  light-main:
+    kind: light
+    heat_w: 190.0
+    power_w: 200.0
+    light_fraction: 1.0
+
+  exhaust-main:
+    kind: exhaust
+    airflow_m3_h: 180.0
+    power_w: 85.0
+    mixing: 0.3
+    setpoint:
+      mode: constant
+      output: 0.0   # ausgefallen
+
+  circulation-main:
+    kind: circulation
+    mixing: 1.0
+    power_w: 25.0
+    heat_w: 20.0
+    setpoint:
+      mode: constant
+      output: 60.0
+
+sensors:
+  - temperature
+  - humidity
+  - vpd
+  - leaf_temperature

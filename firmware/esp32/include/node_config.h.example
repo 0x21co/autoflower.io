@@ -1,0 +1,89 @@
+// **Vorgabewerte fuer den Entwicklerweg** (WP-166a, ADR-0024).
+//
+// Seit WP-166a ist das hier **nicht mehr die Konfiguration des Nodes**, sondern nur noch
+// deren Vorbelegung beim Bauen. Was der Node tatsaechlich benutzt, steht im NVS und wird
+// ueber die serielle Leitung gesetzt (`HELP` auf der Konsole, 115200) — ein Binary passt
+// damit auf jeden Node, und genau das war die Voraussetzung fuer „flashen ohne Toolchain".
+//
+// **Diese Datei ist optional.** Fehlt sie, baut die Firmware trotzdem; der Node startet dann
+// ohne Vorbelegung und sagt auf der Konsole, was ihm fehlt. Wer am Schreibtisch entwickelt,
+// kopiert sie nach `node_config.h` (ohne ".example") — die Kopie ist gitignored, weil
+// Grow-Nummer und Geraete-IDs sich zwischen Anlagen unterscheiden.
+#pragma once
+
+// {grow} und {source} aus docs/MQTT.md. Der Node meldet sich unter GM_NODE_ID an — die
+// dreistellige Grow-Nummer ist die vom Backend erwartete Kurzform.
+#define GM_GROW_ID "001"
+#define GM_NODE_ID "node-zelt-a"
+#define GM_SENSOR_SOURCE "canopy"
+
+// Oeffentlicher Firmware-Signierschluessel (WP-039b, ADR-0018) als Hex — der unkomprimierte
+// P-256-Punkt (65 Byte, 0x04||X||Y), also 130 Zeichen. `GET /api/v1/firmware/signing-key`
+// liefert ihn fertig als `public_key_hex`.
+//
+// **Er ist pro Anlage verschieden.** Ein Node ohne diesen Wert nimmt kein einziges
+// OTA-Update dieser Anlage an — er waere nach dem ersten Update-Versuch stumm, und das saehe
+// nicht nach einem Konfigurationsfehler aus. Leer lassen ist erlaubt und wird beim Start
+// ausdruecklich gemeldet.
+#define GM_FIRMWARE_PUBLIC_KEY_HEX ""
+
+// Fail-Safe (Spec §36, §37, WP-027a): Timeout, nach dem ohne Hub-Heartbeat das lokale
+// Fallback-Profil greift, und der lokale Lichtplan dafuer (Sekunden seit Mitternacht
+// Ortszeit — die Ortszeit selbst liefert NTP plus eine feste UTC-Verschiebung).
+#define GM_FAILSAFE_TIMEOUT_S 60
+#define GM_FALLBACK_LIGHT_ON_S (6UL * 3600UL)
+#define GM_FALLBACK_LIGHT_OFF_S (22UL * 3600UL)
+#define GM_LOCAL_UTC_OFFSET_S (2UL * 3600UL)  // Sommerzeit Mitteleuropa; siehe MOTHERPLANT_TIMEZONE
+
+#define GM_MEASUREMENT_INTERVAL_MS 10000UL
+#define GM_STATUS_INTERVAL_MS 30000UL
+
+// ── DHT22: Lufttemperatur und Luftfeuchte ────────────────────────────────────────────
+#define GM_DHT_ENABLED 1
+#define GM_DHT_PIN 4
+
+// ── Kapazitiver Substratfeuchte-Sensor (analog) ──────────────────────────────────────
+#define GM_SOIL_ENABLED 0
+
+// **Der Pin muss an ADC1 liegen: GPIO32–39.** ADC2 ist nicht benutzbar, solange WLAN
+// laeuft — der ESP32 belegt ihn dann selbst. Ein Sensor an einem ADC2-Pin (GPIO0, 2, 4,
+// 12–15, 25–27) funktioniert am Schreibtisch und schweigt im Betrieb, und das sieht nicht
+// nach einem Verdrahtungsfehler aus. Die Firmware weist so einen Pin seit WP-166a ab
+// (core/node_config.h) — hier steht die Begruendung, dort die Pruefung.
+#define GM_SOIL_PIN 34
+
+// **Die Kalibrierung gehoert zum einzelnen Sensor, nicht zum Typ.** Zwei Platinen derselben
+// Charge liegen um mehrere hundert Zaehler auseinander; eine Vorgabe im Code waere fuer jedes
+// Exemplar ausser einem falsch. Deshalb stehen hier absichtlich zwei gleiche Werte: so
+// veroeffentlicht ein unkalibrierter Node **nichts**, statt eine erfundene Zahl zu senden.
+//
+// Messen geht seit WP-166a ohne Neubau: serielle Konsole (115200), der Rohwert laeuft im
+// Messtakt mit. Sensor an der Luft ablesen -> `SET sensor.soil.raw_dry <wert>`, im Wasser ->
+// `SET sensor.soil.raw_wet <wert>`, dann `SAVE`. Ausfuehrlich in docs/DEVELOPMENT.md.
+#define GM_SOIL_RAW_DRY 0
+#define GM_SOIL_RAW_WET 0
+
+// Wie viele ADC-Messungen je Veroeffentlichung gemittelt werden. Der ESP32-ADC rauscht um
+// einige Zaehler; ein einzelner Wert laesst die Feuchte um Zehntelprozent zappeln, ohne dass
+// sich im Topf etwas aendert.
+#define GM_SOIL_SAMPLES 16
+
+// Aktor-Kanaele. Jeder Eintrag entspricht einem in der Device Registry angelegten Geraet
+// (Spec §10) — die device_id hier muss mit der ID im Backend uebereinstimmen, sonst
+// veroeffentlicht der Node unter einem Topic, das niemand abonniert hat.
+//
+// Die Fail-Safe-Rollen bestimmen, welchen Fallback-Ausgang
+// FailSafeController::ComputeFallbackOutputs diesem Kanal zuweist (Spec §36). Ein Kanal ohne
+// gesetzte Rolle bleibt im Fallback unangetastet — er behaelt seinen letzten Zustand, statt
+// dass fuer ihn ein Wert erfunden wird.
+//
+// **Die Liste darf leer sein.** Ein reiner Sensor-Node (M5Stack Atom Lite am Grove-Stecker)
+// hat keine Aktorkanaele; dann bleibt dieses Makro einfach undefiniert.
+//
+// Reihenfolge je Eintrag: device_id, Art (kRelay | kPwm | kAnalog10V), Pin, ledc-Kanal
+// (-1 bei Relais), exhaust, circulation, light, irrigation.
+#define GM_DEFAULT_ACTUATORS(X)                                   \
+  X("exhaust-main", kPwm, 16, 0, true, false, false, false)       \
+  X("circulation-main", kPwm, 17, 1, false, true, false, false)   \
+  X("light-main", kRelay, 18, -1, false, false, true, false)      \
+  X("irrigation-main", kRelay, 19, -1, false, false, false, true)

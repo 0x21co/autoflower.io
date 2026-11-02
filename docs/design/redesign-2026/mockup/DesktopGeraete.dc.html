@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Desktop – Geräte</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mp.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&amp;family=Instrument+Sans:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 1440px; height: 900px; overflow: hidden">
+<dc-import name="Main" device="desktop" start="geraete" start-dev="umluft2" dark="{{dark}}" demo-state="{{demoState}}" save-fails="{{saveFails}}" hint-size="1440px,900px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":true,"section":"Darstellung"},"demoState":{"editor":"enum","options":["Normal","Laden","Leer","Fehler"],"default":"Normal","section":"Zustand simulieren"},"saveFails":{"editor":"boolean","default":false,"section":"Zustand simulieren"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return { dark: this.props.dark ?? true, demoState: this.props.demoState ?? 'Normal', saveFails: this.props.saveFails ?? false }; }
+}
+</script>
+</body>
+</html>

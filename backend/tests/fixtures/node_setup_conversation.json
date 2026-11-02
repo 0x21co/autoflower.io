@@ -1,0 +1,179 @@
+{
+  "_beschreibung": [
+    "Aufgezeichnete Einrichtungsgespraeche (WP-186b, ADR-0026).",
+    "",
+    "**Warum diese Datei existiert.** Seit ADR-0026 gibt es einen zweiten Abspieler des",
+    "Einrichtungsablaufs: der Browser des Kunden ueber Web Serial. Die *Grammatik* teilen",
+    "beide ueber backend/devices/node_protocol.py; die *Reihenfolge* (SET* -> CHECK -> SAVE,",
+    "ausser bei Widerspruechen) ist Kontrollfluss und bleibt in beiden Code. Was sie",
+    "zusammenhaelt, ist diese Datei: beide Abspieler muessen dieselben Gespraeche Zeile fuer",
+    "Zeile fuehren und zum selben Bericht kommen.",
+    "",
+    "Das prueft Verhalten, nicht Implementierung (Leitlinie 11) — ein Umbau darf sie brechen,",
+    "eine geaenderte Reihenfolge muss sie brechen.",
+    "",
+    "**Die Faelle sind nicht erfunden.** Jeder steht fuer einen Fehler, der schon passiert",
+    "ist; die Herkunft steht je Gespraech unter '_warum'."
+  ],
+  "gespraeche": [
+    {
+      "name": "ein Node wird vollstaendig eingerichtet",
+      "_warum": "Der Normalfall. Bricht er, ist der Ablauf umgestellt worden.",
+      "values": {
+        "node.id": "node-zelt-a",
+        "wifi.ssid": "Zelt",
+        "api.host": "site-001.motherplant.io"
+      },
+      "exchanges": [
+        {
+          "send": "SET node.id node-zelt-a",
+          "reply": ["cfg> node.id=node-zelt-a", "cfg> OK set node.id"]
+        },
+        {
+          "send": "SET wifi.ssid Zelt",
+          "reply": ["cfg> wifi.ssid=Zelt", "cfg> OK set wifi.ssid"]
+        },
+        {
+          "send": "SET api.host site-001.motherplant.io",
+          "reply": ["cfg> api.host=site-001.motherplant.io", "cfg> OK set api.host"]
+        },
+        { "send": "CHECK", "reply": ["cfg> OK check"] },
+        { "send": "SAVE", "reply": ["cfg> OK save"] }
+      ],
+      "expect": {
+        "applied": {
+          "node.id": "node-zelt-a",
+          "wifi.ssid": "Zelt",
+          "api.host": "site-001.motherplant.io"
+        },
+        "errors": [],
+        "missing": [],
+        "problems": [],
+        "saved": true
+      }
+    },
+    {
+      "name": "Geplauder auf der Leitung stoert den Vorgang nicht",
+      "_warum": [
+        "Auf derselben Leitung laufen Messwerte und Log-Zeilen mit. Ohne das Praefix muesste",
+        "der Abspieler raten, und ein Node, der beim Einrichten gerade eine Messung ausgibt,",
+        "haette den Vorgang verdorben."
+      ],
+      "values": { "node.id": "node-zelt-a" },
+      "exchanges": [
+        {
+          "send": "SET node.id node-zelt-a",
+          "reply": [
+            "Substratfeuchte: Rohwert 2013",
+            "cfg> node.id=node-zelt-a",
+            "WLAN: verbunden, IP 192.168.1.77",
+            "cfg> OK set node.id"
+          ]
+        },
+        { "send": "CHECK", "reply": ["cfg> OK check"] },
+        { "send": "SAVE", "reply": ["cfg> OK save"] }
+      ],
+      "expect": {
+        "applied": { "node.id": "node-zelt-a" },
+        "errors": [],
+        "missing": [],
+        "problems": [],
+        "saved": true
+      }
+    },
+    {
+      "name": "eine Quittung zum falschen Befehl wird nicht angenommen",
+      "_warum": [
+        "Am 2026-09-05 an echter Hardware: ein Nachzuegler verschob jede weitere Antwort um",
+        "eins, SAVE las das 'OK check' des Vorgaengers und meldete saved=True, ohne die",
+        "eigene Antwort je gesehen zu haben. Eine Erfolgsmeldung ohne Deckung ist schlimmer",
+        "als ein Fehler. Die Firmware schreibt das Verb mit — genau dafuer."
+      ],
+      "values": { "node.id": "node-zelt-a" },
+      "exchanges": [
+        {
+          "send": "SET node.id node-zelt-a",
+          "reply": ["cfg> node.id=node-zelt-a", "cfg> OK set node.id"]
+        },
+        { "send": "CHECK", "reply": ["cfg> OK check"] },
+        {
+          "send": "SAVE",
+          "reply": ["cfg> OK check", "cfg> OK save"]
+        }
+      ],
+      "expect": {
+        "applied": { "node.id": "node-zelt-a" },
+        "errors": [],
+        "missing": [],
+        "problems": [],
+        "saved": true
+      }
+    },
+    {
+      "name": "ein abgelehnter Wert bricht den Vorgang nicht ab",
+      "_warum": [
+        "Sonst haenge das Ergebnis davon ab, in welcher Reihenfolge ein Woerterbuch",
+        "durchlaufen wird, und ein einzelner Tippfehler liesse einen Node halb eingerichtet",
+        "zurueck, ohne dass jemand sieht, was noch fehlt."
+      ],
+      "values": { "sensor.soil.pin": "35", "node.id": "node-zelt-a" },
+      "exchanges": [
+        {
+          "send": "SET sensor.soil.pin 35",
+          "reply": ["cfg> ERR GPIO35 ist eingangsseitig, ADC2 ist mit WLAN nicht nutzbar"]
+        },
+        {
+          "send": "SET node.id node-zelt-a",
+          "reply": ["cfg> node.id=node-zelt-a", "cfg> OK set node.id"]
+        },
+        { "send": "CHECK", "reply": ["cfg> ? sensor.soil.pin", "cfg> OK check"] },
+        { "send": "SAVE", "reply": ["cfg> OK save"] }
+      ],
+      "expect": {
+        "applied": { "node.id": "node-zelt-a" },
+        "errors": ["GPIO35 ist eingangsseitig, ADC2 ist mit WLAN nicht nutzbar"],
+        "missing": ["sensor.soil.pin"],
+        "problems": [],
+        "saved": true
+      }
+    },
+    {
+      "name": "ein Widerspruch verhindert das Speichern",
+      "_warum": [
+        "Der Node wuerde SAVE ohnehin ablehnen (WP-166a). Das hier vorwegzunehmen spart eine",
+        "Fehlermeldung, die wie ein Fehler des Hubs aussaehe. **Fehlendes blockiert nicht,",
+        "Widersprechendes blockiert** — der Unterschied ist der Kern dieses Gespraechs."
+      ],
+      "values": { "node.id": "node-zelt-a" },
+      "exchanges": [
+        {
+          "send": "SET node.id node-zelt-a",
+          "reply": ["cfg> node.id=node-zelt-a", "cfg> OK set node.id"]
+        },
+        { "send": "CHECK", "reply": ["cfg> ! GPIO16 ist doppelt belegt", "cfg> OK check"] }
+      ],
+      "expect": {
+        "applied": { "node.id": "node-zelt-a" },
+        "errors": [
+          "nicht gespeichert — der Node meldet Widersprueche: GPIO16 ist doppelt belegt"
+        ],
+        "missing": [],
+        "problems": ["GPIO16 ist doppelt belegt"],
+        "saved": false
+      }
+    },
+    {
+      "name": "UNSET wird als set quittiert",
+      "_warum": [
+        "Derselbe Zweig im Parser der Firmware. Ein Abspieler, der auf 'OK unset' wartet,",
+        "haengt bis zur Frist und meldet dann einen Node, der nicht antwortet."
+      ],
+      "values": {},
+      "unset": ["wifi.pass"],
+      "exchanges": [
+        { "send": "UNSET wifi.pass", "reply": ["cfg> wifi.pass=<leer>", "cfg> OK set wifi.pass"] }
+      ],
+      "expect_unset_ack": "set"
+    }
+  ]
+}

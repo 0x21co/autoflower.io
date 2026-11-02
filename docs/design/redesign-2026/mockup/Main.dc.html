@@ -1,0 +1,1387 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>AutoFlower – Prototyp</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mp.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&amp;family=Instrument+Sans:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="mp {{rootCls}}" style="width: {{W}}px; height: {{H}}px; position: relative; overflow: hidden; font-family: var(--f-body); color: var(--ink);" onKeyDown="{{onKey}}">
+<div class="app">
+
+<!-- ═════ Hauptnavigation (Desktop/Tablet) ═════ -->
+<sc-if value="{{notPhone}}" hint-placeholder-val="{{true}}">
+<nav class="rail" aria-label="Hauptnavigation">
+  <div class="brand" title="AutoFlower"><svg class="ic l" viewBox="0 0 24 24"><path d="{{ic.leaf}}"></path></svg></div>
+  <sc-for list="{{nav}}" as="n" hint-placeholder-count="6">
+    <button class="rail-item {{n.cls}}" onClick="{{n.go}}" aria-current="{{n.current}}">
+      <svg class="ic" viewBox="0 0 24 24"><path d="{{n.d}}"></path></svg>
+      <span>{{n.label}}</span>
+    </button>
+  </sc-for>
+  <div style="flex-grow: 1"></div>
+  <button class="rail-item" onClick="{{toggleDark}}" aria-label="{{darkLabel}}">
+    <svg class="ic" viewBox="0 0 24 24"><path d="{{darkIcon}}"></path></svg>
+    <span>{{darkShort}}</span>
+  </button>
+  <div class="hrow" style="justify-content: center; margin-top: 8px; gap: 6px; font-size: 11px; font-weight: 600; opacity: .85" title="Alle Dienste laufen · v2.14">
+    <span class="dot {{sysDot}}" style="background: {{sysDotColor}}"></span>v2.14
+  </div>
+</nav>
+</sc-if>
+
+<div class="main">
+
+<!-- ═════ Kopfzeile Desktop/Tablet ═════ -->
+<sc-if value="{{notPhone}}" hint-placeholder-val="{{true}}">
+<header class="top">
+  <nav class="crumb" aria-label="Brotkrumen">
+    <sc-for list="{{crumbs}}" as="c" hint-placeholder-count="2">
+      <sc-if value="{{c.link}}" hint-placeholder-val="{{true}}"><button onClick="{{c.go}}">{{c.label}}</button><svg class="ic s faint" viewBox="0 0 24 24"><path d="{{ic.chevR}}"></path></svg></sc-if>
+      <sc-if value="{{c.last}}" hint-placeholder-val="{{false}}"><b aria-current="page">{{c.label}}</b></sc-if>
+    </sc-for>
+  </nav>
+  <div style="flex-grow: 1"></div>
+  <button class="searchbtn" onClick="{{openPalette}}" aria-label="Suchen oder springen (Strg+K)">
+    <svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.search}}"></path></svg>
+    <span class="grow1 hide-tablet">Suchen oder springen …</span>
+    <kbd>Strg</kbd><kbd>K</kbd>
+  </button>
+  <div style="position: relative">
+    <button class="btn" onClick="{{toggleGrow}}" aria-expanded="{{growOpenStr}}" aria-haspopup="dialog">
+      <span class="dot ok"></span><span>{{grow.name}}</span><span class="faint hide-tablet" style="font-weight: 500">· {{grow.phase}} Tag {{grow.phaseDay}}</span>
+      <svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.chevD}}"></path></svg>
+    </button>
+    <sc-if value="{{growOpen}}" hint-placeholder-val="{{false}}">
+      <div class="popover" role="dialog" aria-label="Grow wählen">
+        <p class="eyebrow" style="padding: 8px 12px 6px">Aktive Grows</p>
+        <sc-for list="{{growList}}" as="g" hint-placeholder-count="2">
+          <button class="row {{g.cls}}" onClick="{{g.pick}}" aria-pressed="{{g.pressed}}">
+            <span class="avatar"><svg class="ic" viewBox="0 0 24 24"><path d="{{ic.sprout}}"></path></svg></span>
+            <span class="grow1"><b style="display: block">{{g.name}}</b><span class="muted" style="font-size: 12.5px">{{g.sub}}</span></span>
+            <sc-if value="{{g.on}}" hint-placeholder-val="{{false}}"><svg class="ic" viewBox="0 0 24 24" style="color: var(--brand)"><path d="{{ic.check}}"></path></svg></sc-if>
+          </button>
+        </sc-for>
+        <div style="border-top: 1px solid var(--line); margin: 6px 4px"></div>
+        <button class="row" onClick="{{newGrow}}"><span class="avatar gray"><svg class="ic" viewBox="0 0 24 24"><path d="{{ic.plus}}"></path></svg></span><span class="grow1" style="font-weight: 600">Neuen Grow starten</span></button>
+      </div>
+    </sc-if>
+  </div>
+</header>
+</sc-if>
+
+<!-- ═════ Kopfzeile Smartphone ═════ -->
+<sc-if value="{{isPhone}}" hint-placeholder-val="{{false}}">
+<header class="ptop">
+  <sc-if value="{{phoneBack}}" hint-placeholder-val="{{false}}">
+    <button class="btn icon ghost" onClick="{{backList}}" aria-label="{{phoneBackLabel}}"><svg class="ic" viewBox="0 0 24 24"><path d="{{ic.chevL}}"></path></svg></button>
+  </sc-if>
+  <div class="grow1" style="position: relative">
+    <button class="btn ghost" style="padding: 0 8px; max-width: 100%" onClick="{{toggleGrow}}" aria-expanded="{{growOpenStr}}" aria-label="Grow wählen, aktuell {{grow.name}}">
+      <span class="dot ok"></span><span class="trunc">{{grow.name}}</span><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.chevD}}"></path></svg>
+    </button>
+    <sc-if value="{{growOpen}}" hint-placeholder-val="{{false}}">
+      <div class="popover left" role="dialog" aria-label="Grow wählen" style="width: 340px">
+        <sc-for list="{{growList}}" as="g" hint-placeholder-count="2">
+          <button class="row {{g.cls}}" onClick="{{g.pick}}" aria-pressed="{{g.pressed}}">
+            <span class="avatar"><svg class="ic" viewBox="0 0 24 24"><path d="{{ic.sprout}}"></path></svg></span>
+            <span class="grow1"><b style="display: block">{{g.name}}</b><span class="muted" style="font-size: 12.5px">{{g.sub}}</span></span>
+          </button>
+        </sc-for>
+        <button class="row" onClick="{{newGrow}}"><span class="avatar gray"><svg class="ic" viewBox="0 0 24 24"><path d="{{ic.plus}}"></path></svg></span><span style="font-weight: 600">Neuen Grow starten</span></button>
+      </div>
+    </sc-if>
+  </div>
+  <button class="btn icon ghost" onClick="{{openPalette}}" aria-label="Suchen"><svg class="ic" viewBox="0 0 24 24"><path d="{{ic.search}}"></path></svg></button>
+  <button class="btn icon ghost" onClick="{{toggleDark}}" aria-label="{{darkLabel}}"><svg class="ic" viewBox="0 0 24 24"><path d="{{darkIcon}}"></path></svg></button>
+</header>
+</sc-if>
+
+<!-- ═════ Verbindungsfehler ═════ -->
+<sc-if value="{{errMode}}" hint-placeholder-val="{{false}}">
+<div class="errbar" role="alert">
+  <svg class="ic" viewBox="0 0 24 24"><path d="{{ic.wifioff}}"></path></svg>
+  <div class="grow1"><b>Keine Verbindung zur Steuerung.</b> Werte und Gerätezustände stammen von 10:04. Schalten ist gesperrt, bis die Verbindung wieder steht.</div>
+  <button class="btn sm danger" onClick="{{reconnect}}" disabled="{{reconnecting}}">
+    <sc-if value="{{reconnecting}}" hint-placeholder-val="{{false}}"><span class="spin"></span></sc-if>{{reconnectLabel}}
+  </button>
+</div>
+</sc-if>
+
+<div class="content scroll" ref="{{setContent}}">
+
+<!-- ═════ Laden ═════ -->
+<sc-if value="{{loadMode}}" hint-placeholder-val="{{false}}">
+<div class="page" aria-busy="true" aria-label="Inhalt wird geladen">
+  <div class="stack" style="gap: 10px"><div class="skel" style="width: 160px; height: 12px"></div><div class="skel" style="width: 300px; height: 34px"></div><div class="skel" style="width: 420px; height: 14px"></div></div>
+  <div class="g12">
+    <div class="skel span-7" style="height: 230px"></div>
+    <div class="skel span-5" style="height: 230px"></div>
+    <div class="skel span-12" style="height: 140px"></div>
+    <div class="skel span-5" style="height: 200px"></div>
+    <div class="skel span-7" style="height: 200px"></div>
+  </div>
+</div>
+</sc-if>
+
+<!-- ═════ HEUTE ═════ -->
+<sc-if value="{{sHeute}}" hint-placeholder-val="{{true}}">
+<div class="page enter">
+  <div class="pagehead">
+    <div>
+      <p class="eyebrow">Montag, 29. September · 10:42</p>
+      <h1 style="margin-top: 6px">Guten Morgen</h1>
+      <p class="sub">{{grow.name}} ist in der {{grow.phase}}, Tag {{grow.phaseDay}} von {{grow.phaseLen}}. {{grow.lightLine}}</p>
+    </div>
+    <div class="actions hide-phone">
+      <button class="btn" onClick="{{openLogWater}}"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.drop}}"></path></svg>Gegossen</button>
+      <button class="btn primary" onClick="{{openLogAny}}"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.plus}}"></path></svg>Ereignis eintragen</button>
+    </div>
+  </div>
+
+  <div class="g12">
+    <section class="card pad span-7" aria-labelledby="h-grow">
+      <div class="hrow">
+        <span class="avatar"><svg class="ic" viewBox="0 0 24 24"><path d="{{ic.sprout}}"></path></svg></span>
+        <div class="grow1"><h2 id="h-grow">{{grow.name}}</h2><p class="muted" style="font-size: 13px">{{grow.strain}}</p></div>
+        <span class="pill ok"><span class="dot ok"></span>Läuft</span>
+      </div>
+      <div style="margin-top: 22px">
+        <div class="hrow" style="justify-content: space-between; margin-bottom: 8px"><span class="eyebrow">Phasen</span><span class="faint" style="font-size: 12.5px">Tag {{grow.day}} von ca. {{grow.total}}</span></div>
+        <div class="phase" aria-hidden="true">
+          <sc-for list="{{phases}}" as="p" hint-placeholder-count="4"><span class="{{p.cls}}" style="flex-grow: {{p.w}}"><i style="width: {{p.fill}}%"></i></span></sc-for>
+        </div>
+        <div class="phase" style="margin-top: 6px">
+          <sc-for list="{{phases}}" as="p" hint-placeholder-count="4"><span class="phase-lab {{p.labCls}}" style="flex-grow: {{p.w}}">{{p.name}}</span></sc-for>
+        </div>
+      </div>
+      <div class="facts" style="margin-top: 22px">
+        <div class="fact"><span class="eyebrow">Licht</span><span class="num">noch {{grow.lightLeft}}</span><span class="faint">{{grow.lightUntil}}</span></div>
+        <div class="fact"><span class="eyebrow">Nächste Phase</span><span class="num">{{grow.next}}</span><span class="faint">{{grow.nextIn}}</span></div>
+        <div class="fact"><span class="eyebrow">Zuletzt gegossen</span><span class="num">{{lastWater.when}}</span><span class="faint trunc" style="display: block">{{lastWater.what}}</span></div>
+      </div>
+    </section>
+
+    <section class="card pad span-5" aria-labelledby="h-attn">
+      <div class="sechead"><h2 id="h-attn">Braucht Aufmerksamkeit</h2><span class="pill {{attnPill}}">{{attnCount}}</span></div>
+      <div class="stack" style="gap: 10px">
+        <sc-for list="{{attn}}" as="a" hint-placeholder-count="2">
+          <div class="attn">
+            <span class="avatar {{a.cls}}"><svg class="ic" viewBox="0 0 24 24"><path d="{{a.d}}"></path></svg></span>
+            <div class="grow1">
+              <h3>{{a.title}}</h3>
+              <p class="muted" style="font-size: 13px; margin-top: 2px">{{a.text}}</p>
+              <button class="linkbtn" style="margin-top: 6px" onClick="{{a.act}}">{{a.cta}}<svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.chevR}}"></path></svg></button>
+            </div>
+          </div>
+        </sc-for>
+        <sc-if value="{{attnNone}}" hint-placeholder-val="{{false}}">
+          <div class="empty" style="padding: 24px"><span class="avatar"><svg class="ic l" viewBox="0 0 24 24"><path d="{{ic.check}}"></path></svg></span><b>Alles im grünen Bereich</b><span class="muted">Keine Abweichungen, alle Geräte erreichbar.</span></div>
+        </sc-if>
+      </div>
+    </section>
+
+    <section class="span-12" aria-labelledby="h-klima">
+      <div class="sechead">
+        <div class="hrow" style="gap: 10px; align-items: baseline; flex-wrap: wrap"><h2 id="h-klima">Klima jetzt</h2><span class="faint" style="font-size: 13px">{{klimaStamp}}</span></div>
+        <button class="linkbtn" onClick="{{goKlima}}">Alle Messwerte<svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.chevR}}"></path></svg></button>
+      </div>
+      <div class="g-tiles">
+        <sc-for list="{{tiles}}" as="t" hint-placeholder-count="6">
+          <button class="tile {{t.cls}}" onClick="{{t.open}}" aria-label="{{t.aria}}">
+            <span class="hrow" style="gap: 8px; color: var(--ink2); font-size: 13px; font-weight: 600"><svg class="ic s" viewBox="0 0 24 24"><path d="{{t.d}}"></path></svg>{{t.label}}</span>
+            <span class="hrow" style="gap: 4px; align-items: baseline"><span class="num" style="font-size: 30px">{{t.v}}</span><span class="muted">{{t.unit}}</span></span>
+            <span class="band"><i style="left: {{t.bl}}%; width: {{t.bw}}%"></i><b style="left: {{t.mk}}%"></b></span>
+            <span class="tile-note {{t.noteCls}}">{{t.note}}</span>
+          </button>
+        </sc-for>
+      </div>
+    </section>
+
+    <section class="card pad span-5" aria-labelledby="h-dev">
+      <div class="sechead"><h2 id="h-dev">Geräte</h2><button class="linkbtn" onClick="{{goGeraete}}">Alle Geräte<svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.chevR}}"></path></svg></button></div>
+      <div class="g3" style="margin-bottom: 12px">
+        <div class="fact"><span class="num" style="font-size: 26px">{{devCounts.on}}</span><span class="faint">an</span></div>
+        <div class="fact"><span class="num" style="font-size: 26px">{{devCounts.off}}</span><span class="faint">aus</span></div>
+        <div class="fact {{devCounts.lostCls}}"><span class="num" style="font-size: 26px">{{devCounts.lost}}</span><span class="faint">nicht erreichbar</span></div>
+      </div>
+      <div class="stack" style="gap: 2px; margin: 0 -8px">
+        <sc-for list="{{devTop}}" as="d" hint-placeholder-count="4">
+          <button class="row" onClick="{{d.open}}">
+            <span class="avatar {{d.avCls}}"><svg class="ic s" viewBox="0 0 24 24"><path d="{{d.d}}"></path></svg></span>
+            <span class="grow1"><span class="trunc" style="display: block; font-weight: 600">{{d.name}}</span><span class="muted" style="font-size: 12.5px">{{d.sub}}</span></span>
+            <span class="pill {{d.pillCls}}">{{d.pill}}</span>
+          </button>
+        </sc-for>
+      </div>
+    </section>
+
+    <section class="card pad span-7" aria-labelledby="h-ev">
+      <div class="sechead"><h2 id="h-ev">Zuletzt passiert</h2><button class="linkbtn" onClick="{{goVerlauf}}">Zum Verlauf<svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.chevR}}"></path></svg></button></div>
+      <div class="stack" style="gap: 8px">
+        <sc-for list="{{recentEvents}}" as="e" hint-placeholder-count="4">
+          <div class="hrow {{e.fresh}}" style="align-items: flex-start; padding: 8px; border-radius: 12px">
+            <span class="avatar {{e.avCls}}" style="width: 32px; height: 32px; border-radius: 10px"><svg class="ic s" viewBox="0 0 24 24"><path d="{{e.d}}"></path></svg></span>
+            <div class="grow1"><div class="hrow" style="justify-content: space-between; gap: 8px"><b class="trunc">{{e.title}}</b><span class="faint" style="font-size: 12.5px; flex: none">{{e.time}}</span></div><p class="muted trunc" style="font-size: 13px">{{e.detail}}</p></div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{sHeuteEmpty}}" hint-placeholder-val="{{false}}">
+<div class="page enter">
+  <div class="card" style="padding: 24px; max-width: 640px; margin: 24px auto 0; width: 100%">
+    <div class="empty" style="padding: 24px 8px 8px">
+      <span class="avatar"><svg class="ic l" viewBox="0 0 24 24"><path d="{{ic.sprout}}"></path></svg></span>
+      <h1>Willkommen bei AutoFlower</h1>
+      <p class="muted" style="max-width: 420px">Noch läuft kein Grow. In drei Schritten ist deine Anlage bereit, und hier siehst du danach Klima, Geräte und Aufgaben auf einen Blick.</p>
+    </div>
+    <div class="stack" style="gap: 8px; margin-top: 16px">
+      <div class="step"><span class="stepnum ok"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.check}}"></path></svg></span><span class="grow1"><b>Knoten verbunden</b><br><span class="muted" style="font-size: 13px">„Zelt Nord 1“ ist online.</span></span></div>
+      <button class="step" onClick="{{notYet}}"><span class="stepnum">2</span><span class="grow1"><b>Sensoren zuordnen</b><br><span class="muted" style="font-size: 13px">3 Sensoren gefunden – sag uns, wo sie messen.</span></span><svg class="ic" viewBox="0 0 24 24"><path d="{{ic.chevR}}"></path></svg></button>
+      <button class="step" onClick="{{notYet}}"><span class="stepnum">3</span><span class="grow1"><b>Grow anlegen</b><br><span class="muted" style="font-size: 13px">Mit einer Phasenvorlage oder leer starten.</span></span><svg class="ic" viewBox="0 0 24 24"><path d="{{ic.chevR}}"></path></svg></button>
+    </div>
+    <div class="hrow" style="justify-content: center; margin-top: 20px"><button class="btn primary" onClick="{{newGrow}}"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.plus}}"></path></svg>Ersten Grow starten</button></div>
+  </div>
+</div>
+</sc-if>
+
+<!-- ═════ GROW ═════ -->
+<sc-if value="{{sGrow}}" hint-placeholder-val="{{false}}">
+<div class="page enter">
+  <sc-if value="{{growHead}}" hint-placeholder-val="{{true}}">
+  <div class="pagehead">
+    <div>
+      <p class="eyebrow">Grow · {{grow.strain}}</p>
+      <h1 style="margin-top: 6px">{{grow.name}}</h1>
+      <p class="sub">{{grow.phase}} · Tag {{grow.phaseDay}} von {{grow.phaseLen}} · {{grow.lightLine}}</p>
+    </div>
+    <div class="seg" role="tablist" aria-label="Grow-Bereiche">
+      <sc-for list="{{growTabs}}" as="g" hint-placeholder-count="2"><button role="tab" aria-selected="{{g.sel}}" class="{{g.cls}}" onClick="{{g.go}}"><svg class="ic s" viewBox="0 0 24 24"><path d="{{g.d}}"></path></svg>{{g.label}}</button></sc-for>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{sKlima}}" hint-placeholder-val="{{true}}">
+  <div class="md">
+    <sc-if value="{{showMaster}}" hint-placeholder-val="{{true}}">
+    <div class="card md-list" aria-label="Messgrößen">
+      <p class="eyebrow grp" style="padding-top: 8px">{{qCountLine}}</p>
+      <sc-for list="{{qrows}}" as="r" hint-placeholder-count="6">
+        <button class="row {{r.cls}}" onClick="{{r.open}}" aria-current="{{r.cur}}">
+          <span class="avatar {{r.avCls}}"><svg class="ic s" viewBox="0 0 24 24"><path d="{{r.d}}"></path></svg></span>
+          <span class="grow1"><span class="trunc" style="display: block; font-weight: 650">{{r.label}}</span><span class="tile-note {{r.noteCls}}" style="display: block">{{r.note}}</span></span>
+          <span class="num" style="font-size: 19px; white-space: nowrap">{{r.v}}<span class="faint" style="font-size: 12px; font-family: var(--f-body)"> {{r.unit}}</span></span>
+          <sc-if value="{{isPhone}}" hint-placeholder-val="{{false}}"><svg class="ic s faint" viewBox="0 0 24 24"><path d="{{ic.chevR}}"></path></svg></sc-if>
+        </button>
+      </sc-for>
+      <div style="padding: 10px 14px 6px; border-top: 1px solid var(--line); margin-top: 6px"><button class="linkbtn" onClick="{{notYet}}"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.plus}}"></path></svg>Messort oder Sensor hinzufügen</button></div>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{showDetail}}" hint-placeholder-val="{{true}}">
+    <section class="card pad enter" aria-labelledby="h-q">
+      <div class="hrow" style="align-items: flex-start; flex-wrap: wrap">
+        <div class="grow1"><p class="eyebrow">{{q.ort}} · {{q.sensor}}</p><h2 id="h-q" style="margin-top: 4px">{{q.label}}</h2></div>
+        <span class="pill {{q.status}}"><span class="dot {{q.status}}"></span>{{q.statusLabel}}</span>
+      </div>
+      <div class="hrow" style="align-items: baseline; gap: 8px; margin-top: 10px; flex-wrap: wrap">
+        <span class="num {{q.staleCls}}" style="font-size: 58px; line-height: 1">{{q.v}}</span><span class="muted" style="font-size: 18px">{{q.unit}}</span>
+        <span class="muted" style="margin-left: 8px">Ziel {{q.bandTxt}} · aus Phase {{grow.phase}} ({{q.dayNight}})</span>
+      </div>
+      <sc-if value="{{q.hasExplain}}" hint-placeholder-val="{{false}}">
+        <div class="banner warn" style="margin-top: 16px">
+          <svg class="ic" viewBox="0 0 24 24"><path d="{{ic.bot}}"></path></svg>
+          <div class="grow1"><p><b>{{q.explainTitle}}</b> {{q.explain}}</p><button class="linkbtn" style="margin-top: 8px" onClick="{{q.explainAct}}">{{q.explainCta}}<svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.chevR}}"></path></svg></button></div>
+        </div>
+      </sc-if>
+      <div class="hrow" style="justify-content: space-between; margin-top: 22px; flex-wrap: wrap">
+        <h3>Verlauf</h3>
+        <div class="seg" role="group" aria-label="Zeitraum">
+          <sc-for list="{{ranges}}" as="rg" hint-placeholder-count="3"><button class="{{rg.cls}}" aria-pressed="{{rg.pressed}}" onClick="{{rg.go}}">{{rg.label}}</button></sc-for>
+        </div>
+      </div>
+      <div class="chart" role="img" aria-label="{{chart.aria}}">
+        <sc-for list="{{chart.nights}}" as="nt" hint-placeholder-count="1"><div class="night" style="left: {{nt.l}}%; width: {{nt.w}}%"></div></sc-for>
+        <div class="bandz" style="top: {{chart.bt}}%; height: {{chart.bh}}%"></div>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="{{chart.area}}" style="fill: var(--brand); fill-opacity: .10; stroke: none"></path><path d="{{chart.line}}" style="fill: none; stroke: var(--brand); stroke-width: 2.25; stroke-linejoin: round"></path></svg>
+        <span class="ylab" style="top: {{chart.bt}}%">{{chart.maxLab}}</span>
+        <span class="ylab" style="top: {{chart.bb}}%">{{chart.minLab}}</span>
+        <sc-for list="{{chart.marks}}" as="m" hint-placeholder-count="1"><span class="mark" style="left: {{m.x}}%" title="{{m.title}}"><svg class="ic" viewBox="0 0 24 24"><path d="{{ic.drop}}"></path></svg></span></sc-for>
+        <sc-for list="{{chart.ticks}}" as="tk" hint-placeholder-count="4"><span class="tick" style="left: {{tk.x}}%">{{tk.label}}</span></sc-for>
+        <span class="nowdot" style="top: {{chart.lastY}}%"></span>
+      </div>
+      <div class="hrow legend" style="margin-top: 36px; gap: 18px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink2)">
+        <span><i style="background: var(--brand); height: 3px"></i>Messwert</span>
+        <span><i style="background: color-mix(in srgb, var(--leaf) 30%, transparent); border: 1px dashed var(--ok)"></i>Zielbereich</span>
+        <span><i style="background: var(--sunken)"></i>Licht aus</span>
+        <span class="hrow" style="gap: 6px"><svg class="ic s" viewBox="0 0 24 24" style="color: var(--brand)"><path d="{{ic.drop}}"></path></svg>Gegossen</span>
+      </div>
+      <div class="facts" style="margin-top: 16px">
+        <div class="fact"><span class="eyebrow">Spanne</span><span class="num">{{chart.span}}</span><span class="faint">{{chart.rangeLabel}}</span></div>
+        <div class="fact"><span class="eyebrow">Im Zielbereich</span><span class="num">{{chart.inBand}} %</span><span class="faint">der Zeit</span></div>
+        <div class="fact"><span class="eyebrow">Trend</span><span class="num">{{q.trend}}</span><span class="faint">letzte Stunde</span></div>
+      </div>
+      <div class="hrow" style="margin-top: 16px; gap: 8px; flex-wrap: wrap">
+        <button class="btn sm" onClick="{{goPhasen}}"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.target}}"></path></svg>Zielbereich anpassen</button>
+        <button class="btn sm ghost" onClick="{{notYet}}"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.chip}}"></path></svg>Sensor prüfen</button>
+      </div>
+    </section>
+    </sc-if>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{sKlimaEmpty}}" hint-placeholder-val="{{false}}">
+    <div class="card"><div class="empty"><span class="avatar gray"><svg class="ic l" viewBox="0 0 24 24"><path d="{{ic.thermo}}"></path></svg></span><h2>Noch keine Messwerte</h2><p class="muted" style="max-width: 380px">Ordne mindestens einen Sensor einem Messort in diesem Grow zu. Die Werte erscheinen dann hier mit Zielbereich und Verlauf.</p><button class="btn primary" onClick="{{notYet}}">Sensor zuordnen</button></div></div>
+  </sc-if>
+
+  <sc-if value="{{sPhasen}}" hint-placeholder-val="{{false}}">
+  <div class="g12">
+    <section class="card pad span-12" aria-labelledby="h-ph">
+      <div class="sechead"><div><h2 id="h-ph">Phasenfolge</h2><p class="muted" style="font-size: 13px; margin-top: 2px">Aus Vorlage „Autoflower Coco“ v3 · Änderungen gelten nur für diesen Grow</p></div><button class="btn sm" onClick="{{notYet}}"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.list}}"></path></svg>Vorlage wählen</button></div>
+      <div class="phasecards">
+        <sc-for list="{{phases}}" as="p" hint-placeholder-count="4">
+          <div class="pcard {{p.cardCls}}">
+            <span class="eyebrow">{{p.stateLabel}}</span>
+            <h3 style="font-size: 16px">{{p.name}}</h3>
+            <span class="muted" style="font-size: 13px">{{p.days}} Tage · Licht {{p.light}}</span>
+            <span class="band"><i style="left: 0; width: {{p.fill}}%; background: var(--brand)"></i></span>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+    <section class="card pad span-7" aria-labelledby="h-tg">
+      <div class="sechead"><h2 id="h-tg">Zielbereiche · {{grow.phase}}</h2><button class="btn sm" onClick="{{notYet}}">Bearbeiten</button></div>
+      <div class="tgrid">
+        <span class="th">Messgröße</span><span class="th">Tag</span><span class="th">Nacht</span>
+        <sc-for list="{{targets}}" as="tg" hint-placeholder-count="5"><span style="font-weight: 600">{{tg.label}}</span><span class="num" style="font-size: 16px">{{tg.day}}</span><span class="num muted" style="font-size: 16px">{{tg.night}}</span></sc-for>
+      </div>
+      <p class="hint" style="margin-top: 12px">Sicherheitsgrenzen der Anlage gelten zusätzlich und werden nie überschritten – auch nicht von der Automatik.</p>
+    </section>
+    <section class="card pad span-5" aria-labelledby="h-li">
+      <div class="sechead"><h2 id="h-li">Licht</h2><span class="pill ok">{{grow.lightRatio}}</span></div>
+      <div class="lightbar" role="img" aria-label="Licht an {{grow.lightFrom}} bis {{grow.lightTo}}, jetzt 10:42"><i style="left: {{grow.lbL}}%; width: {{grow.lbW}}%"></i><b style="left: 44.6%"></b></div>
+      <div class="hrow" style="justify-content: space-between; font-size: 11.5px; margin-top: 6px" aria-hidden="true"><span class="faint">00</span><span class="faint">06</span><span class="faint">12</span><span class="faint">18</span><span class="faint">24</span></div>
+      <dl class="kv" style="margin-top: 16px; grid-template-columns: 120px minmax(0, 1fr)">
+        <dt>An</dt><dd>{{grow.lightFrom}}</dd><dt>Aus</dt><dd>{{grow.lightTo}}</dd><dt>Rampe</dt><dd>15 min Sonnenaufgang</dd><dt>Gerät</dt><dd>LED-Panel 480 W · 85 %</dd>
+      </dl>
+    </section>
+  </div>
+  </sc-if>
+</div>
+</sc-if>
+
+<!-- ═════ KAMERA ═════ -->
+<sc-if value="{{sKamera}}" hint-placeholder-val="{{false}}">
+<div class="page enter">
+  <div class="pagehead">
+    <div><p class="eyebrow">Kamera · {{grow.name}}</p><h1 style="margin-top: 6px">Kamera</h1><p class="sub">Live-Bild und Zeitraffer deines Grows. Automatische Aufnahme alle 30 Minuten.</p></div>
+    <div class="actions"><button class="btn primary" onClick="{{capture}}" disabled="{{capturing}}"><sc-if value="{{capturing}}" hint-placeholder-val="{{false}}"><span class="spin"></span></sc-if><sc-if value="{{notCapturing}}" hint-placeholder-val="{{true}}"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.camera}}"></path></svg></sc-if>{{captureLabel}}</button></div>
+  </div>
+  <sc-if value="{{camEmpty}}" hint-placeholder-val="{{false}}">
+    <div class="card"><div class="empty"><span class="avatar gray"><svg class="ic l" viewBox="0 0 24 24"><path d="{{ic.camera}}"></path></svg></span><h2>Keine Kamera verbunden</h2><p class="muted" style="max-width: 380px">Verbinde eine Kamera mit einem Knoten, um Zeitraffer und Tagesbilder zu sehen.</p><button class="btn primary" onClick="{{notYet}}">Kamera einrichten</button></div></div>
+  </sc-if>
+  <sc-if value="{{camFull}}" hint-placeholder-val="{{true}}">
+  <div class="g12">
+    <section class="card pad span-8" aria-label="Kamerabild">
+      <div class="cam"><span class="campill"><span class="dot" style="background: {{camDot}}"></span>{{camBadge}}</span><div class="stack" style="align-items: center; gap: 8px"><svg class="ic l" viewBox="0 0 24 24"><path d="{{ic.leaf}}"></path></svg><span style="font-weight: 600">[Kamerabild · {{camLabel}}]</span></div></div>
+      <div style="margin-top: 16px">
+        <div class="hrow" style="justify-content: space-between"><label for="scrub" style="font-weight: 650">Zeitraffer</label><span class="muted">{{camLabel}}</span></div>
+        <input id="scrub" type="range" min="1" max="58" value="{{camT}}" onChange="{{setCam}}" aria-valuetext="{{camLabel}}">
+        <div class="hrow" style="justify-content: space-between; font-size: 12px"><span class="faint">Tag 1 · 3. Aug</span><span class="faint">Heute</span></div>
+      </div>
+    </section>
+    <section class="card pad span-4" aria-labelledby="h-shots">
+      <div class="sechead"><h2 id="h-shots">Heute</h2><span class="faint" style="font-size: 13px">{{shotsCount}} Bilder</span></div>
+      <div class="thumbs">
+        <sc-for list="{{shots}}" as="s" hint-placeholder-count="9"><button class="thumb {{s.cls}}" onClick="{{s.pick}}" aria-pressed="{{s.pressed}}" aria-label="Bild von {{s.time}}">{{s.time}}</button></sc-for>
+      </div>
+    </section>
+  </div>
+  </sc-if>
+</div>
+</sc-if>
+
+<!-- ═════ GERÄTE ═════ -->
+<sc-if value="{{sGeraete}}" hint-placeholder-val="{{false}}">
+<div class="page enter">
+  <sc-if value="{{showMaster}}" hint-placeholder-val="{{true}}">
+  <div class="pagehead">
+    <div><p class="eyebrow">Anlage</p><h1 style="margin-top: 6px">Geräte</h1><p class="sub">{{devSummary}}</p></div>
+    <div class="actions"><button class="btn" onClick="{{notYet}}"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.plus}}"></path></svg>Gerät hinzufügen</button></div>
+  </div>
+  <div class="toolbar">
+    <div class="hrow" style="flex-wrap: wrap; gap: 10px">
+      <div class="searchfield"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.search}}"></path></svg><input class="input" type="search" value="{{devQ}}" onChange="{{setDevQ}}" placeholder="Name, Rolle oder Messort" aria-label="Geräte durchsuchen"></div>
+      <div class="seg hide-phone" role="group" aria-label="Nach Rolle filtern">
+        <sc-for list="{{roleTabs}}" as="rt" hint-placeholder-count="5"><button class="{{rt.cls}}" aria-pressed="{{rt.pressed}}" onClick="{{rt.go}}">{{rt.label}}</button></sc-for>
+      </div>
+    </div>
+    <div class="chips" role="group" aria-label="Nach Zustand filtern">
+      <sc-for list="{{roleChipsPhone}}" as="rt" hint-placeholder-count="0"><button class="chip {{rt.chipCls}}" aria-pressed="{{rt.pressed}}" onClick="{{rt.go}}">{{rt.label}}</button></sc-for>
+      <sc-for list="{{statusChips}}" as="sc" hint-placeholder-count="4"><button class="chip {{sc.cls}}" aria-pressed="{{sc.pressed}}" onClick="{{sc.go}}"><span class="dot {{sc.dot}}"></span>{{sc.label}} <span class="cnt">{{sc.count}}</span></button></sc-for>
+      <sc-if value="{{devFiltered}}" hint-placeholder-val="{{false}}"><button class="chip" onClick="{{resetDev}}"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.x}}"></path></svg>Filter zurücksetzen</button></sc-if>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{devEmptyAll}}" hint-placeholder-val="{{false}}">
+    <div class="card"><div class="empty"><span class="avatar gray"><svg class="ic l" viewBox="0 0 24 24"><path d="{{ic.plug}}"></path></svg></span><h2>Noch keine Geräte</h2><p class="muted" style="max-width: 380px">Lege Licht, Lüfter oder Pumpen an. Jedes Gerät läuft über einen Treiber – zum Ausprobieren gibt es einen Simulationstreiber.</p><button class="btn primary" onClick="{{notYet}}">Erstes Gerät anlegen</button></div></div>
+  </sc-if>
+
+  <sc-if value="{{devHasAny}}" hint-placeholder-val="{{true}}">
+  <div class="md">
+    <sc-if value="{{showMaster}}" hint-placeholder-val="{{true}}">
+    <div class="card md-list" aria-label="Geräteliste">
+      <sc-for list="{{devGroups}}" as="g" hint-placeholder-count="3">
+        <p class="eyebrow grp">{{g.role}} · {{g.count}}</p>
+        <sc-for list="{{g.items}}" as="d" hint-placeholder-count="2">
+          <button class="row {{d.cls}}" onClick="{{d.open}}" aria-current="{{d.cur}}">
+            <span class="avatar {{d.avCls}}"><svg class="ic s" viewBox="0 0 24 24"><path d="{{d.d}}"></path></svg></span>
+            <span class="grow1"><span class="trunc" style="display: block; font-weight: 650">{{d.name}}</span><span class="muted trunc" style="display: block; font-size: 12.5px">{{d.sub}}</span></span>
+            <span class="pill {{d.pillCls}}">{{d.pill}}</span>
+          </button>
+        </sc-for>
+      </sc-for>
+      <sc-if value="{{devNoHits}}" hint-placeholder-val="{{false}}">
+        <div class="empty" style="padding: 28px 12px"><svg class="ic l faint" viewBox="0 0 24 24"><path d="{{ic.search}}"></path></svg><b>Keine Geräte gefunden</b><span class="muted" style="font-size: 13px">{{devNoHitsText}}</span><button class="btn sm" onClick="{{resetDev}}">Filter zurücksetzen</button></div>
+      </sc-if>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{showDetail}}" hint-placeholder-val="{{true}}">
+    <section class="card enter" style="overflow: hidden" aria-labelledby="h-dv">
+      <div style="padding: 20px 20px 0">
+        <div class="hrow" style="align-items: flex-start">
+          <span class="avatar {{dv.avCls}}" style="width: 52px; height: 52px; border-radius: 16px"><svg class="ic l" viewBox="0 0 24 24"><path d="{{dv.d}}"></path></svg></span>
+          <div class="grow1">
+            <p class="eyebrow">{{dv.role}} · Messort {{dv.zone}}</p>
+            <h2 id="h-dv" style="margin-top: 4px">{{dv.name}}</h2>
+            <div class="hrow" style="margin-top: 8px; gap: 8px; flex-wrap: wrap"><span class="pill {{dv.connCls}}"><span class="dot {{dv.connCls}}"></span>{{dv.connLabel}}</span><span class="faint" style="font-size: 12.5px">{{dv.node}}</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="ctrl">
+        <div class="hrow">
+          <div class="grow1"><h3 style="font-size: 16px">{{dv.stateTitle}}</h3><p class="muted" style="font-size: 13px">{{dv.stateSub}}</p></div>
+          <sc-if value="{{dv.pending}}" hint-placeholder-val="{{false}}"><span class="hrow muted" style="gap: 8px; font-size: 13px" role="status"><span class="spin"></span>Wird gesendet …</span></sc-if>
+          <button class="switch {{dv.swCls}}" role="switch" aria-checked="{{dv.ariaOn}}" aria-label="{{dv.swLabel}}" onClick="{{dv.toggle}}" disabled="{{dv.locked}}"></button>
+        </div>
+        <sc-if value="{{dv.showSlider}}" hint-placeholder-val="{{false}}">
+          <div style="margin-top: 16px">
+            <div class="hrow" style="justify-content: space-between"><label for="dev-out" style="font-weight: 650">Ausgang</label><span class="num" style="font-size: 20px">{{dv.draft}} %</span></div>
+            <input id="dev-out" type="range" min="0" max="100" step="5" value="{{dv.draft}}" onChange="{{dv.slide}}" disabled="{{dv.locked}}">
+            <sc-if value="{{dv.dirty}}" hint-placeholder-val="{{false}}"><div class="hrow" style="gap: 8px; margin-top: 8px"><button class="btn primary sm" onClick="{{dv.apply}}">Auf {{dv.draft}} % setzen</button><button class="btn ghost sm" onClick="{{dv.resetDraft}}">Verwerfen</button></div></sc-if>
+          </div>
+        </sc-if>
+        <sc-if value="{{dv.hasLock}}" hint-placeholder-val="{{false}}">
+          <div class="banner {{dv.lockCls}}" style="margin-top: 14px"><svg class="ic" viewBox="0 0 24 24"><path d="{{ic.shield}}"></path></svg><div class="grow1"><p>{{dv.lockText}}</p><button class="linkbtn" style="margin-top: 8px" onClick="{{dv.lockAct}}">{{dv.lockCta}}</button></div></div>
+        </sc-if>
+        <p class="hint hrow" style="margin-top: 12px; gap: 8px; align-items: flex-start"><svg class="ic s" viewBox="0 0 24 24" style="margin-top: 1px"><path d="{{ic.bot}}"></path></svg><span>{{dv.auto}} Manuelles Schalten pausiert die Automatik für dieses Gerät 30 Minuten.</span></p>
+      </div>
+      <div style="padding: 18px 20px 0"><div class="seg" role="tablist" aria-label="Gerätebereiche"><sc-for list="{{devTabs}}" as="t" hint-placeholder-count="3"><button role="tab" aria-selected="{{t.sel}}" class="{{t.cls}}" onClick="{{t.go}}">{{t.label}}</button></sc-for></div></div>
+      <div style="padding: 16px 20px 22px">
+        <sc-if value="{{devTabStatus}}" hint-placeholder-val="{{true}}">
+          <div class="facts"><div class="fact"><span class="eyebrow">Laufzeit heute</span><span class="num">{{dv.run}}</span></div><div class="fact"><span class="eyebrow">Energie heute</span><span class="num">{{dv.energy}}</span></div><div class="fact"><span class="eyebrow">Ausgang</span><span class="num">{{dv.outTxt}}</span></div></div>
+        </sc-if>
+        <sc-if value="{{devTabHist}}" hint-placeholder-val="{{false}}">
+          <div class="tl">
+            <sc-for list="{{dv.hist}}" as="h" hint-placeholder-count="3"><div class="tl-item {{h.cls}}"><div class="hrow" style="justify-content: space-between; gap: 8px"><b>{{h.txt}}</b><span class="faint" style="font-size: 12.5px">{{h.t}}</span></div><span class="src"><svg class="ic s" viewBox="0 0 24 24"><path d="{{h.d}}"></path></svg>{{h.by}}</span></div></sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{devTabCfg}}" hint-placeholder-val="{{false}}">
+          <dl class="kv"><dt>Name</dt><dd>{{dv.name}}</dd><dt>Rolle</dt><dd>{{dv.role}}</dd><dt>Treiber</dt><dd>{{dv.driver}}</dd><dt>Knoten</dt><dd>{{dv.node}}</dd><dt>Technische ID</dt><dd style="font-family: ui-monospace, monospace; font-size: 13px">{{dv.tid}}</dd><dt>Sicherheitsgrenze</dt><dd>{{dv.limit}}</dd></dl>
+          <div class="hrow" style="margin-top: 16px; gap: 8px"><button class="btn sm" onClick="{{notYet}}">Konfiguration bearbeiten</button><button class="btn sm ghost" style="color: var(--bad)" onClick="{{notYet}}">Gerät entfernen</button></div>
+        </sc-if>
+      </div>
+    </section>
+    </sc-if>
+  </div>
+  </sc-if>
+</div>
+</sc-if>
+
+<!-- ═════ VERLAUF ═════ -->
+<sc-if value="{{sVerlauf}}" hint-placeholder-val="{{false}}">
+<div class="page enter">
+  <div class="pagehead">
+    <div><p class="eyebrow">Protokoll · {{grow.name}}</p><h1 style="margin-top: 6px">Verlauf</h1><p class="sub">Ereignisse und Änderungen deines Grows – von dir und automatisch.</p></div>
+    <div class="actions">
+      <div class="seg hide-phone" role="group" aria-label="Ansicht">
+        <sc-for list="{{evViews}}" as="v" hint-placeholder-count="2"><button class="{{v.cls}}" aria-pressed="{{v.pressed}}" onClick="{{v.go}}"><svg class="ic s" viewBox="0 0 24 24"><path d="{{v.d}}"></path></svg>{{v.label}}</button></sc-for>
+      </div>
+      <button class="btn primary hide-phone" onClick="{{openLogAny}}"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.plus}}"></path></svg>Eintragen</button>
+    </div>
+  </div>
+
+  <div class="g-verlauf">
+    <div style="min-width: 0">
+      <div class="toolbar sticky">
+        <div class="hrow" style="flex-wrap: wrap; gap: 10px">
+          <div class="searchfield"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.search}}"></path></svg><input class="input" type="search" value="{{evQ}}" onChange="{{setEvQ}}" placeholder="Suchen, z. B. „EC“ oder „Abluft“" aria-label="Verlauf durchsuchen"></div>
+          <div class="seg" role="group" aria-label="Quelle">
+            <sc-for list="{{srcTabs}}" as="s" hint-placeholder-count="3"><button class="{{s.cls}}" aria-pressed="{{s.pressed}}" onClick="{{s.go}}">{{s.label}}</button></sc-for>
+          </div>
+        </div>
+        <div class="chips" role="group" aria-label="Nach Art filtern">
+          <sc-for list="{{typeChips}}" as="c" hint-placeholder-count="8"><button class="chip {{c.cls}}" aria-pressed="{{c.pressed}}" onClick="{{c.toggle}}"><svg class="ic s" viewBox="0 0 24 24"><path d="{{c.d}}"></path></svg>{{c.label}} <span class="cnt">{{c.count}}</span></button></sc-for>
+        </div>
+        <div class="hrow" style="justify-content: space-between; font-size: 13px; min-height: 24px">
+          <span class="muted" role="status">{{evCountLine}}</span>
+          <sc-if value="{{evFiltered}}" hint-placeholder-val="{{false}}"><button class="linkbtn" onClick="{{resetEv}}"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.x}}"></path></svg>{{evFilterLabel}}</button></sc-if>
+        </div>
+      </div>
+
+      <sc-if value="{{showTimeline}}" hint-placeholder-val="{{true}}">
+      <div class="stack" style="gap: 20px; margin-top: 18px">
+        <sc-for list="{{evGroups}}" as="g" hint-placeholder-count="2">
+          <section>
+            <div class="hrow" style="justify-content: space-between; margin-bottom: 4px"><h3>{{g.label}}</h3><span class="faint" style="font-size: 12.5px">{{g.count}}</span></div>
+            <div class="tl">
+              <sc-for list="{{g.items}}" as="e" hint-placeholder-count="3">
+                <div class="tl-item {{e.tlCls}}">
+                  <div class="ev {{e.fresh}}">
+                    <span class="avatar {{e.avCls}}" style="width: 32px; height: 32px; border-radius: 10px"><svg class="ic s" viewBox="0 0 24 24"><path d="{{e.d}}"></path></svg></span>
+                    <div class="grow1">
+                      <div class="hrow" style="gap: 8px; justify-content: space-between"><b>{{e.title}}</b><span class="faint" style="font-size: 12.5px; font-variant-numeric: tabular-nums; flex: none">{{e.time}}</span></div>
+                      <p class="muted" style="font-size: 13px; margin-top: 2px">{{e.detail}}</p>
+                      <span class="src" style="margin-top: 5px"><svg class="ic s" viewBox="0 0 24 24"><path d="{{e.srcD}}"></path></svg>{{e.srcLabel}}</span>
+                    </div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </section>
+        </sc-for>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{showTable}}" hint-placeholder-val="{{false}}">
+      <div class="card" style="margin-top: 18px; overflow: hidden" role="table" aria-label="Verlauf als Tabelle">
+        <div class="dt-row dt-head" role="row"><span role="columnheader">Zeit</span><span role="columnheader">Art</span><span role="columnheader">Eintrag</span><span role="columnheader">Details</span><span role="columnheader">Quelle</span></div>
+        <sc-for list="{{evFlat}}" as="e" hint-placeholder-count="6">
+          <div class="dt-row {{e.fresh}}" role="row"><span role="cell" class="muted" style="font-size: 13px; font-variant-numeric: tabular-nums">{{e.when}}</span><span role="cell" class="hrow" style="gap: 6px; font-size: 13px"><svg class="ic s" viewBox="0 0 24 24"><path d="{{e.d}}"></path></svg>{{e.typeLabel}}</span><span role="cell" class="trunc" style="font-weight: 600">{{e.title}}</span><span role="cell" class="muted trunc" style="font-size: 13px">{{e.detail}}</span><span role="cell" class="src">{{e.srcLabel}}</span></div>
+        </sc-for>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{evNoHits}}" hint-placeholder-val="{{false}}">
+        <div class="empty"><span class="avatar gray"><svg class="ic l" viewBox="0 0 24 24"><path d="{{ic.search}}"></path></svg></span><h2>Keine Einträge gefunden</h2><p class="muted">{{evNoHitsText}}</p><button class="btn" onClick="{{resetEv}}">Filter zurücksetzen</button></div>
+      </sc-if>
+      <sc-if value="{{evEmptyAll}}" hint-placeholder-val="{{false}}">
+        <div class="empty"><span class="avatar"><svg class="ic l" viewBox="0 0 24 24"><path d="{{ic.history}}"></path></svg></span><h2>Noch keine Einträge</h2><p class="muted" style="max-width: 400px">Hier sammelt sich alles, was du einträgst und was die Anlage automatisch tut – Gießen, Phasenwechsel, Schaltvorgänge, Warnungen.</p><button class="btn primary" onClick="{{openLogWater}}">Ersten Eintrag anlegen</button></div>
+      </sc-if>
+
+      <sc-if value="{{evMoreSkel}}" hint-placeholder-val="{{false}}">
+        <div class="stack" style="gap: 8px; margin-top: 12px; padding-left: 26px" aria-busy="true"><div class="skel" style="height: 64px"></div><div class="skel" style="height: 64px"></div><div class="skel" style="height: 64px"></div></div>
+      </sc-if>
+      <div class="stack" style="align-items: center; margin-top: 20px; gap: 6px">
+        <sc-if value="{{evHasMore}}" hint-placeholder-val="{{true}}"><button class="btn" onClick="{{loadMore}}" disabled="{{evMore}}">{{loadMoreLabel}}</button></sc-if>
+        <sc-if value="{{evAllLoaded}}" hint-placeholder-val="{{false}}"><span class="faint" style="font-size: 13px">{{evEndText}}</span></sc-if>
+      </div>
+    </div>
+
+    <aside class="stack hide-tablet hide-phone" style="gap: 16px; position: sticky; top: 12px" aria-label="Zusammenfassung">
+      <section class="card pad">
+        <h2>Letzte 7 Tage</h2>
+        <div style="margin-top: 10px">
+          <div class="sumrow"><span class="hrow" style="gap: 8px"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.drop}}"></path></svg>Gegossen</span><span class="num" style="font-size: 17px">{{week.water}}</span></div>
+          <div class="sumrow"><span class="hrow" style="gap: 8px"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.flask}}"></path></svg>Gedüngt</span><span class="num" style="font-size: 17px">{{week.feed}}</span></div>
+          <div class="sumrow"><span class="hrow" style="gap: 8px"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.alert}}"></path></svg>Warnungen</span><span class="num" style="font-size: 17px">{{week.alert}}</span></div>
+          <div class="sumrow"><span class="hrow" style="gap: 8px"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.bot}}"></path></svg>Automatisch</span><span class="num" style="font-size: 17px">{{week.auto}}</span></div>
+        </div>
+        <p class="hint" style="margin-top: 10px">Zuletzt gegossen: {{lastWater.when}}, {{lastWater.what}}</p>
+      </section>
+      <section class="card pad">
+        <h3>Schnell eintragen</h3>
+        <div class="stack" style="gap: 8px; margin-top: 12px">
+          <button class="btn" style="justify-content: flex-start" onClick="{{openLogWater}}"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.drop}}"></path></svg>Gegossen</button>
+          <button class="btn" style="justify-content: flex-start" onClick="{{openLogFeed}}"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.flask}}"></path></svg>Gedüngt</button>
+          <button class="btn" style="justify-content: flex-start" onClick="{{openLogNote}}"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.note}}"></path></svg>Notiz</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+</sc-if>
+
+<!-- ═════ MEHR ═════ -->
+<sc-if value="{{sMehr}}" hint-placeholder-val="{{false}}">
+<div class="page enter">
+  <div class="pagehead"><div><p class="eyebrow">Alles Weitere</p><h1 style="margin-top: 6px">Mehr</h1><p class="sub">Auswertungen, Hardware, Sicherheit, Automation und System – nach Aufgabe sortiert.</p></div></div>
+  <div class="toolbar">
+    <div class="searchfield" style="max-width: 520px"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.search}}"></path></svg><input class="input" type="search" value="{{mehrQ}}" onChange="{{setMehrQ}}" placeholder="Einstellung suchen, z. B. „Backup“" aria-label="Einstellungen durchsuchen"></div>
+    <nav class="chips" aria-label="Sprungmarken">
+      <sc-for list="{{mehrGroups}}" as="g" hint-placeholder-count="6"><a class="chip" style="text-decoration: none" href="#m-{{g.id}}">{{g.title}}</a></sc-for>
+    </nav>
+  </div>
+  <div class="g-mehr">
+    <sc-for list="{{mehrGroups}}" as="g" hint-placeholder-count="6">
+      <section class="card" id="m-{{g.id}}" style="padding: 8px" aria-labelledby="mh-{{g.id}}">
+        <h2 id="mh-{{g.id}}" style="padding: 12px 12px 6px">{{g.title}}</h2>
+        <sc-for list="{{g.items}}" as="it" hint-placeholder-count="3">
+          <button class="row" onClick="{{it.open}}">
+            <span class="avatar gray"><svg class="ic s" viewBox="0 0 24 24"><path d="{{it.d}}"></path></svg></span>
+            <span class="grow1"><span style="display: block; font-weight: 650">{{it.title}}</span><span class="muted" style="display: block; font-size: 12.5px">{{it.desc}}</span></span>
+            <svg class="ic s faint" viewBox="0 0 24 24"><path d="{{ic.chevR}}"></path></svg>
+          </button>
+        </sc-for>
+      </section>
+    </sc-for>
+  </div>
+  <sc-if value="{{mehrNoHits}}" hint-placeholder-val="{{false}}">
+    <div class="empty"><span class="avatar gray"><svg class="ic l" viewBox="0 0 24 24"><path d="{{ic.search}}"></path></svg></span><h2>Nichts gefunden für „{{mehrQ}}“</h2><p class="muted">Tipp: Die Suche oben (Strg+K) findet auch Geräte und Messwerte.</p><button class="btn" onClick="{{clearMehr}}">Suche leeren</button></div>
+  </sc-if>
+</div>
+</sc-if>
+
+</div><!-- /content -->
+
+<!-- ═════ Smartphone: Tab-Leiste + Schnellaktion ═════ -->
+<sc-if value="{{showFab}}" hint-placeholder-val="{{false}}">
+  <button class="fab" onClick="{{openLogWater}}"><svg class="ic" viewBox="0 0 24 24"><path d="{{ic.plus}}"></path></svg>Eintragen</button>
+</sc-if>
+<sc-if value="{{isPhone}}" hint-placeholder-val="{{false}}">
+<nav class="tabbar" aria-label="Hauptnavigation">
+  <sc-for list="{{tabs}}" as="n" hint-placeholder-count="5">
+    <button class="tab {{n.cls}}" onClick="{{n.go}}" aria-current="{{n.current}}"><span class="pip"><svg class="ic" viewBox="0 0 24 24"><path d="{{n.d}}"></path></svg></span>{{n.label}}</button>
+  </sc-for>
+</nav>
+</sc-if>
+
+</div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ═════ Befehlspalette ═════ -->
+<sc-if value="{{palOpen}}" hint-placeholder-val="{{false}}">
+<div class="scrim" onClick="{{closePalette}}"></div>
+<div class="palette {{palCls}}" role="dialog" aria-modal="true" aria-label="Suchen und springen">
+  <div class="hrow" style="padding: 12px 14px; border-bottom: 1px solid var(--line)">
+    <svg class="ic" viewBox="0 0 24 24" style="color: var(--ink3)"><path d="{{ic.search}}"></path></svg>
+    <input class="palinput" ref="{{setPalInput}}" value="{{palQ}}" onChange="{{palType}}" onKeyDown="{{palKey}}" placeholder="Seite, Gerät, Messwert oder Aktion …" aria-label="Suchbegriff" aria-controls="pal-list">
+    <button class="btn sm ghost" onClick="{{closePalette}}" aria-label="Schließen"><kbd>Esc</kbd></button>
+  </div>
+  <div class="scroll" id="pal-list" style="max-height: {{palMaxH}}; padding: 4px 8px 10px">
+    <sc-for list="{{palGroups}}" as="g" hint-placeholder-count="2">
+      <p class="eyebrow" style="padding: 12px 10px 4px">{{g.name}}</p>
+      <sc-for list="{{g.items}}" as="it" hint-placeholder-count="3">
+        <button class="row {{it.cls}}" onMouseEnter="{{it.hover}}" onClick="{{it.run}}" style="padding: 9px 10px">
+          <span class="avatar gray" style="width: 32px; height: 32px; border-radius: 10px"><svg class="ic s" viewBox="0 0 24 24"><path d="{{it.d}}"></path></svg></span>
+          <span class="grow1 trunc" style="font-weight: 600">{{it.label}}</span>
+          <span class="faint trunc" style="font-size: 12.5px; max-width: 45%">{{it.hint}}</span>
+        </button>
+      </sc-for>
+    </sc-for>
+    <sc-if value="{{palEmpty}}" hint-placeholder-val="{{false}}">
+      <div class="empty" style="padding: 32px 16px"><b>Keine Treffer für „{{palQ}}“</b><span class="muted" style="font-size: 13px">Versuche einen Gerätenamen, eine Messgröße oder „Backup“.</span></div>
+    </sc-if>
+  </div>
+  <div class="palfoot hide-phone"><span><kbd>↑</kbd> <kbd>↓</kbd> auswählen</span><span><kbd>↵</kbd> öffnen</span><span><kbd>Esc</kbd> schließen</span></div>
+</div>
+</sc-if>
+
+<!-- ═════ Ereignis eintragen (Drawer / Bottom Sheet) ═════ -->
+<sc-if value="{{logOpen}}" hint-placeholder-val="{{false}}">
+<div class="scrim" onClick="{{closeLog}}"></div>
+<div class="{{logCls}}" role="dialog" aria-modal="true" aria-labelledby="log-title">
+  <sc-if value="{{isPhone}}" hint-placeholder-val="{{false}}"><div class="grabber" aria-hidden="true"></div></sc-if>
+  <div class="hrow" style="padding: 18px 20px 10px">
+    <div class="grow1"><p class="eyebrow">Neuer Eintrag · {{formGrowName}}</p><h2 id="log-title" style="margin-top: 2px">{{logTitle}}</h2></div>
+    <button class="btn icon ghost" ref="{{setLogClose}}" aria-label="Schließen" onClick="{{closeLog}}"><svg class="ic" viewBox="0 0 24 24"><path d="{{ic.x}}"></path></svg></button>
+  </div>
+  <div class="scroll stack" style="flex: 1; padding: 6px 20px 20px; gap: 18px">
+    <div class="field">
+      <span class="flabel" id="lt-label">Art</span>
+      <div class="chips" role="radiogroup" aria-labelledby="lt-label">
+        <sc-for list="{{logTypes}}" as="t" hint-placeholder-count="5"><button class="chip {{t.cls}}" role="radio" aria-checked="{{t.checked}}" onClick="{{t.pick}}"><svg class="ic s" viewBox="0 0 24 24"><path d="{{t.d}}"></path></svg>{{t.label}}</button></sc-for>
+      </div>
+    </div>
+    <div class="field">
+      <label for="f-grow">Grow</label>
+      <select id="f-grow" class="input" value="{{form.grow}}" onChange="{{fGrow}}"><option value="nord">Zelt Nord · Blüte Tag 23</option><option value="sued">Zelt Süd · Wachstum Tag 12</option></select>
+    </div>
+    <sc-if value="{{showAmount}}" hint-placeholder-val="{{true}}">
+      <div class="g3">
+        <div class="field"><label for="f-amt">Menge in Litern</label><input id="f-amt" class="input {{err.amtCls}}" value="{{form.amount}}" onChange="{{fAmount}}" aria-invalid="{{err.amtAria}}" aria-describedby="f-amt-h"><span class="{{err.amtTxtCls}}" id="f-amt-h">{{err.amtTxt}}</span></div>
+        <div class="field"><label for="f-ph">pH <span class="faint" style="font-weight: 500">optional</span></label><input id="f-ph" class="input {{err.phCls}}" value="{{form.ph}}" onChange="{{fPh}}" aria-invalid="{{err.phAria}}" aria-describedby="f-ph-h"><span class="{{err.phTxtCls}}" id="f-ph-h">{{err.phTxt}}</span></div>
+        <div class="field"><label for="f-ec">EC <span class="faint" style="font-weight: 500">mS/cm</span></label><input id="f-ec" class="input {{err.ecCls}}" value="{{form.ec}}" onChange="{{fEc}}" aria-invalid="{{err.ecAria}}" aria-describedby="f-ec-h"><span class="{{err.ecTxtCls}}" id="f-ec-h">{{err.ecTxt}}</span></div>
+      </div>
+    </sc-if>
+    <div class="g2">
+      <div class="field"><label for="f-date">Datum</label><input id="f-date" type="date" class="input" value="{{form.date}}" onChange="{{fDate}}"></div>
+      <div class="field"><label for="f-time">Uhrzeit</label><input id="f-time" type="time" class="input" value="{{form.time}}" onChange="{{fTime}}"></div>
+    </div>
+    <div class="field">
+      <label for="f-note">{{noteLabel}}</label>
+      <textarea id="f-note" class="input {{err.noteCls}}" value="{{form.note}}" onChange="{{fNote}}" placeholder="z. B. Unterste Blätter leicht gelb" aria-invalid="{{err.noteAria}}" aria-describedby="f-note-h"></textarea>
+      <span class="{{err.noteTxtCls}}" id="f-note-h">{{err.noteTxt}}</span>
+    </div>
+    <sc-if value="{{isPhoto}}" hint-placeholder-val="{{false}}">
+      <button class="dropzone" onClick="{{notYet}}"><svg class="ic l" viewBox="0 0 24 24"><path d="{{ic.camera}}"></path></svg>Foto auswählen oder aktuelles Kamerabild übernehmen</button>
+    </sc-if>
+    <sc-if value="{{saveErr}}" hint-placeholder-val="{{false}}">
+      <div class="banner bad" role="alert"><svg class="ic" viewBox="0 0 24 24"><path d="{{ic.alert}}"></path></svg><p><b>Speichern fehlgeschlagen.</b> Die Steuerung hat nicht geantwortet. Deine Eingaben bleiben erhalten – versuche es gleich noch einmal.</p></div>
+    </sc-if>
+  </div>
+  <div class="hrow" style="padding: 14px 20px; border-top: 1px solid var(--line); justify-content: flex-end; gap: 8px">
+    <button class="btn ghost" onClick="{{closeLog}}">Abbrechen</button>
+    <button class="btn primary" onClick="{{saveLog}}" disabled="{{saving}}"><sc-if value="{{saving}}" hint-placeholder-val="{{false}}"><span class="spin"></span></sc-if>{{saveLabel}}</button>
+  </div>
+</div>
+</sc-if>
+
+<!-- ═════ Rückmeldung ═════ -->
+<div aria-live="polite">
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}">
+  <div class="toast" role="status"><svg class="ic" viewBox="0 0 24 24" style="color: var(--leaf)"><path d="{{ic.check}}"></path></svg><span class="grow1">{{toast.msg}}</span><sc-if value="{{toast.hasAct}}" hint-placeholder-val="{{false}}"><button onClick="{{toast.act}}">{{toast.actLabel}}</button></sc-if></div>
+</sc-if>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["desktop","tablet","phone"],"default":"desktop","section":"Prototyp"},"start":{"editor":"enum","options":["heute","grow","kamera","geraete","verlauf","mehr"],"default":"heute","section":"Prototyp"},"dark":{"editor":"boolean","default":true,"section":"Darstellung"},"demoState":{"editor":"enum","options":["Normal","Laden","Leer","Fehler"],"default":"Normal","section":"Zustand simulieren"},"saveFails":{"editor":"boolean","default":false,"section":"Zustand simulieren"},"startQuant":{"editor":null},"startDev":{"editor":null},"startDetail":{"editor":null},"startLog":{"editor":null},"startTab":{"editor":null},"$preview":{"width":1440,"height":900}}'>
+const IC = {
+  home: 'M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6',
+  sprout: 'M12 21v-9M12 12c0-4.4 3-7.5 8-7.5 0 5-3 8-8 7.5zM12 14.5C12 11.5 9.5 9 5 9c0 4 2.5 6 7 5.5z',
+  camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 100-7 3.5 3.5 0 000 7z',
+  plug: 'M9 3v5M15 3v5M6 8h12v3a6 6 0 01-12 0zM12 17v4',
+  history: 'M3.5 12a8.5 8.5 0 102.5-6M3 4v4.5h4.5M12 8v4.5l3 2',
+  grid: 'M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z',
+  search: 'M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4',
+  plus: 'M12 5v14M5 12h14',
+  drop: 'M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z',
+  thermo: 'M10 14.5V5a2 2 0 014 0v9.5a4 4 0 11-4 0zM12 11v6',
+  wind: 'M3 8h11a3 3 0 10-3-3M3 12h15a3 3 0 11-3 3M3 16h7',
+  cloud: 'M7 18h10a4 4 0 00.6-7.95A6 6 0 006.2 9.1 4.5 4.5 0 007 18z',
+  leaf: 'M5 19c0-8.5 5-14 15-14 0 10-5.5 15-14 15M5 19l7-7',
+  sun: 'M12 16a4 4 0 100-8 4 4 0 000 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  moon: 'M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z',
+  fan: 'M12 12c0-4 1-8 4-8s3 4.5-4 8zM12 12c4 0 8 1 8 4s-4.5 3-8-4zM12 12c0 4-1 8-4 8s-3-4.5 4-8zM12 12c-4 0-8-1-8-4s4.5-3 8 4z',
+  bulb: 'M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9V16h7v-2.1A6 6 0 0012 3z',
+  flame: 'M12 21a6 6 0 006-6c0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-3-2 2-3 4.5-3 7a6 6 0 006 6z',
+  pump: 'M5 20h14M7 20V9h10v11M12 9V4M9 4h6M12 13v3',
+  alert: 'M12 4l9 16H3zM12 10v4M12 17.5v.5',
+  check: 'M5 12.5l4.5 4.5L19 7',
+  x: 'M6 6l12 12M18 6L6 18',
+  chevR: 'M9 5l7 7-7 7',
+  chevL: 'M15 5l-7 7 7 7',
+  chevD: 'M6 9l6 6 6-6',
+  user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0',
+  bot: 'M5 9h14v10H5zM12 5v4M9 14h.01M15 14h.01M9.5 4h5',
+  note: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5',
+  flask: 'M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3M7.5 15h9',
+  shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
+  bell: 'M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4',
+  chip: 'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4',
+  chart: 'M4 20V4M4 20h16M8 16l4-5 3 3 5-7',
+  bars: 'M5 20V11M10 20V5M15 20v-6M20 20V9',
+  euro: 'M17 6a7 7 0 100 12M4 10h9M4 14h9',
+  db: 'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
+  sliders: 'M4 7h10M18 7h2M4 17h4M12 17h8M16 4v6M10 14v6',
+  branch: 'M6 3v12M18 9a3 3 0 100-6 3 3 0 000 6zM6 21a3 3 0 100-6 3 3 0 000 6zM18 9c0 6-12 3-12 9',
+  sparkle: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z',
+  refresh: 'M20 12a8 8 0 11-2.3-5.7M20 4v5h-5',
+  wifioff: 'M3 3l18 18M8.5 16.5a5 5 0 017 0M5 12.5a10 10 0 015-2.7M19 12.5a10 10 0 00-3-2M2 8.8a15 15 0 014-2.3M22 8.8A15 15 0 0012 5.5M12 20h.01',
+  target: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8zM12 12h.01',
+  list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
+  table: 'M4 5h16v14H4zM4 10h16M4 15h16M10 5v14',
+  clock: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2'
+};
+
+const NOW = new Date(2026, 8, 29, 10, 42);
+const WD = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+const MO = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+const pad2 = (n) => String(n).padStart(2, '0');
+const hm = (d) => pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+const de = (v, d) => v.toFixed(d).replace('.', ',');
+const num = (s) => parseFloat(String(s).trim().replace(',', '.'));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function rng(seed) { let s = seed % 2147483647; if (s <= 0) s += 2147483646; return () => (s = s * 16807 % 2147483647) / 2147483647; }
+function hash(str) { let h = 7; for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) % 1000003; return h + 1; }
+const dayStart = (ts) => { const d = new Date(ts); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+const dayDiff = (ts) => Math.round((dayStart(NOW.getTime()) - dayStart(ts)) / 864e5);
+function dayLabel(ts) { const d = new Date(ts); const diff = dayDiff(ts); const base = WD[d.getDay()] + ', ' + d.getDate() + '. ' + MO[d.getMonth()]; return diff === 0 ? 'Heute · ' + base : diff === 1 ? 'Gestern · ' + base : base; }
+function relTime(ts) { const d = new Date(ts); const diff = dayDiff(ts); return diff === 0 ? 'Heute, ' + hm(d) : diff === 1 ? 'Gestern, ' + hm(d) : d.getDate() + '. ' + MO[d.getMonth()].slice(0, 3) + ', ' + hm(d); }
+
+const TYPES = {
+  water: { label: 'Gießen', icon: 'drop' }, feed: { label: 'Düngen', icon: 'flask' }, care: { label: 'Pflege', icon: 'leaf' },
+  note: { label: 'Notiz', icon: 'note' }, photo: { label: 'Foto', icon: 'camera' }, phase: { label: 'Phase', icon: 'sprout' },
+  device: { label: 'Gerät', icon: 'plug' }, rule: { label: 'Automatik', icon: 'bot' }, alert: { label: 'Warnung', icon: 'alert' }
+};
+const TYPE_ORDER = ['water', 'feed', 'care', 'note', 'photo', 'phase', 'device', 'rule', 'alert'];
+
+const GROWS = {
+  nord: { id: 'nord', name: 'Zelt Nord', strain: 'Northern Lights Auto · Coco · 4 Pflanzen', phase: 'Blüte', phaseIdx: 2, phaseDay: 23, phaseLen: 56, day: 58, total: 101,
+    lightLine: 'Licht an bis 19:00.', lightLeft: '8 h 18 min', lightUntil: 'an bis 19:00', next: 'Spülen', nextIn: 'in ca. 33 Tagen', lightRatio: '12 / 12',
+    lightFrom: '07:00', lightTo: '19:00', lOn: 7, lOff: 19, lbL: 29.17, lbW: 50, sub: 'Blüte · Tag 23 von 56' },
+  sued: { id: 'sued', name: 'Zelt Süd', strain: 'Amnesia Haze · Erde · 2 Pflanzen', phase: 'Wachstum', phaseIdx: 1, phaseDay: 12, phaseLen: 30, day: 17, total: 101,
+    lightLine: 'Licht an bis 00:00.', lightLeft: '13 h 18 min', lightUntil: 'an bis 00:00', next: 'Blüte', nextIn: 'in ca. 18 Tagen', lightRatio: '18 / 6',
+    lightFrom: '06:00', lightTo: '00:00', lOn: 6, lOff: 24, lbL: 25, lbW: 75, sub: 'Wachstum · Tag 12 von 30' }
+};
+const PHASES = [
+  { name: 'Keimung', days: 5, light: '18/6' }, { name: 'Wachstum', days: 30, light: '18/6' },
+  { name: 'Blüte', days: 56, light: '12/12' }, { name: 'Spülen', days: 10, light: '12/12' }
+];
+const TARGETS = {
+  nord: [['Temperatur', '24–27 °C', '20–23 °C'], ['Luftfeuchte', '45–55 %', '50–60 %'], ['VPD', '1,10–1,40 kPa', '0,80–1,10 kPa'], ['CO₂', '400–1000 ppm', '400–800 ppm'], ['Substratfeuchte', '35–60 %', '35–60 %']],
+  sued: [['Temperatur', '22–28 °C', '20–24 °C'], ['Luftfeuchte', '55–65 %', '60–70 %'], ['VPD', '0,80–1,20 kPa', '0,60–0,90 kPa'], ['CO₂', '400–1000 ppm', '400–800 ppm'], ['Substratfeuchte', '40–65 %', '40–65 %']]
+};
+
+const QUANTS = [
+  { id: 'temp', label: 'Temperatur', icon: 'thermo', unit: '°C', dec: 1, lo: 16, hi: 32, sensor: 'SHT45', ort: 'Bestand', lightK: 1, amp: 2.2, trend: '+0,4 °C' },
+  { id: 'rh', label: 'Luftfeuchte', icon: 'drop', unit: '%', dec: 0, lo: 30, hi: 80, sensor: 'SHT45', ort: 'Bestand', lightK: -1, amp: 6, trend: '−2 %' },
+  { id: 'vpd', label: 'VPD', icon: 'wind', unit: 'kPa', dec: 2, lo: 0.5, hi: 1.8, sensor: 'berechnet', ort: 'Bestand', lightK: 1, amp: 0.16, trend: '+0,03' },
+  { id: 'co2', label: 'CO₂', icon: 'cloud', unit: 'ppm', dec: 0, lo: 300, hi: 1400, sensor: 'SCD41', ort: 'Raum', lightK: -1, amp: 90, trend: 'stabil' },
+  { id: 'soil', label: 'Substratfeuchte', icon: 'leaf', unit: '%', dec: 0, lo: 15, hi: 80, sensor: 'Kapazitiv, Topf 2', ort: 'Wurzelraum', lightK: 0, amp: 8, trend: '−1 %' },
+  { id: 'root', label: 'Wurzelraum', icon: 'thermo', unit: '°C', dec: 1, lo: 14, hi: 28, sensor: 'DS18B20', ort: 'Wurzelraum', lightK: 0.4, amp: 0.8, trend: 'stabil' }
+];
+const QVALS = {
+  nord: { temp: [25.8, 24, 27], rh: [63, 45, 55], vpd: [1.02, 1.1, 1.4], co2: [612, 400, 1000], soil: [41, 35, 60], root: [21.4, 19, 23] },
+  sued: { temp: [24.6, 22, 28], rh: [59, 55, 65], vpd: [1.01, 0.8, 1.2], co2: [598, 400, 1000], soil: [52, 40, 65], root: [20.8, 18, 23] }
+};
+const QEXPLAIN = {
+  rh: { title: 'Seit 42 Minuten über dem Ziel.', text: 'Die Regel „Feuchte senken“ hat um 10:00 den Luftentfeuchter eingeschaltet. Erwartet: zurück im Zielbereich in etwa 30 Minuten.', cta: 'Luftentfeuchter öffnen', attn: 'Der Luftentfeuchter läuft seit 10:00 (Regel „Feuchte senken“).' },
+  vpd: { title: 'Folgewert der Luftfeuchte.', text: 'Der VPD wird aus Temperatur und Feuchte am Messort Bestand berechnet. Er liegt niedrig, weil die Luft zu feucht ist – sinkt die Feuchte, steigt er.', cta: 'Luftfeuchte ansehen', attn: 'Steigt von selbst, sobald die Luftfeuchte sinkt.' }
+};
+
+const DEVICES = [
+  { id: 'licht', name: 'LED-Panel 480 W', role: 'Licht', icon: 'bulb', state: 'on', out: 85, dim: true, conn: 'ok', seen: 'vor 4 s', zone: 'Bestand', driver: 'Shelly Pro 1PM · MQTT', node: 'Knoten Zelt Nord 1', tid: 'shelly-pro1pm-a41f', limit: 'Ausgang 30–100 %', run: '3 h 42 min', energy: '1,52 kWh', last: 'Seit 07:00 · Lichtplan Blüte', auto: 'Der Lichtplan schaltet 07:00–19:00.',
+    hist: [['Heute 07:00', 'Eingeschaltet · 85 %', 'Lichtplan'], ['Gestern 19:00', 'Ausgeschaltet', 'Lichtplan'], ['27. Sep, 16:10', 'Ausgang 80 → 85 %', 'Von dir']] },
+  { id: 'abluft', name: 'Abluft 150 mm', role: 'Lüftung', icon: 'fan', state: 'on', out: 55, dim: true, conn: 'ok', seen: 'vor 2 s', zone: 'Abluft', driver: '0–10 V Dimmer · MQTT', node: 'Knoten Zelt Nord 1', tid: 'fan-exhaust-01', limit: 'Ausgang 20–100 %, bei Licht an nie aus', run: '24 h', energy: '0,41 kWh', last: 'Seit gestern 11:20 · Klima-Automatik', auto: 'Die Klima-Automatik regelt die Drehzahl nach Temperatur und Feuchte.',
+    hist: [['Gestern 11:20', 'Ausgang 45 → 55 %', 'Klima-Automatik'], ['26. Sep, 13:02', 'Ausgang 55 → 45 %', 'Klima-Automatik']] },
+  { id: 'umluft1', name: 'Umluft links', role: 'Lüftung', icon: 'fan', state: 'on', out: 100, dim: false, conn: 'ok', seen: 'vor 6 s', zone: 'Bestand', driver: 'Shelly Plug S', node: 'Knoten Zelt Nord 1', tid: 'plug-fan-left', limit: 'keine', run: '24 h', energy: '0,12 kWh', last: 'Dauerbetrieb', auto: 'Grundlast: läuft dauerhaft.',
+    hist: [['2. Aug, 18:00', 'Eingeschaltet', 'Grundlast']] },
+  { id: 'umluft2', name: 'Umluft rechts', role: 'Lüftung', icon: 'fan', state: 'unknown', out: 0, dim: false, conn: 'lost', seen: 'seit 10:04', zone: 'Bestand', driver: 'Shelly Plug S', node: 'Knoten Zelt Nord 2', tid: 'plug-fan-right', limit: 'keine', run: 'unbekannt', energy: 'unbekannt', last: 'Letzte Bestätigung 10:04', auto: 'Grundlast: läuft dauerhaft.',
+    hist: [['Heute 10:04', 'Verbindung verloren', 'Überwachung'], ['2. Aug, 18:00', 'Eingeschaltet', 'Grundlast']] },
+  { id: 'entf', name: 'Luftentfeuchter 12 L', role: 'Klima', icon: 'drop', state: 'on', out: 100, dim: false, conn: 'ok', seen: 'vor 3 s', zone: 'Raum', driver: 'Shelly Plug S', node: 'Knoten Zelt Nord 1', tid: 'plug-dehum', limit: 'mindestens 5 min an bzw. aus', run: '42 min', energy: '0,18 kWh', last: 'Seit 10:00 · Regel „Feuchte senken“', auto: 'Die Regel „Feuchte senken“ hat ihn um 10:00 eingeschaltet, weil die Luftfeuchte 61 % erreichte (Ziel 45–55 %).',
+    hist: [['Heute 10:00', 'Eingeschaltet', 'Regel „Feuchte senken“'], ['Gestern 21:40', 'Ausgeschaltet', 'Regel „Feuchte senken“'], ['Gestern 20:05', 'Eingeschaltet', 'Regel „Feuchte senken“']] },
+  { id: 'befeuchter', name: 'Ultraschall-Befeuchter', role: 'Klima', icon: 'cloud', state: 'off', out: 0, dim: false, conn: 'ok', seen: 'vor 5 s', zone: 'Raum', driver: 'Shelly Plug S', node: 'Knoten Zelt Nord 1', tid: 'plug-hum', limit: 'aus, solange Feuchte > 60 %', run: '0 min', energy: '0 kWh', last: 'Aus seit 26. Sep · von dir', auto: 'Wird von der Klima-Automatik nur bei zu trockener Luft genutzt.',
+    hist: [['26. Sep, 09:12', 'Ausgeschaltet', 'Von dir']] },
+  { id: 'heiz', name: 'Heizmatte 60 W', role: 'Klima', icon: 'flame', state: 'off', out: 0, dim: false, conn: 'ok', seen: 'vor 4 s', zone: 'Wurzelraum', driver: 'Shelly Plug S', node: 'Knoten Zelt Nord 1', tid: 'plug-heat', limit: 'Abschaltung bei Wurzelraum > 25 °C', run: '0 min', energy: '0 kWh', last: 'Aus seit 23. Sep · Klima-Automatik', auto: 'Die Klima-Automatik schaltet sie, wenn der Wurzelraum unter 19 °C fällt.',
+    hist: [['23. Sep, 06:40', 'Ausgeschaltet', 'Klima-Automatik']] },
+  { id: 'pumpe', name: 'Bewässerungspumpe', role: 'Bewässerung', icon: 'pump', state: 'off', out: 0, dim: false, conn: 'ok', seen: 'vor 8 s', zone: 'Wurzelraum', driver: 'Relais-Kanal 3 · MQTT', node: 'Knoten Zelt Nord 1', tid: 'relay-3', limit: 'max. 120 s am Stück', run: '90 s', energy: '0,01 kWh', last: 'Zuletzt 07:30 · Zeitplan „Morgens“', auto: 'Der Zeitplan „Morgens“ gießt täglich um 07:30 für 90 s.',
+    hist: [['Heute 07:30', '90 s gelaufen · ca. 1,2 L', 'Zeitplan „Morgens“'], ['Gestern 07:30', '90 s gelaufen', 'Zeitplan „Morgens“']] }
+];
+const ROLES = ['Licht', 'Lüftung', 'Klima', 'Bewässerung'];
+
+function buildEvents(g) {
+  const ev = []; let n = 0; const r = rng(g.seed);
+  const add = (off, h, m, type, src, title, detail) => ev.push({ id: g.id + '-' + (n++), grow: g.id, ts: new Date(2026, 8, 29 - off, h, m).getTime(), type, src, title, detail });
+  g.today.forEach((a) => add.apply(null, a));
+  const notes = ['Erste Trichome milchig an der Spitze', 'Pflanze 3 hängt leicht – Gießmenge beobachten', 'Netz nachgespannt', 'Geruch deutlich stärker, Aktivkohlefilter geprüft', 'Blätter oben leicht gekrümmt, Licht 5 cm höher gehängt', 'Wurzeln am Topfrand gut sichtbar'];
+  for (let d = g.from; d < g.days; d++) {
+    const fl = g.flowerAt != null && d <= g.flowerAt;
+    add(d, fl ? 7 : 6, 0, 'device', 'auto', 'Licht eingeschaltet', fl ? 'Lichtplan Blüte 07:00–19:00' : 'Lichtplan Wachstum 06:00–00:00');
+    if (fl) add(d, 19, 0, 'device', 'auto', 'Licht ausgeschaltet', 'Lichtplan Blüte'); else add(d, 23, 59, 'device', 'auto', 'Licht ausgeschaltet', 'Lichtplan Wachstum');
+    if (d % 2 === 1) add(d, 19, Math.floor(r() * 50), 'water', 'du', 'Gegossen', de(1.1 + r() * 0.8, 1) + ' L · pH ' + de(5.9 + r() * 0.5, 1) + ' · EC ' + de(1.1 + r() * 0.7, 1));
+    if (d % 5 === 3) add(d, 18, Math.floor(r() * 50), 'feed', 'du', 'Gedüngt', de(1.4 + r() * 0.4, 1) + ' L · Bloom ' + (1 + Math.floor(r() * 3)) + ' ml/L · EC ' + de(1.6 + r() * 0.4, 1));
+    if (d % 4 === 2) add(d, 9 + Math.floor(r() * 8), Math.floor(r() * 59), 'note', 'du', 'Notiz', notes[d % notes.length]);
+    if (d % 3 === 0) add(d, 12 + Math.floor(r() * 4), Math.floor(r() * 59), 'rule', 'auto', 'Abluft angepasst', 'Klima-Automatik · Temperatur nahe der Obergrenze');
+    if (d % 9 === 4) add(d, 15, Math.floor(r() * 59), 'alert', 'auto', 'Temperatur über Zielbereich', de(27.6 + r() * 0.8, 1) + ' °C für ' + (6 + Math.floor(r() * 14)) + ' min · Abluft wurde erhöht');
+    if (d % 7 === 6) add(d, 13, Math.floor(r() * 59), 'photo', 'du', 'Foto hinzugefügt', 'Wochenbild von oben');
+    if (d % 11 === 5) add(d, 10, Math.floor(r() * 59), 'care', 'du', 'Entlaubt', 'Große Fächerblätter im Zentrum entfernt');
+    if (d === g.flowerAt) add(d, 8, 0, 'phase', 'du', 'Phase gewechselt: Wachstum → Blüte', 'Lichtplan auf 12/12 umgestellt, ab jetzt gelten die Ziele der Blüte.');
+    if (d === g.vegAt) add(d, 8, 0, 'phase', 'du', 'Phase gewechselt: Keimung → Wachstum', 'Vorlage „Autoflower Coco“ v3');
+  }
+  ev.sort((a, b) => b.ts - a.ts);
+  return ev;
+}
+const EVENTS = {
+  nord: buildEvents({ id: 'nord', seed: 42, from: 2, days: 58, flowerAt: 22, vegAt: 53, today: [
+    [0, 10, 4, 'alert', 'auto', 'Umluft rechts nicht erreichbar', 'Knoten „Zelt Nord 2“ antwortet nicht. Die Automatik arbeitet mit Umluft links weiter.'],
+    [0, 10, 0, 'rule', 'auto', 'Luftentfeuchter eingeschaltet', 'Regel „Feuchte senken“ · Luftfeuchte 61 % über Zielbereich 45–55 %'],
+    [0, 8, 15, 'care', 'du', 'Unterste Triebe ausgedünnt', '4 Blätter und 2 kleine Triebe entfernt, mehr Luft im unteren Bestand.'],
+    [0, 7, 30, 'device', 'auto', 'Bewässerungspumpe lief 90 s', 'Zeitplan „Morgens“ · ca. 1,2 L'],
+    [0, 7, 0, 'device', 'auto', 'Licht eingeschaltet', 'Lichtplan Blüte 07:00–19:00 · Rampe 15 min'],
+    [1, 19, 40, 'water', 'du', 'Gegossen', '1,5 L · pH 6,2 · EC 1,4'],
+    [1, 19, 0, 'device', 'auto', 'Licht ausgeschaltet', 'Lichtplan Blüte'],
+    [1, 14, 12, 'photo', 'du', 'Foto hinzugefügt', 'Seitenansicht, Blüte Tag 22'],
+    [1, 11, 20, 'rule', 'auto', 'Abluft auf 55 % angepasst', 'Klima-Automatik · Temperatur 27,4 °C nahe der Obergrenze'],
+    [1, 7, 0, 'device', 'auto', 'Licht eingeschaltet', 'Lichtplan Blüte 07:00–19:00']] }),
+  sued: buildEvents({ id: 'sued', seed: 7, from: 1, days: 17, flowerAt: null, vegAt: 12, today: [
+    [0, 9, 12, 'note', 'du', 'Notiz', 'Fünftes Nodium, Topping für morgen geplant'],
+    [0, 6, 0, 'device', 'auto', 'Licht eingeschaltet', 'Lichtplan Wachstum 06:00–00:00']] })
+};
+
+const MEHR = [
+  { id: 'grows', title: 'Grows', items: [['sprout', 'Alle Grows', 'Aktive und abgeschlossene Durchläufe'], ['plus', 'Neuen Grow starten', 'Mit Phasenvorlage oder leer'], ['list', 'Phasenvorlagen', 'Katalog und eigene Versionen'], ['camera', 'Kamera', 'Live-Bild und Zeitraffer']] },
+  { id: 'auswertung', title: 'Auswertung', items: [['chart', 'Alle Messwerte', 'Jede Messgröße mit Verlauf'], ['bars', 'Reports & Vergleiche', 'Grows nebeneinanderlegen'], ['euro', 'Energie & Kosten', 'Verbrauch je Gerät und Grow']] },
+  { id: 'anlage', title: 'Anlage & Hardware', items: [['chip', 'Knoten', 'Verbindung, Neustart, Diagnose'], ['target', 'Sensoren & Kameras', 'Zuordnen, kalibrieren, Messorte'], ['plug', 'Schaltbare Geräte', 'Treiber, Kanäle, Grenzen'], ['refresh', 'Firmware', 'Updates für Knoten']] },
+  { id: 'sicherheit', title: 'Sicherheit & Hinweise', items: [['shield', 'Sicherheitsgrenzen', 'Harte Grenzen, die nichts überschreitet'], ['bell', 'Benachrichtigungen', 'Telegram, E-Mail, Ruhezeiten'], ['alert', 'Alarme', 'Offene und quittierte Alarme']] },
+  { id: 'automation', title: 'Automation', items: [['bot', 'Klima-Automatik', 'Betriebsart und Regelverhalten'], ['branch', 'Regeln', 'Wenn-dann-Regeln und Zeitpläne'], ['sparkle', 'Erfahrung', 'Gelerntes aus früheren Grows']] },
+  { id: 'system', title: 'System', items: [['check', 'Einrichtungsstatus', 'Was noch fehlt'], ['sliders', 'Systemeinstellungen', 'Zeitzone, Einheiten, Sprache'], ['db', 'Backup', 'Sicherung auf USB-Stick'], ['user', 'Konto', 'Passwort und Benutzer']] }
+];
+
+const NAV = [['heute', 'Heute', 'home'], ['grow', 'Grow', 'sprout'], ['kamera', 'Kamera', 'camera'], ['geraete', 'Geräte', 'plug'], ['verlauf', 'Verlauf', 'history'], ['mehr', 'Mehr', 'grid']];
+const TABS = [['heute', 'Heute', 'home'], ['grow', 'Grow', 'sprout'], ['verlauf', 'Verlauf', 'history'], ['geraete', 'Geräte', 'plug'], ['mehr', 'Mehr', 'grid']];
+const VIEW_LABEL = { heute: 'Heute', grow: 'Grow', kamera: 'Kamera', geraete: 'Geräte', verlauf: 'Verlauf', mehr: 'Mehr' };
+const SIZES = { desktop: [1440, 900], tablet: [834, 1112], phone: [390, 844] };
+const LOG_TITLES = { water: 'Gegossen', feed: 'Gedüngt', care: 'Pflege', note: 'Notiz', photo: 'Foto' };
+const LOG_TYPES = [['water', 'Gegossen', 'drop'], ['feed', 'Gedüngt', 'flask'], ['care', 'Pflege', 'leaf'], ['note', 'Notiz', 'note'], ['photo', 'Foto', 'camera']];
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const p = props || {};
+    this.state = {
+      view: p.start || 'heute', growTab: p.startTab || 'klima', quant: p.startQuant || 'rh', range: '24h', phoneDetail: !!p.startDetail,
+      dev: p.startDev || 'entf', devTab: 'status', devRole: 'alle', devStatus: 'alle', devQ: '', pending: null, ov: {}, draft: null,
+      evTypes: [], evSrc: 'all', evQ: '', evLimit: 25, evView: 'timeline', evMore: false, added: [], newId: null,
+      mehrQ: '', palOpen: false, palQ: '', palIdx: 0,
+      logOpen: !!p.startLog, form: this.blankForm('water', 'nord'), ferr: {}, saving: false, saveErr: false, failedOnce: false,
+      growOpen: false, grow: 'nord', toast: null, dark: null, loading: false, errFixed: false, reconnecting: false,
+      camT: 58, shot: null, capturing: false, extraShots: 0, recent: ['verlauf', 'geraete', 'grow']
+    };
+    this.timers = {};
+  }
+  componentWillUnmount() { Object.keys(this.timers).forEach((k) => clearTimeout(this.timers[k])); }
+  componentDidUpdate(pp, ps) {
+    if (this.state.palOpen && !ps.palOpen && this.palInput) this.palInput.focus();
+    if (this.state.logOpen && !ps.logOpen && this.logClose) this.logClose.focus();
+  }
+  later(k, ms, fn) { clearTimeout(this.timers[k]); this.timers[k] = setTimeout(fn, ms); }
+  blankForm(type, grow) { return { type, grow, amount: type === 'water' || type === 'feed' ? '1,5' : '', ph: type === 'water' || type === 'feed' ? '6,2' : '', ec: '', date: '2026-09-29', time: '10:42', note: '' }; }
+
+  notify(msg, actLabel, act) {
+    this.setState({ toast: { msg, actLabel, act, k: Date.now() } });
+    this.later('toast', 5000, () => this.setState({ toast: null }));
+  }
+  go(view, patch) {
+    const recent = [view].concat(this.state.recent.filter((v) => v !== view)).slice(0, 4);
+    this.setState(Object.assign({ view, loading: true, palOpen: false, growOpen: false, phoneDetail: false, recent }, patch || {}));
+    if (this.contentEl) this.contentEl.scrollTop = 0;
+    this.later('load', 380, () => this.setState({ loading: false }));
+  }
+  openLog(type) { this.setState({ logOpen: true, palOpen: false, form: this.blankForm(type, this.state.grow), ferr: {}, saveErr: false }); }
+  closeLog() { if (!this.state.saving) this.setState({ logOpen: false }); }
+  openPalette() { this.setState({ palOpen: true, palQ: '', palIdx: 0, growOpen: false }); }
+  notYet(what) { this.notify((what ? '„' + what + '“' : 'Diese Funktion') + ' ist im Prototyp nicht ausgearbeitet.'); }
+
+  addEvent(ev) { this.setState((s) => ({ added: [ev].concat(s.added), newId: ev.id })); }
+  undoAdd(id) { this.setState((s) => ({ added: s.added.filter((a) => a.id !== id), toast: null })); }
+
+  saveLog() {
+    const f = this.state.form; const e = {};
+    const needAmt = f.type === 'water' || f.type === 'feed';
+    if (needAmt) {
+      const a = num(f.amount);
+      if (!String(f.amount).trim()) e.amount = 'Bitte die Menge angeben.';
+      else if (isNaN(a) || a <= 0 || a > 20) e.amount = 'Bitte eine Menge zwischen 0,1 und 20 Litern angeben.';
+      if (String(f.ph).trim()) { const p = num(f.ph); if (isNaN(p) || p < 3 || p > 9) e.ph = 'pH-Werte liegen zwischen 3 und 9.'; }
+      if (String(f.ec).trim()) { const c = num(f.ec); if (isNaN(c) || c < 0 || c > 5) e.ec = 'EC zwischen 0 und 5 angeben.'; }
+    }
+    if ((f.type === 'note' || f.type === 'care') && !f.note.trim()) e.note = 'Bitte kurz beschreiben, was du gemacht oder beobachtet hast.';
+    if (Object.keys(e).length) { this.setState({ ferr: e, saveErr: false }); return; }
+    this.setState({ saving: true, saveErr: false, ferr: {} });
+    this.later('save', 900, () => {
+      if (this.props.saveFails && !this.state.failedOnce) { this.setState({ saving: false, saveErr: true, failedOnce: true }); return; }
+      const dp = (f.date || '2026-09-29').split('-').map(Number); const tp = (f.time || '10:42').split(':').map(Number);
+      const ts = new Date(dp[0], dp[1] - 1, dp[2], tp[0], tp[1]).getTime();
+      const parts = [];
+      if (needAmt) { parts.push(String(f.amount).replace('.', ',') + ' L'); if (String(f.ph).trim()) parts.push('pH ' + f.ph); if (String(f.ec).trim()) parts.push('EC ' + f.ec); }
+      if (f.note.trim()) parts.push(f.note.trim());
+      const id = 'neu-' + Date.now();
+      const title = f.type === 'photo' ? 'Foto hinzugefügt' : LOG_TITLES[f.type];
+      this.setState((s) => ({ saving: false, logOpen: false, failedOnce: false, added: [{ id, grow: f.grow, ts, type: f.type, src: 'du', title, detail: parts.join(' · ') || 'Ohne Notiz' }].concat(s.added), newId: id }));
+      const inV = this.state.view === 'verlauf';
+      this.notify(title + ' eingetragen · ' + GROWS[f.grow].name, inV ? 'Rückgängig' : 'Im Verlauf ansehen', inV ? () => this.undoAdd(id) : () => { this.setState({ toast: null }); this.go('verlauf'); });
+    });
+  }
+
+  toggleDevice(d, locked) {
+    if (locked) return;
+    const turnOn = d.state !== 'on';
+    this.setState({ pending: d.id });
+    this.later('dev', 800, () => {
+      const prev = this.state.ov[d.id] || {};
+      this.setState((s) => ({ pending: null, ov: Object.assign({}, s.ov, { [d.id]: Object.assign({}, prev, { state: turnOn ? 'on' : 'off', out: turnOn ? (d.dim ? (d.out || 50) : 100) : 0 }) }) }));
+      const id = 'dev-' + Date.now();
+      this.addEvent({ id, grow: this.state.grow, ts: NOW.getTime() + 60000, type: 'device', src: 'du', title: d.name + (turnOn ? ' eingeschaltet' : ' ausgeschaltet'), detail: 'Von dir geschaltet · Automatik für 30 min pausiert', devId: d.id });
+      this.notify(d.name + (turnOn ? ' eingeschaltet' : ' ausgeschaltet') + ' · vom Gerät bestätigt', 'Rückgängig', () => {
+        this.setState((s) => ({ ov: Object.assign({}, s.ov, { [d.id]: prev }), added: s.added.filter((a) => a.id !== id), toast: null }));
+      });
+    });
+  }
+  applyOutput(d, value) {
+    this.setState({ pending: d.id });
+    this.later('dev', 800, () => {
+      this.setState((s) => ({ pending: null, draft: null, ov: Object.assign({}, s.ov, { [d.id]: Object.assign({}, s.ov[d.id] || {}, { out: value, state: value > 0 ? 'on' : 'off' }) }) }));
+      this.addEvent({ id: 'dev-' + Date.now(), grow: this.state.grow, ts: NOW.getTime() + 60000, type: 'device', src: 'du', title: d.name + ' auf ' + value + ' %', detail: 'Ausgang ' + d.out + ' → ' + value + ' % · Automatik für 30 min pausiert', devId: d.id });
+      this.notify(d.name + ' läuft jetzt mit ' + value + ' % · vom Gerät bestätigt');
+    });
+  }
+
+  chartFor(q, g, range, events) {
+    const spanH = { '24h': 24, '7d': 168, '30d': 720 }[range];
+    const n = { '24h': 97, '7d': 169, '30d': 181 }[range];
+    const r = rng(hash(q.id + range + g.id));
+    const end = NOW.getTime(); const start = end - spanH * 36e5;
+    const vals = [];
+    for (let i = 0; i < n; i++) {
+      const t = start + i * (end - start) / (n - 1); const d = new Date(t); const h = d.getHours() + d.getMinutes() / 60;
+      const light = h >= g.lOn && h < g.lOff ? 1 : 0;
+      let v;
+      if (q.id === 'soil') { const since = ((t / 36e5 + 5) % 48) / 48; v = q.target + q.amp * (1 - 2 * since); }
+      else v = q.target + q.amp * q.lightK * (light - 0.5) + q.amp * 0.25 * Math.sin(i * 0.37) + (r() - 0.5) * q.amp * 0.3;
+      vals.push(v);
+    }
+    const off = q.val - vals[n - 1];
+    for (let i = 0; i < n; i++) vals[i] += off * (i / (n - 1));
+    const Y = (v) => clamp(100 - 8 - ((v - q.lo) / (q.hi - q.lo)) * 84, 1, 99);
+    const X = (i) => (i / (n - 1)) * 100;
+    const line = vals.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(2) + ' ' + Y(v).toFixed(2)).join(' ');
+    const nights = [];
+    if (range !== '30d') {
+      for (let k = -1; k <= Math.ceil(spanH / 24) + 1; k++) {
+        const ds = dayStart(start) + k * 864e5;
+        const ns = ds + g.lOff * 36e5; const ne = ds + (24 + g.lOn) * 36e5;
+        const a = Math.max(ns, start); const b = Math.min(ne, end);
+        if (b > a) nights.push({ l: ((a - start) / (end - start) * 100).toFixed(2), w: ((b - a) / (end - start) * 100).toFixed(2) });
+      }
+    }
+    const ticks = [];
+    if (range === '24h') { for (let t = dayStart(start); t <= end; t += 6 * 36e5) if (t > start + 36e5 && t < end - 36e5) ticks.push({ x: ((t - start) / (end - start) * 100).toFixed(2), label: hm(new Date(t)) }); }
+    else if (range === '7d') { for (let t = dayStart(start) + 864e5; t < end; t += 864e5) ticks.push({ x: ((t + 432e5 - start) / (end - start) * 100).toFixed(2), label: WD[new Date(t).getDay()].slice(0, 2) }); }
+    else { for (let t = dayStart(start) + 864e5 * 3; t < end - 864e5; t += 7 * 864e5) { const d = new Date(t); ticks.push({ x: ((t - start) / (end - start) * 100).toFixed(2), label: d.getDate() + '. ' + MO[d.getMonth()].slice(0, 3) }); } }
+    const marks = events.filter((e) => e.type === 'water' && e.ts >= start && e.ts <= end).map((e) => ({ x: ((e.ts - start) / (end - start) * 100).toFixed(2), title: 'Gegossen · ' + relTime(e.ts) + ' · ' + e.detail }));
+    const mn = Math.min.apply(null, vals); const mx = Math.max.apply(null, vals);
+    const inBand = Math.round(vals.filter((v) => v >= q.min && v <= q.max).length / n * 100);
+    const rangeLabel = { '24h': 'letzte 24 Stunden', '7d': 'letzte 7 Tage', '30d': 'letzte 30 Tage' }[range];
+    return {
+      line, area: line + ' L100 100 L0 100 Z', nights, ticks, marks: range === '30d' ? [] : marks,
+      bt: Y(q.max).toFixed(2), bb: Y(q.min).toFixed(2), bh: (Y(q.min) - Y(q.max)).toFixed(2), lastY: Y(vals[n - 1]).toFixed(2),
+      maxLab: de(q.max, q.dec) + ' ' + q.unit, minLab: de(q.min, q.dec) + ' ' + q.unit,
+      span: de(mn, q.dec) + '–' + de(mx, q.dec), inBand, rangeLabel,
+      aria: q.label + ', ' + rangeLabel + ': zwischen ' + de(mn, q.dec) + ' und ' + de(mx, q.dec) + ' ' + q.unit + ', ' + inBand + ' Prozent der Zeit im Zielbereich.'
+    };
+  }
+
+  renderVals() {
+    const s = this.state; const p = this.props || {};
+    const device = p.device || 'desktop'; const isPhone = device === 'phone'; const notPhone = !isPhone;
+    const size = SIZES[device] || SIZES.desktop;
+    const dark = s.dark == null ? (p.dark ?? true) : s.dark;
+    const demo = p.demoState || 'Normal';
+    const errMode = demo === 'Fehler' && !s.errFixed;
+    const emptyMode = demo === 'Leer';
+    const loadMode = demo === 'Laden' || s.loading;
+    const g = GROWS[s.grow];
+    const go = (v, patch) => () => this.go(v, patch);
+
+    // Messwerte
+    const quants = QUANTS.map((b) => {
+      const qv = QVALS[s.grow][b.id];
+      const q = Object.assign({}, b, { val: qv[0], min: qv[1], max: qv[2], target: (qv[1] + qv[2]) / 2 });
+      q.v = de(q.val, q.dec);
+      q.status = q.val > q.max || q.val < q.min ? 'warn' : 'ok';
+      const diff = q.val > q.max ? q.val - q.max : q.min - q.val;
+      q.note = errMode ? 'veraltet · Stand 10:04' : q.status === 'ok' ? 'im Zielbereich' : (q.val > q.max ? de(diff, q.dec) + ' ' + q.unit + ' über Ziel' : de(diff, q.dec) + ' ' + q.unit + ' unter Ziel');
+      q.statusLabel = errMode ? 'Veraltet' : q.status === 'ok' ? 'Im Zielbereich' : (q.val > q.max ? 'Über dem Ziel' : 'Unter dem Ziel');
+      if (errMode) q.status = '';
+      q.bandTxt = de(q.min, q.dec) + '–' + de(q.max, q.dec) + ' ' + q.unit;
+      q.d = IC[q.icon];
+      return q;
+    });
+    const quant = quants.find((q) => q.id === s.quant) || quants[1];
+    const warnQ = quants.filter((q) => q.status === 'warn');
+
+    const tiles = quants.map((q) => ({
+      label: q.label, unit: q.unit, v: q.v, d: q.d, note: q.note,
+      cls: (q.status === 'warn' ? 'warn' : '') + (errMode ? ' stale' : ''), noteCls: q.status === 'warn' ? 'warn' : '',
+      bl: ((q.min - q.lo) / (q.hi - q.lo) * 100).toFixed(1), bw: ((q.max - q.min) / (q.hi - q.lo) * 100).toFixed(1), mk: clamp((q.val - q.lo) / (q.hi - q.lo) * 100, 2, 98).toFixed(1),
+      aria: q.label + ' ' + q.v + ' ' + q.unit + ', ' + q.note + '. Verlauf öffnen',
+      open: go('grow', { growTab: 'klima', quant: q.id, phoneDetail: isPhone })
+    }));
+
+    // Ereignisse
+    const allEv = (emptyMode ? [] : EVENTS[s.grow]).concat(s.added.filter((a) => a.grow === s.grow)).sort((a, b) => b.ts - a.ts);
+    const lw = allEv.find((e) => e.type === 'water');
+    const lastWater = lw ? { when: dayDiff(lw.ts) === 0 ? 'heute' : dayDiff(lw.ts) === 1 ? 'gestern' : 'vor ' + dayDiff(lw.ts) + ' Tagen', what: hm(new Date(lw.ts)) + ' · ' + lw.detail.split(' · ')[0] } : { when: '—', what: 'noch nicht eingetragen' };
+    const evView = (e) => ({
+      title: e.title, detail: e.detail, time: hm(new Date(e.ts)), when: relTime(e.ts), d: IC[TYPES[e.type].icon], typeLabel: TYPES[e.type].label,
+      avCls: e.type === 'alert' ? 'warn' : e.src === 'auto' ? 'gray' : '', tlCls: e.src === 'auto' ? 'auto' : '',
+      srcLabel: e.src === 'auto' ? 'Automatisch' : 'Von dir', srcD: e.src === 'auto' ? IC.bot : IC.user, fresh: e.id === s.newId ? 'fresh' : ''
+    });
+    const recentEvents = allEv.slice(0, 5).map(evView);
+
+    const qlc = s.evQ.trim().toLowerCase();
+    const bySrcQ = allEv.filter((e) => (s.evSrc === 'all' || e.src === s.evSrc) && (!qlc || (e.title + ' ' + e.detail).toLowerCase().indexOf(qlc) >= 0));
+    const filtered = bySrcQ.filter((e) => !s.evTypes.length || s.evTypes.indexOf(e.type) >= 0);
+    const shown = filtered.slice(0, s.evLimit);
+    const groups = [];
+    shown.forEach((e) => { const k = dayStart(e.ts); let grp = groups[groups.length - 1]; if (!grp || grp.k !== k) { grp = { k, label: dayLabel(e.ts), items: [] }; groups.push(grp); } grp.items.push(evView(e)); });
+    groups.forEach((grp) => { grp.count = grp.items.length + (grp.items.length === 1 ? ' Eintrag' : ' Einträge'); });
+    const evFilterCount = s.evTypes.length + (s.evSrc !== 'all' ? 1 : 0) + (qlc ? 1 : 0);
+    const weekStart = dayStart(NOW.getTime()) - 6 * 864e5;
+    const wk = allEv.filter((e) => e.ts >= weekStart);
+    const liters = wk.filter((e) => e.type === 'water').reduce((a, e) => a + (num(e.detail) || 0), 0);
+
+    // Geräte
+    const devsAll = emptyMode ? [] : DEVICES.map((d) => Object.assign({}, d, s.ov[d.id] || {}));
+    const stOf = (d) => (d.conn === 'lost' ? 'lost' : d.state);
+    const devCounts = { on: devsAll.filter((d) => stOf(d) === 'on').length, off: devsAll.filter((d) => stOf(d) === 'off').length, lost: devsAll.filter((d) => stOf(d) === 'lost').length };
+    devCounts.lostCls = devCounts.lost ? 'bad' : '';
+    const devRow = (d) => {
+      const st = stOf(d);
+      return {
+        id: d.id, name: d.name, d: IC[d.icon],
+        sub: st === 'lost' ? 'Nicht erreichbar ' + d.seen : errMode ? 'Stand 10:04 · ' + (st === 'on' ? 'an' : 'aus') : st === 'on' ? d.role + (d.dim ? ' · ' + d.out + ' %' : ' · an') : d.role + ' · aus',
+        pill: st === 'lost' ? 'Störung' : st === 'on' ? 'An' : 'Aus', pillCls: st === 'lost' ? 'bad' : st === 'on' ? 'ok' : '',
+        avCls: st === 'lost' ? 'bad' : st === 'on' ? '' : 'gray',
+        cls: d.id === s.dev && notPhone ? 'on' : '', cur: d.id === s.dev && notPhone ? 'true' : undefined,
+        open: () => this.setState({ dev: d.id, draft: null, phoneDetail: isPhone, view: 'geraete' })
+      };
+    };
+    const dq = s.devQ.trim().toLowerCase();
+    const devF = devsAll.filter((d) => (s.devRole === 'alle' || d.role === s.devRole) && (s.devStatus === 'alle' || stOf(d) === s.devStatus) && (!dq || (d.name + ' ' + d.role + ' ' + d.zone).toLowerCase().indexOf(dq) >= 0));
+    const devGroups = ROLES.map((role) => ({ role, items: devF.filter((d) => d.role === role).map(devRow) })).filter((x) => x.items.length).map((x) => Object.assign(x, { count: x.items.length }));
+    const devFiltered = s.devRole !== 'alle' || s.devStatus !== 'alle' || !!dq;
+    const resetDev = () => this.setState({ devRole: 'alle', devStatus: 'alle', devQ: '' });
+    const devTop = devsAll.slice().sort((a, b) => (stOf(a) === 'lost' ? -1 : 0) - (stOf(b) === 'lost' ? -1 : 0)).slice(0, 4).map((d) => Object.assign(devRow(d), { open: go('geraete', { dev: d.id, phoneDetail: isPhone, devRole: 'alle', devStatus: 'alle', devQ: '' }) }));
+
+    const dsel = devsAll.find((d) => d.id === s.dev) || devsAll[0];
+    let dv = {};
+    if (dsel) {
+      const st = stOf(dsel); const pending = s.pending === dsel.id;
+      const locked = st === 'lost' || errMode || pending;
+      const draft = s.draft == null ? dsel.out : s.draft;
+      const manual = s.added.filter((a) => a.devId === dsel.id).map((a) => ({ t: relTime(a.ts), txt: a.title.replace(dsel.name + ' ', ''), by: 'Von dir', d: IC.user, cls: '' }));
+      dv = {
+        name: dsel.name, role: dsel.role, zone: dsel.zone, node: dsel.node, driver: dsel.driver, tid: dsel.tid, limit: dsel.limit, run: dsel.run, energy: dsel.energy, auto: dsel.auto,
+        d: IC[dsel.icon], avCls: st === 'lost' ? 'bad' : st === 'on' ? '' : 'gray',
+        connCls: st === 'lost' || errMode ? 'bad' : 'ok',
+        connLabel: st === 'lost' ? 'Nicht erreichbar ' + dsel.seen : errMode ? 'Stand 10:04 · veraltet' : 'Verbunden · bestätigt ' + dsel.seen,
+        stateTitle: st === 'lost' ? 'Zustand unbekannt' : st === 'on' ? 'Eingeschaltet' : 'Ausgeschaltet',
+        stateSub: dsel.last, pending, locked,
+        swCls: st === 'on' ? 'on' : '', ariaOn: st === 'on' ? 'true' : 'false', swLabel: dsel.name + ' schalten',
+        toggle: () => this.toggleDevice(dsel, locked),
+        showSlider: dsel.dim && st !== 'lost', draft, dirty: draft !== dsel.out && !pending,
+        slide: (e) => this.setState({ draft: Number(e.target.value) }),
+        apply: () => this.applyOutput(dsel, draft), resetDraft: () => this.setState({ draft: null }),
+        hasLock: st === 'lost' || errMode, lockCls: 'bad',
+        lockText: st === 'lost' ? 'Schalten ist gesperrt: Der Zustand ist unbekannt, weil „' + dsel.node.replace('Knoten ', '') + '“ seit 10:04 nicht antwortet. Ein Befehl ins Ungewisse könnte das Gerät in einen unerwarteten Zustand bringen.' : 'Schalten ist gesperrt, solange die Steuerung nicht erreichbar ist.',
+        lockCta: st === 'lost' ? 'Knoten prüfen' : 'Erneut verbinden',
+        lockAct: st === 'lost' ? () => this.notYet('Knoten prüfen') : () => this.reconnect(),
+        outTxt: st === 'lost' ? '—' : st === 'on' ? dsel.out + ' %' : '0 %',
+        hist: manual.concat(dsel.hist.map((h) => ({ t: h[0], txt: h[1], by: h[2], d: h[2] === 'Von dir' ? IC.user : IC.bot, cls: h[2] === 'Von dir' ? '' : 'auto' })))
+      };
+    }
+
+    // Aufmerksamkeit
+    const attn = [];
+    if (errMode) attn.push({ cls: 'bad', d: IC.wifioff, title: 'Keine Verbindung zur Steuerung', text: 'Seit 10:04 kommen keine Messwerte an. Schalten ist gesperrt.', cta: 'Erneut verbinden', act: () => this.reconnect() });
+    warnQ.forEach((q) => { const x = QEXPLAIN[q.id] || {}; attn.push({ cls: 'warn', d: q.d, title: q.label + ' ' + q.v + ' ' + q.unit + ' · ' + q.note, text: x.attn || '', cta: 'Im Klima ansehen', act: go('grow', { growTab: 'klima', quant: q.id, phoneDetail: isPhone }) }); });
+    devsAll.filter((d) => stOf(d) === 'lost').forEach((d) => attn.push({ cls: 'bad', d: IC.wifioff, title: d.name + ' nicht erreichbar', text: 'Letzte Bestätigung um 10:04 von „' + d.node.replace('Knoten ', '') + '“.', cta: 'Gerät öffnen', act: go('geraete', { dev: d.id, phoneDetail: isPhone, devRole: 'alle', devStatus: 'alle', devQ: '' }) }));
+
+    // Phasen
+    const phases = PHASES.map((ph, i) => {
+      const done = i < g.phaseIdx; const cur = i === g.phaseIdx;
+      const fill = done ? 100 : cur ? Math.round(g.phaseDay / ph.days * 100) : 0;
+      return { name: ph.name, days: ph.days, light: ph.light, w: Math.max(ph.days, 16), fill, cls: done ? 'done' : cur ? 'cur' : '', labCls: cur ? 'cur' : '', cardCls: cur ? 'cur' : '', stateLabel: done ? 'Abgeschlossen' : cur ? 'Aktuell · Tag ' + g.phaseDay : 'Geplant' };
+    });
+
+    // Klima-Detail
+    const qx = QEXPLAIN[quant.id];
+    const q = Object.assign({}, quant, {
+      sensor: quant.sensor, dayNight: 'Tag', staleCls: errMode ? 'stale' : '',
+      hasExplain: !errMode && quant.status === 'warn' && !!qx,
+      explainTitle: qx ? qx.title : '', explain: qx ? qx.text : '', explainCta: qx ? qx.cta : '',
+      explainAct: quant.id === 'rh' ? go('geraete', { dev: 'entf', phoneDetail: isPhone }) : () => this.setState({ quant: 'rh' })
+    });
+    const chart = this.chartFor(quant, g, s.range, allEv);
+
+    // Befehlspalette
+    const palAll = [];
+    const act = (label, icon, hint, run, group) => palAll.push({ label, d: IC[icon], hint, run, group });
+    act('Ereignis eintragen', 'plus', 'Drawer öffnen', () => this.openLog('water'), 'Aktionen');
+    act('Gegossen eintragen', 'drop', 'Schnell-Eintrag', () => this.openLog('water'), 'Aktionen');
+    act('Notiz schreiben', 'note', 'Schnell-Eintrag', () => this.openLog('note'), 'Aktionen');
+    act(dark ? 'Helles Design' : 'Dunkles Design', dark ? 'sun' : 'moon', 'Darstellung', () => this.setState({ dark: !dark, palOpen: false }), 'Aktionen');
+    NAV.forEach((n) => act(n[1], n[2], 'Seite', go(n[0]), 'Seiten'));
+    act('Phasen & Ziele', 'target', 'Grow', go('grow', { growTab: 'phasen' }), 'Seiten');
+    quants.forEach((qq) => act(qq.label, qq.icon, qq.v + ' ' + qq.unit + ' · ' + qq.ort, go('grow', { growTab: 'klima', quant: qq.id, phoneDetail: isPhone }), 'Messwerte'));
+    devsAll.forEach((d) => act(d.name, d.icon, d.role + ' · ' + (stOf(d) === 'lost' ? 'Störung' : stOf(d) === 'on' ? 'an' : 'aus'), go('geraete', { dev: d.id, phoneDetail: isPhone, devRole: 'alle', devStatus: 'alle', devQ: '' }), 'Geräte'));
+    MEHR.forEach((m) => m.items.forEach((it) => act(it[1], it[0], m.title, () => { this.setState({ palOpen: false }); this.openMehr(it[1]); }, 'Einstellungen')));
+    const pq = s.palQ.trim().toLowerCase();
+    let palList;
+    if (!pq) {
+      palList = s.recent.map((v) => palAll.find((x) => x.group === 'Seiten' && x.label === VIEW_LABEL[v])).filter(Boolean).map((x) => Object.assign({}, x, { group: 'Zuletzt verwendet' }));
+      palList = palList.concat(palAll.filter((x) => x.group === 'Aktionen'));
+    } else {
+      palList = palAll.filter((x) => (x.label + ' ' + x.hint).toLowerCase().indexOf(pq) >= 0);
+    }
+    const palGroupsMap = [];
+    palList.forEach((x) => { let grp = palGroupsMap.find((y) => y.name === x.group); if (!grp) { grp = { name: x.group, items: [] }; palGroupsMap.push(grp); } if (grp.items.length < 6) grp.items.push(x); });
+    const flat = []; palGroupsMap.forEach((grp) => grp.items.forEach((x) => flat.push(x)));
+    const palIdx = clamp(s.palIdx, 0, Math.max(0, flat.length - 1));
+    flat.forEach((x, i) => { x.cls = i === palIdx ? 'on' : ''; x.hover = () => { if (this.state.palIdx !== i) this.setState({ palIdx: i }); }; });
+    this._palFlat = flat; this._palIdx = palIdx;
+
+    // Mehr
+    const mq = s.mehrQ.trim().toLowerCase();
+    const mehrGroups = MEHR.map((m) => ({ id: m.id, title: m.title, items: m.items.filter((it) => !mq || (it[1] + ' ' + it[2] + ' ' + m.title).toLowerCase().indexOf(mq) >= 0).map((it) => ({ d: IC[it[0]], title: it[1], desc: it[2], open: () => this.openMehr(it[1]) })) })).filter((m) => m.items.length);
+
+    // Kamera
+    const baseShots = ['07:00', '07:30', '08:00', '08:30', '09:00', '09:30', '10:00', '10:30'];
+    const shotTimes = baseShots.concat(s.extraShots ? ['10:42'] : []);
+    const shotSel = s.shot == null ? (s.camT === 58 ? shotTimes.length - 1 : -1) : s.shot;
+    const camDate = new Date(2026, 7, 2 + s.camT);
+    const camLabel = s.shot != null ? 'Heute, ' + shotTimes[s.shot] : s.camT === 58 ? 'Live · heute 10:42' : 'Tag ' + s.camT + ' · ' + camDate.getDate() + '. ' + MO[camDate.getMonth()];
+
+    // Brotkrumen
+    const crumbs = [];
+    const crumb = (label, fn) => crumbs.push({ label, go: fn, link: true, last: false });
+    if (s.view === 'grow') { crumb('Grow', () => this.setState({ growTab: 'klima', phoneDetail: false })); crumb(s.growTab === 'klima' ? 'Klima' : 'Phasen & Ziele', () => this.setState({ phoneDetail: false })); if (s.growTab === 'klima') crumb(quant.label); }
+    else if (s.view === 'geraete') { crumb('Geräte', resetDev); if (dsel) { crumb(dsel.role, () => this.setState({ devRole: dsel.role })); crumb(dsel.name); } }
+    else crumb(VIEW_LABEL[s.view]);
+    crumbs[crumbs.length - 1].link = false; crumbs[crumbs.length - 1].last = true;
+
+    const sGrow = s.view === 'grow' && !loadMode;
+    const masterDetail = (s.view === 'grow' && s.growTab === 'klima') || s.view === 'geraete';
+    const err = s.ferr; const f = s.form;
+    const errField = (key, hint) => ({ cls: err[key] ? 'err' : '', aria: err[key] ? 'true' : 'false', txt: err[key] || hint, txtCls: err[key] ? 'errtxt' : 'hint' });
+    const ea = errField('amount', lastWater.what.indexOf('L') >= 0 ? 'Zuletzt ' + lastWater.what.split(' · ')[1] : 'z. B. 1,5');
+    const ep = errField('ph', 'z. B. 6,2'); const ee = errField('ec', 'z. B. 1,4');
+    const en = errField('note', f.type === 'note' || f.type === 'care' ? 'Pflichtfeld' : 'Optional');
+
+    return {
+      ic: IC, W: size[0], H: size[1], rootCls: (dark ? 'dark ' : '') + 'lay-' + device, isPhone, notPhone,
+      darkLabel: dark ? 'Helles Design verwenden' : 'Dunkles Design verwenden', darkIcon: dark ? IC.sun : IC.moon, darkShort: dark ? 'Hell' : 'Dunkel',
+      toggleDark: () => this.setState({ dark: !dark }),
+      sysDot: errMode ? 'bad' : 'ok', sysDotColor: errMode ? '#F28B82' : '#9BE07A',
+      nav: NAV.map((n) => ({ label: n[1], d: IC[n[2]], cls: s.view === n[0] ? 'on' : '', current: s.view === n[0] ? 'page' : undefined, go: go(n[0]) })),
+      tabs: TABS.map((n) => ({ label: n[1], d: IC[n[2]], cls: s.view === n[0] ? 'on' : '', current: s.view === n[0] ? 'page' : undefined, go: go(n[0]) })),
+      crumbs, grow: g,
+      growOpen: s.growOpen, growOpenStr: s.growOpen ? 'true' : 'false',
+      toggleGrow: () => this.setState({ growOpen: !s.growOpen }),
+      growList: Object.keys(GROWS).map((k) => ({ name: GROWS[k].name, sub: GROWS[k].sub, on: k === s.grow, cls: k === s.grow ? 'on' : '', pressed: k === s.grow ? 'true' : 'false',
+        pick: () => { this.setState({ grow: k, growOpen: false, loading: true, evLimit: 25 }); this.later('load', 380, () => this.setState({ loading: false })); if (k !== s.grow) this.notify('Gewechselt zu ' + GROWS[k].name); } })),
+      newGrow: () => { this.setState({ growOpen: false }); this.notYet('Neuen Grow starten'); },
+      notYet: () => this.notYet(),
+      onKey: (e) => {
+        if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 'k') { e.preventDefault(); this.openPalette(); }
+        else if (e.key === 'Escape') { if (this.state.palOpen) this.setState({ palOpen: false }); else if (this.state.logOpen) this.closeLog(); else if (this.state.growOpen) this.setState({ growOpen: false }); }
+      },
+      setContent: (el) => { this.contentEl = el; }, setPalInput: (el) => { this.palInput = el; }, setLogClose: (el) => { this.logClose = el; },
+      errMode, reconnecting: s.reconnecting, reconnectLabel: s.reconnecting ? 'Verbinde …' : 'Erneut verbinden',
+      reconnect: () => this.reconnect(),
+      loadMode,
+
+      sHeute: s.view === 'heute' && !loadMode && !emptyMode, sHeuteEmpty: s.view === 'heute' && !loadMode && emptyMode,
+      openLogWater: () => this.openLog('water'), openLogAny: () => this.openLog('water'), openLogFeed: () => this.openLog('feed'), openLogNote: () => this.openLog('note'),
+      lastWater, attn, attnCount: attn.length ? attn.length + ' offen' : 'keine', attnPill: attn.length ? 'warn' : 'ok', attnNone: !attn.length,
+      klimaStamp: errMode ? 'Stand 10:04 · veraltet' : 'aktualisiert vor 12 s · Licht an', tiles, goKlima: go('grow', { growTab: 'klima' }),
+      devCounts, devTop, goGeraete: go('geraete'), recentEvents, goVerlauf: go('verlauf'), phases,
+
+      sGrow, growHead: !(isPhone && s.phoneDetail),
+      growTabs: [['klima', 'Klima', 'thermo'], ['phasen', 'Phasen & Ziele', 'target']].map((t) => ({ label: t[1], d: IC[t[2]], sel: s.growTab === t[0] ? 'true' : 'false', cls: s.growTab === t[0] ? 'on' : '', go: () => this.setState({ growTab: t[0], phoneDetail: false }) })),
+      sKlima: sGrow && s.growTab === 'klima' && !emptyMode, sKlimaEmpty: sGrow && s.growTab === 'klima' && emptyMode, sPhasen: sGrow && s.growTab === 'phasen',
+      showMaster: !isPhone || !s.phoneDetail, showDetail: !isPhone || s.phoneDetail,
+      phoneBack: isPhone && s.phoneDetail && masterDetail, phoneBackLabel: s.view === 'grow' ? 'Zurück zu Klima' : 'Zurück zu Geräte',
+      backList: () => this.setState({ phoneDetail: false }),
+      qCountLine: quants.length + ' Messgrößen · ' + (warnQ.length ? warnQ.length + ' außerhalb des Ziels' : 'alle im Ziel'),
+      qrows: quants.map((qq) => ({ label: qq.label, v: qq.v, unit: qq.unit, d: qq.d, note: qq.note, noteCls: qq.status === 'warn' ? 'warn' : '', avCls: qq.status === 'warn' ? 'warn' : errMode ? 'gray' : '',
+        cls: qq.id === quant.id && notPhone ? 'on' : '', cur: qq.id === quant.id && notPhone ? 'true' : undefined, open: () => this.setState({ quant: qq.id, phoneDetail: isPhone }) })),
+      q, chart, goPhasen: () => this.setState({ growTab: 'phasen' }),
+      ranges: [['24h', '24 h'], ['7d', '7 Tage'], ['30d', '30 Tage']].map((r) => ({ label: r[1], cls: s.range === r[0] ? 'on' : '', pressed: s.range === r[0] ? 'true' : 'false', go: () => this.setState({ range: r[0] }) })),
+      targets: TARGETS[s.grow].map((t) => ({ label: t[0], day: t[1], night: t[2] })),
+
+      sKamera: s.view === 'kamera' && !loadMode, camEmpty: emptyMode, camFull: !emptyMode,
+      capture: () => { this.setState({ capturing: true }); this.later('cap', 1100, () => { this.setState((st) => ({ capturing: false, extraShots: 1, shot: baseShots.length, camT: 58 })); this.addEvent({ id: 'cam-' + Date.now(), grow: this.state.grow, ts: NOW.getTime(), type: 'photo', src: 'du', title: 'Foto aufgenommen', detail: 'Kamera Zelt Nord · 10:42' }); this.notify('Bild aufgenommen und im Verlauf gespeichert'); }); },
+      capturing: s.capturing, notCapturing: !s.capturing, captureLabel: s.capturing ? 'Nimmt auf …' : 'Bild aufnehmen',
+      camT: s.camT, camLabel, camBadge: s.camT === 58 && (s.shot == null || s.shot === shotTimes.length - 1) ? 'Live' : 'Archiv', camDot: s.camT === 58 && s.shot == null ? '#F28B82' : '#9BE07A',
+      setCam: (e) => this.setState({ camT: Number(e.target.value), shot: null }),
+      shots: shotTimes.map((t, i) => ({ time: t, cls: i === shotSel ? 'on' : '', pressed: i === shotSel ? 'true' : 'false', pick: () => this.setState({ shot: i, camT: 58 }) })), shotsCount: shotTimes.length,
+
+      sGeraete: s.view === 'geraete' && !loadMode,
+      devSummary: devsAll.length + ' Geräte · ' + devCounts.on + ' an · ' + (devCounts.lost ? devCounts.lost + ' mit Störung' : 'keine Störung'),
+      devQ: s.devQ, setDevQ: (e) => this.setState({ devQ: e.target.value }),
+      roleTabs: ['alle'].concat(ROLES).map((r) => ({ label: r === 'alle' ? 'Alle' : r, cls: s.devRole === r ? 'on' : '', pressed: s.devRole === r ? 'true' : 'false', go: () => this.setState({ devRole: r }) })),
+      roleChipsPhone: isPhone ? ['alle'].concat(ROLES).map((r) => ({ label: r === 'alle' ? 'Alle Rollen' : r, chipCls: s.devRole === r ? 'on' : '', pressed: s.devRole === r ? 'true' : 'false', go: () => this.setState({ devRole: r }) })) : [],
+      statusChips: [['lost', 'Störung', 'bad'], ['on', 'An', 'ok'], ['off', 'Aus', '']].map((c) => ({ label: c[1], dot: c[2], count: devCounts[c[0]], cls: s.devStatus === c[0] ? 'on' : '', pressed: s.devStatus === c[0] ? 'true' : 'false', go: () => this.setState({ devStatus: s.devStatus === c[0] ? 'alle' : c[0] }) })),
+      devFiltered, resetDev, devGroups, devNoHits: devsAll.length > 0 && devF.length === 0,
+      devNoHitsText: dq ? 'Kein Gerät passt zu „' + s.devQ + '“ mit den gewählten Filtern.' : 'Kein Gerät passt zu den gewählten Filtern.',
+      devEmptyAll: devsAll.length === 0, devHasAny: devsAll.length > 0, dv,
+      devTabs: [['status', 'Status'], ['hist', 'Verlauf'], ['cfg', 'Konfiguration']].map((t) => ({ label: t[1], sel: s.devTab === t[0] ? 'true' : 'false', cls: s.devTab === t[0] ? 'on' : '', go: () => this.setState({ devTab: t[0] }) })),
+      devTabStatus: s.devTab === 'status', devTabHist: s.devTab === 'hist', devTabCfg: s.devTab === 'cfg',
+
+      sVerlauf: s.view === 'verlauf' && !loadMode,
+      evViews: [['timeline', 'Zeitleiste', 'list'], ['table', 'Tabelle', 'table']].map((v) => ({ label: v[1], d: IC[v[2]], cls: s.evView === v[0] ? 'on' : '', pressed: s.evView === v[0] ? 'true' : 'false', go: () => this.setState({ evView: v[0] }) })),
+      evQ: s.evQ, setEvQ: (e) => this.setState({ evQ: e.target.value, evLimit: 25 }),
+      srcTabs: [['all', 'Alle'], ['du', 'Von dir'], ['auto', 'Automatisch']].map((x) => ({ label: x[1], cls: s.evSrc === x[0] ? 'on' : '', pressed: s.evSrc === x[0] ? 'true' : 'false', go: () => this.setState({ evSrc: x[0], evLimit: 25 }) })),
+      typeChips: TYPE_ORDER.map((t) => ({ t, label: TYPES[t].label, d: IC[TYPES[t].icon], count: bySrcQ.filter((e) => e.type === t).length, cls: s.evTypes.indexOf(t) >= 0 ? 'on' : '', pressed: s.evTypes.indexOf(t) >= 0 ? 'true' : 'false',
+        toggle: () => this.setState((st) => ({ evTypes: st.evTypes.indexOf(t) >= 0 ? st.evTypes.filter((x) => x !== t) : st.evTypes.concat([t]), evLimit: 25 })) })).filter((c) => c.count > 0 || c.cls),
+      evCountLine: !allEv.length ? 'Keine Einträge' : (filtered.length === allEv.length ? allEv.length + ' Einträge' : filtered.length + ' von ' + allEv.length + ' Einträgen') + (filtered.length > shown.length ? ' · ' + shown.length + ' angezeigt' : ''),
+      evFiltered: evFilterCount > 0, evFilterLabel: evFilterCount === 1 ? '1 Filter zurücksetzen' : evFilterCount + ' Filter zurücksetzen',
+      resetEv: () => this.setState({ evTypes: [], evSrc: 'all', evQ: '', evLimit: 25 }),
+      showTimeline: s.evView === 'timeline' && shown.length > 0, showTable: s.evView === 'table' && shown.length > 0 && notPhone,
+      evGroups: groups, evFlat: shown.map(evView),
+      evNoHits: allEv.length > 0 && filtered.length === 0,
+      evNoHitsText: qlc ? 'Nichts passt zu „' + s.evQ + '“ mit den gewählten Filtern.' : 'Kein Eintrag passt zu den gewählten Filtern.',
+      evEmptyAll: allEv.length === 0,
+      evHasMore: filtered.length > shown.length, evMore: s.evMore, evMoreSkel: s.evMore,
+      loadMoreLabel: s.evMore ? 'Wird geladen …' : 'Weitere ' + Math.min(25, filtered.length - shown.length) + ' laden · noch ' + (filtered.length - shown.length),
+      loadMore: () => { this.setState({ evMore: true }); this.later('more', 600, () => this.setState((st) => ({ evMore: false, evLimit: st.evLimit + 25 }))); },
+      evAllLoaded: shown.length > 0 && filtered.length === shown.length && filtered.length > 8,
+      evEndText: 'Alle ' + filtered.length + ' Einträge geladen · Beginn des Grows am ' + (s.grow === 'nord' ? '3. August' : '13. September'),
+      week: { water: wk.filter((e) => e.type === 'water').length + '× · ' + de(liters, 1) + ' L', feed: wk.filter((e) => e.type === 'feed').length + '×', alert: wk.filter((e) => e.type === 'alert').length + '×', auto: wk.filter((e) => e.src === 'auto').length + '×' },
+
+      sMehr: s.view === 'mehr' && !loadMode, mehrQ: s.mehrQ, setMehrQ: (e) => this.setState({ mehrQ: e.target.value }), clearMehr: () => this.setState({ mehrQ: '' }),
+      mehrGroups, mehrNoHits: mehrGroups.length === 0,
+
+      showFab: isPhone && (s.view === 'heute' || s.view === 'verlauf') && !loadMode && !s.logOpen,
+
+      palOpen: s.palOpen, palQ: s.palQ, palCls: isPhone ? 'full' : '', palMaxH: isPhone ? 'calc(100% - 64px)' : '440px',
+      palGroups: palGroupsMap, palEmpty: flat.length === 0,
+      openPalette: () => this.openPalette(), closePalette: () => this.setState({ palOpen: false }),
+      palType: (e) => this.setState({ palQ: e.target.value, palIdx: 0 }),
+      palKey: (e) => {
+        const fl = this._palFlat || [];
+        if (e.key === 'ArrowDown') { e.preventDefault(); this.setState({ palIdx: Math.min(fl.length - 1, this._palIdx + 1) }); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); this.setState({ palIdx: Math.max(0, this._palIdx - 1) }); }
+        else if (e.key === 'Enter') { e.preventDefault(); const it = fl[this._palIdx]; if (it) { this.setState({ palOpen: false }); it.run(); } }
+        else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.setState({ palOpen: false }); }
+      },
+
+      logOpen: s.logOpen, logCls: isPhone ? 'sheet' : 'drawer', logTitle: LOG_TITLES[f.type] + ' eintragen', formGrowName: GROWS[f.grow].name, form: f,
+      closeLog: () => this.closeLog(),
+      logTypes: LOG_TYPES.map((t) => ({ label: t[1], d: IC[t[2]], cls: f.type === t[0] ? 'on' : '', checked: f.type === t[0] ? 'true' : 'false', pick: () => this.setState((st) => ({ form: Object.assign(this.blankForm(t[0], st.form.grow), { date: st.form.date, time: st.form.time, note: st.form.note }), ferr: {} })) })),
+      showAmount: f.type === 'water' || f.type === 'feed', isPhoto: f.type === 'photo',
+      noteLabel: f.type === 'note' || f.type === 'care' ? 'Was hast du gemacht oder beobachtet?' : 'Notiz (optional)',
+      err: { amtCls: ea.cls, amtAria: ea.aria, amtTxt: ea.txt, amtTxtCls: ea.txtCls, phCls: ep.cls, phAria: ep.aria, phTxt: ep.txt, phTxtCls: ep.txtCls, ecCls: ee.cls, ecAria: ee.aria, ecTxt: ee.txt, ecTxtCls: ee.txtCls, noteCls: en.cls, noteAria: en.aria, noteTxt: en.txt, noteTxtCls: en.txtCls },
+      fGrow: (e) => this.setField('grow', e.target.value), fAmount: (e) => this.setField('amount', e.target.value, 'amount'), fPh: (e) => this.setField('ph', e.target.value, 'ph'),
+      fEc: (e) => this.setField('ec', e.target.value, 'ec'), fDate: (e) => this.setField('date', e.target.value), fTime: (e) => this.setField('time', e.target.value), fNote: (e) => this.setField('note', e.target.value, 'note'),
+      saveErr: s.saveErr, saving: s.saving, saveLabel: s.saving ? 'Speichert …' : s.saveErr ? 'Erneut versuchen' : 'Speichern',
+      saveLog: () => this.saveLog(),
+
+      hasToast: !!s.toast, toast: s.toast ? { msg: s.toast.msg, actLabel: s.toast.actLabel, act: s.toast.act, hasAct: !!s.toast.act } : { msg: '', hasAct: false }
+    };
+  }
+  setField(k, v, errKey) {
+    this.setState((st) => { const ferr = Object.assign({}, st.ferr); if (errKey) delete ferr[errKey]; return { form: Object.assign({}, st.form, { [k]: v }), ferr }; });
+  }
+  openMehr(title) {
+    if (title === 'Alle Messwerte') this.go('grow', { growTab: 'klima' });
+    else if (title === 'Schaltbare Geräte') this.go('geraete');
+    else if (title === 'Phasenvorlagen') this.go('grow', { growTab: 'phasen' });
+    else if (title === 'Kamera') this.go('kamera');
+    else this.notYet(title);
+  }
+  reconnect() {
+    this.setState({ reconnecting: true });
+    this.later('rc', 1200, () => { this.setState({ reconnecting: false, errFixed: true }); this.notify('Verbindung wiederhergestellt · Werte sind aktuell'); });
+  }
+}
+</script>
+</body>
+</html>

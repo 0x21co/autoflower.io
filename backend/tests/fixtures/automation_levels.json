@@ -1,0 +1,11 @@
+{
+  "_comment": "Eine Stufenmatrix für Laufzeitcode, Oberfläche und Doku (WP-378). Backend-Test, Frontend-Test und scripts/automation_levels_check.py prüfen gegen diese Datei.",
+  "levels": [
+    {"level": 0, "analyzes": true, "new_recommendations": false, "rules_act": false, "execute_after_approval": false, "ai_acts": false},
+    {"level": 1, "analyzes": true, "new_recommendations": false, "rules_act": true,  "execute_after_approval": false, "ai_acts": false},
+    {"level": 2, "analyzes": true, "new_recommendations": true,  "rules_act": true,  "execute_after_approval": false, "ai_acts": false},
+    {"level": 3, "analyzes": true, "new_recommendations": true,  "rules_act": true,  "execute_after_approval": true,  "ai_acts": false},
+    {"level": 4, "analyzes": true, "new_recommendations": true,  "rules_act": true,  "execute_after_approval": true,  "ai_acts": true},
+    {"level": 5, "analyzes": true, "new_recommendations": true,  "rules_act": true,  "execute_after_approval": true,  "ai_acts": true}
+  ]
+}

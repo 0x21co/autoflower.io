@@ -1,0 +1,68 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+
+
+# Environment / Secrets
+.env
+.env.*
+
+# **Ausnahme: der Verweis, nicht die Datei** (WP-123). `docker/.env` ist ein Symlink auf
+# `../.env` und enthaelt kein Geheimnis, nur einen Pfad. Er muss mit ins Repository:
+# ohne ihn liest Compose die `.env` nicht, weil es sie im Ordner der Compose-Datei sucht
+# — und dann gelten stumm die Vorgaben statt der eingerichteten Werte.
+!docker/.env
+!.env.example
+*.pem
+*.key
+!**/*.pub
+
+# Zertifikate (WP-038c1). `*.key` faengt den privaten Schluessel schon, aber ein halbes
+# Verzeichnis auszuschliessen ist eine Falle: `ca.crt` allein ist harmlos, `ca.key` daneben
+# ist der Generalschluessel fuer alles, was diese CA je ausstellt (§58).
+certs/
+
+# Daten & Laufzeit
+data/
+*.db
+*.sqlite3
+logs/
+*.log
+captures/
+timelapse/
+
+# Firmware
+.pio/
+.pioenvs/
+build/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Sicherungen, die scripts/update.sh vor jeder Migration anlegt (WP-126).
+.updates/
+
+# Arbeitskopien von Claude-Sitzungen. Ein Worktree ist ein eigenes Repository —
+# `git add -A` heftet es sonst als eingebettetes Repo an den Commit (WP-126).
+.claude/worktrees/
+
+# Kundeninstanzen: je eine .env mit allen Passwoertern (WP-185)
+instanzen/

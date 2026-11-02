@@ -1,0 +1,65 @@
+# Der Camera Edge Node als eigenstaendiges Deployable (CAMERA_EDGE_NODE.md §4).
+#
+# **Ein Paket und kein Container.** Das Backend laeuft im Container (ADR-0006), hier
+# waere er eine Schicht ohne Nutzen: der Dienst braucht das Videogeraet des Hosts, seine
+# `video`-Gruppe und ein Verzeichnis, das einen Neustart uebersteht. Ein Container darum
+# herum kostet auf einem Raspberry Pi Speicher und macht `--device`-Handarbeit noetig —
+# genau das, was die stabile Kameraerkennung (§8) vermeiden soll.
+#
+# **Eine Abhaengigkeit, und die gibt es als Systempaket.** PyYAML fuer die Konfiguration
+# (§17); der Upload geht mit `http.client`/`urllib.parse` aus der Standardbibliothek,
+# weil §24 „Dependencies minimal halten" verlangt. `scripts/install.sh` nimmt
+# `python3-yaml` per apt und baut
+# das venv mit `--system-site-packages` — damit ist die Installation ohne Compiler und
+# ohne pip-Zugriff auf PyPI moeglich.
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "motherplant-camera-edge"
+version = "0.1.0"
+description = "Raspberry Pi Camera Edge Node fuer AutoFlower: Aufnahme, Spool, Upload"
+requires-python = ">=3.11"
+dependencies = [
+    "PyYAML>=6.0",
+    "motherplant-camera>=0.1.0",
+]
+
+[project.scripts]
+motherplant-camera-edge = "motherplant_edge.main:main"
+
+[tool.setuptools]
+packages = ["motherplant_edge"]
+
+[tool.pytest.ini_options]
+# **Beide Pakete auf den Pfad**, ohne Installation: der Kern liegt im Monorepo daneben
+# (`libs/motherplant-camera`), und die Testreihe soll ohne `pip install -e` laufen — auf
+# einem Raspberry Pi ohne Compiler ist jeder vermeidbare Installationsschritt einer zu
+# viel.
+pythonpath = [".", "../../libs/motherplant-camera"]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F", "I", "N", "UP", "B", "C4", "SIM", "RUF", "T20", "BLE", "SLF",
+]
+allowed-confusables = ["–", "—", "×", "’", "·", "„"]
+
+[tool.ruff.lint.per-file-ignores]
+# `N802`: `do_POST` schreibt `http.server.BaseHTTPRequestHandler` vor — die
+# Testreihe faehrt gegen einen echten Server, und der Name ist nicht unserer.
+"tests/*" = ["T20", "SLF", "N802"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unreachable = true
+mypy_path = ".:../../libs/motherplant-camera"
+explicit_package_bases = true
+namespace_packages = true

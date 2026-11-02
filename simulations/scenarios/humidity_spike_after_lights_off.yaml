@@ -1,0 +1,99 @@
+# Der Fall, um den es in Spec §2, §31 und §43 geht.
+#
+# Nach dem Abschalten des Lichts kuehlt die Luft ab. Die absolute Feuchte bleibt
+# gleich, die relative steigt — ohne dass ein Gramm Wasser dazugekommen ist. Eine
+# Regel, die nur auf den Grenzwert schaut, reagiert erst, wenn der Peak schon da ist.
+#
+# Ausfuehren:
+#   docker compose -f docker/docker-compose.yml run --rm backend \
+#     python /simulations/run_scenario.py humidity_spike_after_lights_off
+
+name: humidity_spike_after_lights_off
+description: >
+  Feuchtigkeitsanstieg nach Lights-Off bei konstant laufender Abluft.
+question: >
+  Wie hoch steigt die relative Luftfeuchtigkeit nach dem Abschalten des Lichts,
+  wenn die Abluft auf einem festen Wert bleibt?
+
+duration_hours: 24
+step_seconds: 10
+seed: 42
+noise: 1.0
+
+box:
+  width_m: 0.6
+  depth_m: 0.6
+  height_m: 1.8
+  thermal_mass_kg: 25.0
+
+plants:
+  leaf_area_m2: 1.6
+  stomatal_conductance: 0.006
+
+outside:
+  # Ein Wohnraum mit 21 °C und 55 % — bei ueber 100 Luftwechseln pro Stunde bestimmt
+  # die Raumluft das Klima in der Box weitgehend mit.
+  temperature_c: 21.0
+  relative_humidity: 55.0
+  co2_ppm: 420.0
+
+start:
+  air_temperature: 22.0
+  relative_humidity: 58.0
+  substrate_moisture: 70.0
+  # Mittags starten, damit sich die Box vor dem Lights-Off eingeschwungen hat.
+  time_of_day: "12:00"
+
+light:
+  on: "07:00"
+  off: "19:00"
+  output: 100.0
+  ramp_minutes: 20
+
+devices:
+  light-main:
+    kind: light
+    heat_w: 190.0
+    power_w: 200.0
+    light_fraction: 1.0
+    # Ohne eigene Vorgabe folgt ein Lichtgeraet dem Lichtplan.
+
+  exhaust-main:
+    kind: exhaust
+    airflow_m3_h: 180.0
+    power_w: 85.0
+    mixing: 0.3
+    setpoint:
+      # Niedrige Grundlast: so sammelt sich Feuchte oberhalb des Raumniveaus an —
+      # der Fall, in dem eine vorgezogene Erhoehung ueberhaupt etwas bewirken kann.
+      mode: constant
+      output: 20.0
+
+  circulation-main:
+    kind: circulation
+    mixing: 1.0
+    power_w: 25.0
+    heat_w: 20.0
+    setpoint:
+      mode: constant
+      output: 60.0
+
+  irrigation-pump:
+    kind: irrigation
+    water_ml_h: 3000.0
+    power_w: 18.0
+    setpoint:
+      # Taegliche Bewaesserung am Morgen: 30 Minuten bei 3 l/h sind 1,5 Liter.
+      mode: schedule
+      schedule:
+        "00:00": 0.0
+        "08:00": 100.0
+        "08:30": 0.0
+
+sensors:
+  - temperature
+  - humidity
+  - co2
+  - vpd
+  - leaf_temperature
+  - substrate_moisture

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Informationsarchitektur</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="mp.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&amp;family=Instrument+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.ia-col{display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:18px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+.ia-col li{font-size:13px;color:var(--ink2);line-height:1.35}
+.ia-col ul{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:6px}
+.ia-was{font-size:11.5px;color:var(--ink3);border-top:1px dashed var(--line2);padding-top:8px;margin-top:auto}
+.stepchip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:13px;font-weight:600;white-space:nowrap}
+.stepchip.act{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.flow{display:grid;grid-template-columns:230px minmax(0,1fr) 150px;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.stm{display:grid;grid-template-columns:220px 360px minmax(0,1fr);border-bottom:1px solid var(--line)}
+.stm > span{padding:10px 12px;font-size:13px}
+.stm.h > span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);font-weight:650}
+</style>
+</helmet>
+<div class="mp dark" style="width: 1440px; height: 1900px; box-sizing: border-box; padding: 64px 72px; background: var(--bg); font-family: var(--f-body); color: var(--ink); display: flex; flex-direction: column; gap: 44px">
+  <div>
+    <p class="eyebrow">AutoFlower · Redesign-Konzept</p>
+    <h1 style="font-size: 52px; margin-top: 10px">Informationsarchitektur &amp; Zustände</h1>
+    <p class="muted" style="font-size: 17px; max-width: 820px; margin-top: 10px">Sechs Hauptbereiche statt einer langen „Mehr“-Liste. Die Befehlspalette verbindet sie, jede Detailansicht behält ihren Kontext in der Kopfzeile, und nichts ist tiefer als drei Klicks.</p>
+  </div>
+
+  <section class="stack" style="gap: 16px">
+    <div class="hrow" style="gap: 10px; flex-wrap: wrap">
+      <span class="eyebrow" style="margin-right: 6px">Immer da</span>
+      <span class="stepchip"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.search}}"></path></svg>Befehlspalette · Strg+K</span>
+      <span class="stepchip"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.sprout}}"></path></svg>Grow-Auswahl im Kopf</span>
+      <span class="stepchip"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.chevR}}"></path></svg>Brotkrumen</span>
+      <span class="stepchip act"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.plus}}"></path></svg>Ereignis eintragen</span>
+      <span class="stepchip"><svg class="ic s" viewBox="0 0 24 24"><path d="{{ic.check}}"></path></svg>Rückmeldung mit Rückgängig</span>
+    </div>
+    <div style="height: 2px; background: var(--brand); border-radius: 1px; margin: 4px 0"></div>
+    <div class="g12" style="grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; align-items: stretch">
+      <sc-for list="{{cols}}" as="c" hint-placeholder-count="6">
+        <div class="ia-col">
+          <div class="hrow" style="gap: 10px"><span class="avatar"><svg class="ic s" viewBox="0 0 24 24"><path d="{{c.d}}"></path></svg></span><h2>{{c.title}}</h2></div>
+          <p style="font-size: 13px; font-weight: 650">{{c.lead}}</p>
+          <ul><sc-for list="{{c.items}}" as="it" hint-placeholder-count="4"><li>{{it.t}}</li></sc-for></ul>
+          <p class="ia-was">bisher: {{c.was}}</p>
+        </div>
+      </sc-for>
+    </div>
+    <p class="hint">Smartphone: Tab-Leiste mit Heute, Grow, Verlauf, Geräte, Mehr. Die Kamera liegt dort unter Mehr › Grows und ist über die Suche erreichbar.</p>
+  </section>
+
+  <section>
+    <h2 style="margin-bottom: 6px">Kernabläufe im Prototyp</h2>
+    <sc-for list="{{flows}}" as="f" hint-placeholder-count="5">
+      <div class="flow">
+        <div><b>{{f.title}}</b><p class="muted" style="font-size: 12.5px; margin-top: 2px">{{f.start}}</p></div>
+        <div class="hrow" style="gap: 6px; flex-wrap: wrap">
+          <sc-for list="{{f.steps}}" as="st" hint-placeholder-count="4"><span class="stepchip {{st.cls}}">{{st.t}}</span><sc-if value="{{st.more}}" hint-placeholder-val="{{true}}"><svg class="ic s faint" viewBox="0 0 24 24"><path d="{{ic.chevR}}"></path></svg></sc-if></sc-for>
+        </div>
+        <div style="text-align: right"><span class="num" style="font-size: 22px">{{f.clicks}}</span><p class="faint" style="font-size: 12px">{{f.before}}</p></div>
+      </div>
+    </sc-for>
+  </section>
+
+  <section>
+    <h2 style="margin-bottom: 10px">Simulierte Zustände und Interaktionen</h2>
+    <div class="card" style="overflow: hidden">
+      <div class="stm h"><span>Zustand</span><span>Wo</span><span>So auslösen</span></div>
+      <sc-for list="{{states}}" as="z" hint-placeholder-count="12"><div class="stm"><span style="font-weight: 650">{{z.a}}</span><span class="muted">{{z.b}}</span><span>{{z.c}}</span></div></sc-for>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
+const IC = {
+  home: 'M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6', sprout: 'M12 21v-9M12 12c0-4.4 3-7.5 8-7.5 0 5-3 8-8 7.5zM12 14.5C12 11.5 9.5 9 5 9c0 4 2.5 6 7 5.5z',
+  camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 100-7 3.5 3.5 0 000 7z', plug: 'M9 3v5M15 3v5M6 8h12v3a6 6 0 01-12 0zM12 17v4',
+  history: 'M3.5 12a8.5 8.5 0 102.5-6M3 4v4.5h4.5M12 8v4.5l3 2', grid: 'M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z',
+  search: 'M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4', plus: 'M12 5v14M5 12h14', check: 'M5 12.5l4.5 4.5L19 7', chevR: 'M9 5l7 7-7 7'
+};
+class Component extends DCLogic {
+  renderVals() {
+    const col = (d, title, lead, items, was) => ({ d: IC[d], title, lead, items: items.map((t) => ({ t })), was });
+    const flow = (title, start, steps, clicks, before) => ({ title, start, clicks, before, steps: steps.map((t, i) => ({ t: t.replace(/^!/, ''), cls: t[0] === '!' ? 'act' : '', more: i < steps.length - 1 })) });
+    return {
+      ic: IC,
+      cols: [
+        col('home', 'Heute', 'Was ist jetzt wichtig?', ['Grow-Status mit Phasenband, Licht, letztem Gießen', 'Braucht Aufmerksamkeit: Abweichung oder Störung mit direkter Handlung', 'Klima jetzt: 6 Kacheln mit Zielband', 'Geräte-Zähler und die 4 wichtigsten Geräte', 'Zuletzt passiert'], 'Überblick'),
+        col('sprout', 'Grow', 'Wie geht es diesem Durchlauf?', ['Klima: Messgrößen links, Detail rechts', 'Detail: Wert, Ziel mit Herkunft, Erklärung der Automatik, Verlauf 24 h / 7 T / 30 T', 'Phasen & Ziele: Phasenfolge, Zielbereiche Tag/Nacht, Licht'], 'Grow, Alle Messwerte, Zielbereiche, Setup › Grow'),
+        col('camera', 'Kamera', 'Wie sieht es aus?', ['Live-Bild', 'Zeitraffer-Regler über alle Tage', 'Tagesbilder als Raster', 'Bild aufnehmen'], 'Kamera, Bilder'),
+        col('plug', 'Geräte', 'Was läuft, was nicht?', ['Suche, Rolle, Zustand als sichtbare Filter', 'Liste nach Rolle, Störungen zuerst gezählt', 'Detail: Schalter und Ausgang ohne Aufklappen', 'Status · Verlauf · Konfiguration'], 'Geräte (Klappkarten), Setup › Hardware'),
+        col('history', 'Verlauf', 'Was ist passiert?', ['Zeitleiste oder Tabelle', 'Suche, Quelle, Art-Filter mit Zählern', 'Seiten zu 25, „Weitere laden“', '7-Tage-Zusammenfassung, Schnell eintragen'], 'Verlauf, Timeline'),
+        col('grid', 'Mehr', 'Alles Seltene, aber auffindbar', ['6 Gruppen, 21 Ziele als Karten', 'Suchfeld und Sprungmarken', 'Grows, Auswertung, Anlage, Sicherheit, Automation, System'], 'Mehr (Linkliste), Setup-Bereiche')
+      ],
+      flows: [
+        flow('Gegossen eintragen', 'Start: Heute', ['!Gegossen', 'Menge ist vorbelegt', '!Speichern', 'Rückmeldung · Im Verlauf ansehen'], '2 Klicks', 'bisher 4'),
+        flow('Auffälligen Wert verstehen', 'Start: Heute', ['Kachel Luftfeuchte', 'Detail mit Erklärung', '!Luftentfeuchter öffnen'], '1–2 Klicks', 'bisher 3 + Aufklappen'),
+        flow('Gerät prüfen und schalten', 'Start: beliebig', ['Geräte', 'Gerät wählen', '!Schalter', 'Bestätigung + Rückgängig'], '3 Klicks', 'bisher 3 + Aufklappen'),
+        flow('Seltene Einstellung finden', 'Start: beliebig', ['Strg+K', '„backup“ tippen', '!Enter'], '1 Kürzel', 'bisher Mehr › Suchen'),
+        flow('Verlauf eingrenzen', 'Start: Verlauf', ['Von dir', 'Gießen', 'Ergebnis mit Zähler', 'Filter zurücksetzen'], '2 Klicks', 'bisher nicht möglich')
+      ],
+      states: [
+        { a: 'Laden', b: 'jede Seite', c: 'Jeder Seitenwechsel zeigt kurz Platzhalter; Eigenschaft „Zustand simulieren: Laden“ hält ihn an.' },
+        { a: 'Nachladen', b: 'Verlauf', c: '„Weitere laden“ – drei Platzhalterzeilen, dann 25 weitere Einträge.' },
+        { a: 'Leer (Ersteinrichtung)', b: 'Heute, Klima, Kamera, Geräte, Verlauf', c: 'Eigenschaft „Leer“ – jede Seite erklärt den nächsten Schritt.' },
+        { a: 'Keine Treffer', b: 'Verlauf, Geräte, Mehr, Befehlspalette', c: 'Suchbegriff ohne Treffer, z. B. „Heizung“ – mit „Filter zurücksetzen“.' },
+        { a: 'Verbindungsfehler', b: 'global, Kacheln, Gerätedetail', c: 'Eigenschaft „Fehler“ – Leiste oben, Werte als veraltet, Schalten gesperrt; „Erneut verbinden“ stellt her.' },
+        { a: 'Gerät gestört', b: 'Umluft rechts', c: 'Immer: Zustand unbekannt, Schalter gesperrt mit Begründung und „Knoten prüfen“.' },
+        { a: 'Eingabefehler', b: 'Ereignis eintragen', c: 'Menge leeren oder über 20 L, pH außerhalb 3–9, Notiz bei „Pflege“ leer lassen.' },
+        { a: 'Speicherfehler', b: 'Ereignis eintragen', c: 'Eigenschaft „saveFails“ – erster Versuch scheitert, Eingaben bleiben, zweiter gelingt.' },
+        { a: 'Senden', b: 'Schalten, Ausgang, Bild aufnehmen', c: 'Rückmeldung „Wird gesendet …“ bis das Gerät bestätigt.' },
+        { a: 'Erfolg', b: 'überall mit Aktion', c: 'Rückmeldung unten mit „Rückgängig“ oder „Im Verlauf ansehen“; neuer Eintrag leuchtet kurz auf.' },
+        { a: 'Automatik erklärt', b: 'Klima-Detail, Gerätedetail', c: 'Warum die Automatik geschaltet hat, mit Regelname und Messwert.' },
+        { a: 'Tastatur', b: 'alles', c: 'Strg+K, ↑ ↓ ↵ in der Palette, Esc schließt Overlays, sichtbarer Fokusrahmen.' },
+        { a: 'Reduzierte Bewegung', b: 'alles', c: 'Systemeinstellung „Bewegung reduzieren“ schaltet alle Übergänge ab.' },
+        { a: 'Ansicht & Design', b: 'Verlauf, global', c: 'Zeitleiste/Tabelle umschalten; Hell/Dunkel in der Leiste oder per Palette.' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

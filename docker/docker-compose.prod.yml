@@ -1,0 +1,147 @@
+# AutoFlower — Produktivbetrieb (WP-180). Overlay, kein Ersatz.
+#
+#   docker compose -f docker/docker-compose.yml -f docker/docker-compose.prod.yml up -d --build
+#
+# Zurück in die Entwicklung — derselbe Befehl **ohne** diese Datei:
+#
+#   docker compose -f docker/docker-compose.yml up -d
+#
+# ── Warum ein Overlay und keine zweite Hauptdatei ─────────────────────────────
+#
+# Zwei vollständige Compose-Dateien laufen auseinander. Jede Zeile, die in
+# `docker-compose.yml` dazukommt — eine neue Umgebungsvariable, ein Port, eine
+# cgroup-Regel —, müsste jemand hier nachtragen, und wer es vergisst, merkt es erst im
+# Betrieb. Diese Datei enthält darum **nur die Unterschiede**, und sie *entfernt* die
+# Entwicklungsanteile, statt sie zu überschreiben.
+#
+# ── `!reset` und `!override` ──────────────────────────────────────────────────
+#
+# Compose führt Listen normalerweise **zusammen**. Ohne diese beiden Markierungen käme
+# der Quell-Mount aus der Hauptdatei mit, und der Produktivbetrieb liefe wieder aus dem
+# Arbeitsverzeichnis — genau das, was hier aufhören soll. `!reset` löscht einen Wert,
+# `!override` ersetzt eine Liste vollständig.
+
+# ── Was hier bewusst **nicht** steht ──────────────────────────────────────────
+#
+# `MOTHERPLANT_PUBLIC_INSTANCE`. Der Produktivbau ist nicht dasselbe wie „oeffentlich":
+# er laeuft ebenso auf dem Hub im Heimnetz (Form A aus ADR-0025), und dort waere der
+# Schalter falsch. Er gehoert in die `.env` der einzelnen Kundeninstanz (WP-185), nicht
+# in ein Overlay, das beide Formen bedient.
+#
+# Wer ihn setzt, bekommt `MOTHERPLANT_REQUIRE_AUTH` und `MOTHERPLANT_REQUIRE_NODE_TOKEN`
+# als Pflicht dazu — sonst startet das Backend nicht (`core/config.py`).
+
+services:
+  # ── Ressourcenquoten je Kundenstack (S6, dem Review vom 2026-09-08) ────────
+  #
+  # **Nur hier, nicht in der Hauptdatei.** Lokale Entwicklung braucht die Freiheit,
+  # beim Bauen oder in `scripts/check.sh` kurz Vollgas zu geben; eine Kundeninstanz auf
+  # einem Host mit mehreren Nachbarn braucht das Gegenteil — eine harte Decke, damit
+  # ein Tenant die anderen nicht mit sich reisst (Review-Befund: "keine CPU-, RAM-,
+  # PID-, Storage- oder Connectionquoten").
+  #
+  # **Werte aus der gemessenen Grundlast von `site-001`** (2026-09-08, `docker stats`:
+  # Backend 137 MB, Frontend 50 MB, MQTT 2 MB, DB 275 MB), nicht geraten — mit Luft nach
+  # oben fuer Lastspitzen (Bildauswertung, TimescaleDB-Kompression), nicht mit Luft fuer
+  # eine zweite Instanz nebenbei. ADR-0025 schaetzt ~1 GB je Stack auf einem 8-GB-Host;
+  # die Summe hier liegt bewusst leicht darueber (Kappung, keine Reservierung — mehrere
+  # Tenants mit ungenutzter Kappung nehmen sich nichts weg).
+  #
+  # **Speicherplatz ist bewusst nicht Teil dieser Datei.** `mem_limit` deckelt RAM, keine
+  # Disk — eine Quote fuer `media-data`/`backup-data` braucht ein anderes Werkzeug
+  # (Volume-Quota oder ein periodischer Check) und ist bei `MOTHERPLANT_IMAGE_RETENTION_DAYS`
+  # (Vorgabe `0`, unbegrenzt) ohnehin ein eigener, groesserer Punkt.
+  db:
+    cpus: 1.5
+    mem_limit: 1g
+    pids_limit: 200
+
+  mqtt:
+    cpus: 0.5
+    mem_limit: 128m
+    pids_limit: 64
+
+  backend:
+    # **Ein fester Name, damit „einmal bauen, alle fahren dasselbe" auch stimmt.**
+    #
+    # Ohne ihn vergibt Compose den Projektnamen: die Instanz site-001 faehrt dann
+    # `site-001-backend`, waehrend `instance.sh aktualisieren` `motherplant-backend` baut —
+    # und `up -d` baut nicht neu, sondern nimmt das vorhandene Image. **Ein Update erreichte
+    # das Backend einer Instanz damit nie**, und im Log stand nichts davon: vier von vier
+    # Diensten `Up`, „site-001 aktualisiert" in gruen, und der alte Code lief weiter.
+    #
+    # Gefunden am 2026-09-06 auf <VPS-IP>, als ein frisch hinzugefuegtes Modul im
+    # Container fehlte (`No module named devices.firmware_publish`). Das Frontend hatte den
+    # festen Namen schon — genau darum fiel es dort nicht auf.
+    # **Ein eigener Name fuer den Produktivbau**, nicht derselbe wie im Dev-Stack. Sonst
+    # ueberschreibt jedes Instanz-Update das Dev-Image, und der naechste `check.sh` meldet
+    # „No module named pytest" — was wie ein kaputtes Repository aussieht und keins ist
+    # (die Falle steht seit WP-180 in STATUS.md; sie galt bisher fuers Frontend und haette
+    # mit einem gemeinsamen Namen auch fuers Backend gegolten).
+    image: motherplant-backend-prod
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.backend
+      # Die Stufe `prod` in `Dockerfile.backend`: ohne `--reload`, als Benutzer
+      # `motherplant` (UID 10001), ohne die Entwicklungsabhängigkeiten.
+      target: prod
+    # S6: der teuerste offene Pfad dieser Anlage (S1, praeparierte Multipart-Bodies bei
+    # einem einzelnen Worker) bekommt hier zugleich seine Decke — eine CPU-Quote ist die
+    # direkte Gegenmassnahme zu "ein einzelner Backend-Worker und fehlende
+    # Containerquoten vergroessern den Schaden" aus dem Review.
+    cpus: 2.0
+    mem_limit: 1.5g
+    pids_limit: 400
+    volumes: !override
+      # **Kein `../backend:/app` und kein `../drivers`.** Beide liegen im Image. Solange
+      # sie eingehängt waren, änderte ein `git checkout` das Verhalten der laufenden
+      # Anlage — am 2026-09-05 ist genau das passiert.
+      #
+      # **Kein `../simulations` und kein `../examples`.** Beides sind Entwicklungsmittel.
+      - ../certs:/certs:ro
+      - backup-data:/backups
+      - media-data:/data/media
+      # **Auch hier**, denn `!override` ersetzt die ganze Liste (WP-213). Ohne diese Zeile
+      # gab es das Verzeichnis im Produktivcontainer nicht, das Backend meldete
+      # „Permission denied: /mosquitto" — und die Nodes liefen weiter alle ueber das
+      # gemeinsame Konto. **Der Fehler stand im Log und nichts war kaputt**: genau die
+      # Sorte, die man erst Wochen spaeter findet.
+      - mqtt-auth:/mosquitto/auth
+      # **Und auch hier**, aus demselben Grund (WP-458). Die Begruendung steht bei der
+      # Zeile in `docker-compose.yml`: ohne den Mount ist `/dev` im Container leer, und
+      # `ensure_node()` kann die Geraetedatei nicht anlegen, weil ein Prozess als UID
+      # 10001 unter Docker keinen wirksamen Capability-Satz hat. Genau das traf bisher
+      # **nur** den Produktivbetrieb — im Dev-Stack stand die Zeile, hier ersetzt
+      # `!override` sie weg, und der Erstflash ueber USB schlug nach jedem Neustart
+      # wieder mit „Zugriff verweigert" fehl.
+      - /dev:/dev
+      # **USB-Datentraeger fuer Backups** (WP-463b). `/usb` ist der Einhaengepunkt, den der
+      # Host-Dienst `scripts/usb_agent.py` bedient (`rslave`: ein spaeter eingehaengter Stick
+      # erscheint im laufenden Container), `/usb-agent` der Austausch-Ordner mit ihm. Ohne den
+      # Dienst bleiben beide leer, und die Oberflaeche zeigt keine USB-Verwaltung. In **beide**
+      # Dateien, denn `docker-compose.prod.yml` ersetzt die Liste per `!override`.
+      - /srv/motherplant-usb:/usb:rslave
+      - /var/lib/motherplant-usb-agent:/usb-agent
+
+  frontend:
+    # **Der Image-Name muss mit.** Steht in der Hauptdatei `image: node:22-alpine` und
+    # hier nur ein `build:`, dann baut Compose das Ergebnis und schreibt es unter genau
+    # diesen Namen fest — die offizielle Node-Fassung auf dieser Maschine wäre danach
+    # eine Kopie dieser Anwendung.
+    image: motherplant-frontend-prod
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.frontend
+      target: prod
+    cpus: 1.0
+    mem_limit: 512m
+    pids_limit: 200
+    # Kein `npm ci; npm run dev` mehr — der Startbefehl steht im Image (`node server.js`).
+    command: !reset null
+    environment:
+      NODE_ENV: production
+      # `allowedDevOrigins` wirkt nur im Entwicklungs-Server. Die Variable steht hier
+      # trotzdem leer, damit niemand sie setzt und auf eine Wirkung wartet, die es nicht
+      # gibt (die Falle aus WP-067, nur andersherum).
+      MOTHERPLANT_DEV_ORIGINS: ""
+    volumes: !override []

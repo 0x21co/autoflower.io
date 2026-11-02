@@ -1,0 +1,58 @@
+# AutoFlower — Oberflaeche, gebaute Fassung (WP-180).
+#
+# **Dieses Image gibt es nur fuer den Produktivbetrieb.** In der Entwicklung laeuft die
+# Oberflaeche weiter als `next dev` aus dem eingehaengten Arbeitsverzeichnis
+# (`docker-compose.yml`), und das bleibt auch so: ein Image-Build je Codeaenderung waere
+# reine Wartezeit.
+#
+#   docker compose -f docker/docker-compose.yml -f docker/docker-compose.prod.yml up -d
+#
+# ── Warum das nicht nur „schneller" ist ───────────────────────────────────────
+#
+# `next dev` uebersetzt jede Seite beim ersten Aufruf und liefert unminifiziertes
+# JavaScript aus. Das ist der Grund, aus dem ein Klick im Node-Assistenten manchmal erst
+# nach Sekunden reagiert, obwohl er nichts kostet: der danach eingeblendete Abschnitt
+# wird in diesem Moment zum ersten Mal uebersetzt.
+
+FROM node:22-alpine AS deps
+WORKDIR /app
+# Nur die beiden Dateien: solange sie sich nicht aendern, bleibt die Installation im Cache.
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+
+FROM node:22-alpine AS build
+WORKDIR /app
+ENV NEXT_TELEMETRY_DISABLED=1
+COPY --from=deps /app/node_modules ./node_modules
+COPY frontend/ ./
+# **`MOTHERPLANT_API_URL` wird hier eingebacken, nicht zur Laufzeit gelesen.** Die Rewrites
+# aus `next.config.ts` landen beim Bauen in `routes-manifest.json`; eine Umgebungsvariable
+# im laufenden Container aendert sie nicht mehr. Der Vorgabewert `http://backend:8000` ist
+# genau der Dienstname aus `docker-compose.yml` — wer das Backend woanders betreibt, baut
+# mit `--build-arg` neu, statt eine Variable zu setzen, die nichts tut.
+ARG MOTHERPLANT_API_URL=http://backend:8000
+ENV MOTHERPLANT_API_URL=${MOTHERPLANT_API_URL}
+RUN npm run build
+
+FROM node:22-alpine AS prod
+WORKDIR /app
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
+    PORT=3000 \
+    HOSTNAME=0.0.0.0
+# Dieselbe UID wie im Backend-Image (`Dockerfile.backend`) — ein Bild, das beide Container
+# schreiben koennen sollen, braucht sonst zwei Rechteentscheidungen statt einer.
+RUN addgroup -g 10001 motherplant && adduser -D -u 10001 -G motherplant motherplant
+# `output: "standalone"` (in `next.config.ts`) legt einen fertigen Server samt der
+# tatsaechlich benutzten Abhaengigkeiten unter `.next/standalone` ab. Ohne diese Zeile
+# muesste das ganze `node_modules` mit ins Laufzeit-Image.
+COPY --from=build --chown=motherplant:motherplant /app/.next/standalone ./
+# Die beiden Verzeichnisse kopiert `standalone` absichtlich nicht mit: sie werden
+# statisch ausgeliefert und koennen genauso gut von einem Proxy oder CDN kommen.
+COPY --from=build --chown=motherplant:motherplant /app/.next/static ./.next/static
+COPY --from=build --chown=motherplant:motherplant /app/public ./public
+USER motherplant
+EXPOSE 3000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+    CMD node -e "require('http').get('http://127.0.0.1:3000/',r=>process.exit(r.statusCode<500?0:1)).on('error',()=>process.exit(1))"
+CMD ["node", "server.js"]

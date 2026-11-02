@@ -1,0 +1,109 @@
+# Gegenstueck zu temperature_threshold: dieselbe Box, dieselbe Last, aber die Abluft
+# wird von einem PID-Regler gefahren (Spec §20).
+#
+# Einziger Unterschied zur Vergleichsgruppe ist der `setpoint` der Abluft. Alles andere
+# ist identisch, damit der Vergleich etwas aussagt (Spec §42).
+#
+# Die Parameter sind von Hand gesucht, nicht getunt — Auto-Tuning ist ausdruecklich ein
+# spaeteres Arbeitspaket (Spec §20).
+#
+# Kp = 20 heisst: ein Grad ueber Ziel gibt 20 % Abluft. Das klingt wenig, ist fuer
+# diese Box aber viel: 180 m3/h in 0,65 m3 sind rund 277 Luftwechsel pro Stunde, das
+# Geraet ist also stark ueberdimensioniert. Ein erster Versuch mit Kp = 25 und einem
+# Sample-Intervall von 60 s liess den Regler zwischen 0 und 100 % springen — die Box
+# reagiert schneller, als er hinsah. Mit 10 s Intervall ist das weg.
+#
+# Kd = 5 ist mitgenommen, wirkt hier aber praktisch nicht: bei `noise: 0` und einer so
+# schnellen Anlage aendert der D-Anteil das Ergebnis nicht messbar (0,022 mit und ohne).
+# Er bleibt drin, damit der Pfad auch im geschlossenen Kreis laeuft und nicht nur in
+# den Unit-Tests. Bei rauschenden Sensoren ist ein grosser D-Anteil eher schaedlich.
+
+name: temperature_pid
+description: >
+  Temperaturregelung ueber die Abluft, gefahren von einem PID-Regler.
+question: >
+  Haelt ein PID-Regler die Temperatur naeher am Ziel als eine Schwellwertregel?
+
+duration_hours: 24
+step_seconds: 10
+seed: 42
+noise: 0.0
+
+box:
+  width_m: 0.6
+  depth_m: 0.6
+  height_m: 1.8
+  thermal_mass_kg: 25.0
+
+plants:
+  leaf_area_m2: 1.6
+  stomatal_conductance: 0.006
+
+outside:
+  temperature_c: 21.0
+  relative_humidity: 55.0
+  co2_ppm: 420.0
+
+start:
+  air_temperature: 25.0
+  relative_humidity: 58.0
+  substrate_moisture: 70.0
+  time_of_day: "06:00"
+
+light:
+  on: "07:00"
+  off: "19:00"
+  output: 100.0
+  ramp_minutes: 20
+
+# Bewertung fuer den Vergleich (Spec §42): mittlere Abweichung vom Ziel.
+#
+# Das Fenster laesst die ersten 20 Minuten nach Lights-On und die letzten 10 vor
+# Lights-Off aus. Beides sind Stoerungen — die Lampe geht an bzw. aus, und keine
+# Regelung kann eine sprunghafte Aenderung der Waermelast vorwegnehmen. Wer sie
+# mitzaehlt, misst die Groesse der Stoerung statt die Antwort darauf.
+evaluate:
+  quantity: air_temperature
+  target: 25.0
+  from_hour: 7.34
+  to_hour: 18.84
+  label: Abweichung Temperatur von 25 °C
+
+devices:
+  light-main:
+    kind: light
+    heat_w: 190.0
+    power_w: 200.0
+    light_fraction: 1.0
+
+  exhaust-main:
+    kind: exhaust
+    airflow_m3_h: 180.0
+    power_w: 85.0
+    mixing: 0.3
+    setpoint:
+      mode: pid
+      quantity: air_temperature
+      target: 25.0
+      pid:
+        direction: inverse
+        kp: 20.0
+        ki: 0.05
+        kd: 5.0
+        sample_interval_s: 10.0
+        minimum: 0.0
+        maximum: 100.0
+
+  circulation-main:
+    kind: circulation
+    mixing: 1.0
+    power_w: 25.0
+    heat_w: 20.0
+    setpoint:
+      mode: constant
+      output: 60.0
+
+sensors:
+  - temperature
+  - humidity
+  - vpd

@@ -1,0 +1,125 @@
+# TLS-Reverse-Proxy fuer die Oberflaeche (Spec §58, WP-038c2, ADR-0017, WP-124).
+#
+# Der Browser spricht mit dem Frontend, nicht mit dem Backend — Next-Rewrite leitet
+# `/api/:path*` bereits containerintern an `backend:8000` weiter (WP-016b). TLS "fuer die
+# API" heisst darum TLS an genau diesem einen Punkt: hier, vor dem Frontend-Port.
+#
+# Diese Datei ist eine **Vorlage**; `entrypoint.sh` ersetzt `__SERVER_NAME__`, `__CERT__`
+# und `__KEY__` und legt das Ergebnis nach /etc/nginx/nginx.conf. Welches Zertifikat
+# eingesetzt wird, entscheiden die **Dateien** (dieselbe Regel wie bei Mosquitto,
+# docker/mosquitto/entrypoint.sh): erst Let's Encrypt, sonst die Haus-CA aus certs/.
+
+worker_processes auto;
+
+events {
+    worker_connections 1024;
+}
+
+http {
+    # WebSocket-Upgrade nur fuer Anfragen mit "Upgrade"-Header durchreichen, sonst normale
+    # HTTP-Verbindungen schliessen — derselbe Kniff, den jede nginx-WebSocket-Anleitung
+    # nennt, und ohne ihn haette die Realtime-Schicht (WP-016b) hinter diesem Proxy
+    # aufgehoert zu funktionieren, ohne dass ein Fehler das sagt.
+    map $http_upgrade $connection_upgrade {
+        default upgrade;
+        ''      close;
+    }
+
+    # **Dockers eingebauter Resolver, und warum er hier lebenswichtig ist** (WP-278).
+    #
+    # nginx loest einen Upstream-Namen wie `frontend` sonst **einmal beim eigenen Start**
+    # auf und haelt die IP danach fest. Bekommt der Frontend-Container spaeter eine neue
+    # IP — jedes Update, jeder Restore, jeder Host-Neustart, der die Container in anderer
+    # Reihenfolge neu anlegt — zeigt der Proxy weiter auf die alte, verwaiste Adresse und
+    # antwortet mit 502, bis ihn jemand von Hand neu startet. Genau das ist am
+    # 2026-09-11/12 zweimal in derselben Nacht passiert.
+    #
+    # Mit einem **Variablen**-Upstream (`proxy_pass http://$upstream:3000`, siehe
+    # `location /` unten) verschiebt nginx die Aufloesung auf den Zeitpunkt der Anfrage —
+    # dasselbe, bereits bewaehrte Muster wie im Kantenproxy fuer Cloud-Instanzen
+    # (`docker/proxy/nginx.conf`). 127.0.0.11 ist Dockers Adresse fuer das Container-DNS;
+    # `valid=10s` sorgt dafuer, dass eine neue IP schnell gefunden wird, ohne bei jeder
+    # Anfrage zu fragen. `ipv6=off`, weil das Compose-Netz keins hat.
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    resolver_timeout 5s;
+
+    # Port 80 bleibt offen, aber er transportiert nichts ausser der ACME-Aufgabe: die
+    # Erneuerung alle 60 Tage laeuft ueber denselben Weg wie die Erstausstellung. Alles
+    # andere wird umgeleitet, damit ein getippter Link nicht im Klartext endet.
+    server {
+        listen 80;
+        server_name __SERVER_NAME__;
+
+        location /.well-known/acme-challenge/ {
+            root /var/www/acme;
+        }
+
+        location / {
+            return 301 https://$host$request_uri;
+        }
+    }
+
+    server {
+        listen 443 ssl;
+        http2 on;
+        server_name __SERVER_NAME__;
+
+        ssl_certificate     __CERT__;
+        ssl_certificate_key __KEY__;
+        # TLS 1.2 als Untergrenze — dieselbe Grenze wie beim MQTT-Listener
+        # (docker/mosquitto/entrypoint.sh, WP-038c1): alles darunter ist seit Jahren
+        # gebrochen.
+        ssl_protocols TLSv1.2 TLSv1.3;
+        ssl_prefer_server_ciphers off;
+        ssl_session_cache shared:SSL:10m;
+        ssl_session_timeout 1d;
+
+        # **Der Grund, warum das Anmeldeformular jetzt sicher ist** (WP-124). Das
+        # Sitzungscookie traegt `Secure` (MOTHERPLANT_SESSION_COOKIE_SECURE=true), geht also
+        # nie unverschluesselt hinaus. HSTS schliesst die letzte Luecke: den allerersten
+        # Aufruf ueber `http://`, der sonst abgefangen werden koennte, bevor die Umleitung
+        # oben greift. Sechs Monate, ohne `preload` — eine Zusage, die man nicht schnell
+        # zurueckholen kann, gehoert nicht in eine Vorgabe.
+        add_header Strict-Transport-Security "max-age=15768000" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "SAMEORIGIN" always;
+        add_header Referrer-Policy "same-origin" always;
+
+        # Bilder und Zeitraffer koennen gross werden; die Vorgabe von 1 MB wuerde einen
+        # Upload mit 413 abweisen, und die Oberflaeche zeigte nur "fehlgeschlagen".
+        client_max_body_size 64m;
+
+        # **Kamera-Live-Ansicht direkt ans Backend** (WP-261/ADR-0031, wie in
+        # `docker/proxy/site-host.conf.template`): Next.js' Rewrite-Proxy reisst den nie
+        # endenden `multipart/x-mixed-replace`-Strom (ADR-0030) verfruht ab. Regex-Location,
+        # darum unabhaengig von der Reihenfolge vor `location /`.
+        location ~ ^/api/v1/cameras/[^/]+/stream$ {
+            set $backend_upstream backend;
+            proxy_pass http://$backend_upstream:8000;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_buffering off;
+            proxy_read_timeout 300s;
+        }
+
+        location / {
+            # Variable statt festem Namen — siehe Begruendung beim `resolver` oben.
+            set $upstream frontend;
+            proxy_pass http://$upstream:3000;
+            proxy_http_version 1.1;
+            proxy_set_header Upgrade $http_upgrade;
+            proxy_set_header Connection $connection_upgrade;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            # Die Bildauswertung dauert ~36 s (lokales Modell). Die Vorgabe von 60 s ist
+            # knapp daran vorbei — die Oberflaeche pollt zwar selbst, aber ein Proxy, der
+            # mitten in einer Antwort abschneidet, erzeugt Fehler, die niemand zuordnet.
+            proxy_read_timeout 300s;
+        }
+    }
+}

@@ -1,0 +1,611 @@
+.today-concept {
+  --concept-ink: var(--text);
+  --concept-soft: var(--surface-3);
+  --concept-line: var(--border-accent);
+  --concept-green: var(--ok);
+  --concept-amber: var(--warn);
+  display: grid;
+  gap: 28px;
+  color: var(--concept-ink);
+  padding-bottom: 60px;
+}
+.today-live {
+  padding-top: 4px;
+}
+.live-head {
+  padding-top: 6px;
+}
+.today-head-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.concept-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: -18px 0 0;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text-dim);
+  font-size: 12px;
+}
+.concept-banner span {
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.concept-banner strong {
+  font-weight: 500;
+}
+.today-concept-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 18px 2px 4px;
+}
+.today-concept-head h1 {
+  font-size: clamp(32px, 4vw, 52px);
+  letter-spacing: -0.045em;
+  margin: 7px 0 8px;
+}
+.today-concept-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+}
+.concept-live {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.concept-live i,
+.device-summary > i {
+  width: 9px;
+  height: 9px;
+  border-radius: 99px;
+  background: var(--concept-green);
+  box-shadow: 0 0 0 5px rgba(22, 138, 91, 0.1);
+}
+.eyebrow-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.eyebrow-row .eyebrow {
+  margin-bottom: 0;
+}
+.daynight-icon {
+  display: inline-flex;
+  color: var(--muted);
+}
+.eyebrow-row .daynight-icon svg {
+  width: 12px;
+  height: 12px;
+}
+.concept-section {
+  display: grid;
+  gap: 14px;
+}
+.concept-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+}
+.concept-section-head h2 {
+  font-size: 25px;
+  margin: 4px 0 0;
+  letter-spacing: -0.025em;
+}
+.concept-section-head.compact {
+  align-items: center;
+}
+.concept-section-head.compact h2 {
+  font-size: 22px;
+}
+.section-note {
+  font-size: 12px;
+  color: #7a887f;
+}
+.concept-metrics {
+  display: grid;
+  /* `auto-fit` statt einer festen Spaltenzahl (WP-361): bei weniger als vier
+     Messwerten liess `repeat(4, ...)` die fehlenden Spalten als Luecke rechts stehen,
+     statt die vorhandenen Karten ueber die volle Breite zu verteilen. Leere Spuren
+     kollabieren bei `auto-fit` auf 0, die vorhandenen Karten teilen sich den Platz. */
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+.concept-metric,
+.concept-panel,
+.next-card {
+  background: var(--surface);
+  border: 1px solid var(--concept-line);
+}
+.concept-metric {
+  padding: 18px;
+  border-radius: 17px;
+  transition: border-color 0.2s ease;
+}
+.concept-metric:hover {
+  border-color: var(--border-accent-strong);
+}
+.metric-top,
+.metric-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+}
+.metric-top > span {
+  font-size: 13px;
+  font-weight: 700;
+}
+.metric-top i {
+  font-style: normal;
+  color: var(--ok);
+  background: var(--ok-bg);
+  border: 1px solid var(--ok-border);
+  border-radius: 99px;
+  padding: 4px 7px;
+  font-size: 10px;
+}
+.concept-metric.watch .metric-top i {
+  color: var(--warn);
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+}
+.concept-metric.unknown .metric-top i {
+  color: var(--muted);
+  background: var(--surface-3);
+}
+.metric-reading {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 18px;
+}
+.metric-reading strong {
+  font-size: 34px;
+  letter-spacing: -0.045em;
+}
+.metric-reading span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.concept-metric svg {
+  width: 100%;
+  height: 35px;
+  margin: 8px 0 4px;
+  overflow: visible;
+}
+.sparkline-empty {
+  display: grid;
+  align-items: center;
+  height: 47px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.concept-metric polyline {
+  fill: none;
+  stroke: var(--concept-green);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.concept-metric.watch polyline {
+  stroke: var(--concept-amber);
+}
+.metric-foot {
+  color: var(--muted);
+  font-size: 10px;
+}
+.metric-foot strong {
+  color: var(--text-dim);
+}
+.metric-age {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.metrics-after {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 22px;
+}
+.concept-panel {
+  border-radius: 20px;
+  padding: 24px;
+}
+
+/* Die linke Spalte bestimmt die Zeilenhöhe. Die Verlaufskarte füllt rechts genau
+   diese Höhe; zusätzliche Einträge scrollen innerhalb der Karte. */
+.home-main-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 28px;
+  position: relative;
+}
+.home-main-col {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+}
+.home-main-row .activity-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 340px;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 24px;
+  min-height: 0;
+}
+.home-main-row .activity-panel > .panel-footer-link {
+  margin-top: auto;
+}
+.home-main-row .concept-activity {
+  margin: 12px 0 0;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 6px;
+  scrollbar-color: var(--border-accent-strong) transparent;
+  scrollbar-width: thin;
+}
+.home-main-row .activity-empty {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.home-main-row .concept-activity li {
+  min-height: 48px;
+}
+.home-main-row .concept-activity li > i::after {
+  bottom: -31px;
+}
+.home-main-row .concept-activity li > div {
+  min-width: 0;
+}
+.home-main-row .concept-activity li p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.concept-section-head.no-title {
+  justify-content: flex-start;
+}
+@media (max-width: 900px) {
+  .home-main-row {
+    display: flex;
+    flex-direction: column;
+  }
+  .home-main-row .activity-panel {
+    position: static;
+    width: auto;
+  }
+  .home-main-row .concept-activity {
+    flex: none;
+    overflow: visible;
+  }
+}
+.device-summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  margin: 18px 0 8px;
+  background: var(--concept-soft);
+  border-radius: 13px;
+}
+.device-summary span {
+  display: grid;
+  gap: 3px;
+}
+.device-summary small,
+.concept-devices small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.device-summary.attention > i,
+.concept-devices li > i.error {
+  background: var(--crit);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--crit) 12%, transparent);
+}
+.concept-devices-heading {
+  display: block;
+  margin: 18px 0 4px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.concept-devices-heading:first-of-type {
+  margin-top: 4px;
+}
+/* Geräte-Kachel-Raster (WP-426): ersetzt die vertikale Geräteliste, jetzt als
+   eigener volle-Breite-Block ueber der Aktivitaet statt in einer schmalen Spalte
+   daneben (Nutzerauftrag nach Mockup-Freigabe). */
+.device-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.device-card {
+  display: grid;
+  grid-template-columns: 10px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  min-width: 0;
+  color: inherit;
+  font-weight: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s ease;
+}
+.device-card:hover {
+  border-color: var(--border-accent-strong);
+}
+.device-card > i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--off);
+}
+.device-card > i.active {
+  background: var(--concept-green);
+}
+.device-card > i.error {
+  background: var(--crit);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--crit) 12%, transparent);
+}
+.device-card > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.device-card > span strong {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.device-card > b {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.device-card > b.device-percent {
+  color: var(--concept-green);
+}
+.period-picker {
+  display: flex;
+  padding: 3px;
+  border: 1px solid var(--concept-line);
+  border-radius: 99px;
+}
+.period-picker button {
+  border: 0;
+  background: transparent;
+  border-radius: 99px;
+  padding: 5px 9px;
+  font-size: 11px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.period-picker button.active {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+.concept-activity {
+  list-style: none;
+  margin: 20px 0 8px;
+  padding: 0;
+}
+.concept-activity li {
+  display: grid;
+  grid-template-columns: 42px 10px 1fr;
+  gap: 12px;
+  min-height: 71px;
+}
+.concept-activity time {
+  font-size: 11px;
+  color: var(--muted);
+  padding-top: 2px;
+}
+.concept-activity li > i {
+  position: relative;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #89968f;
+  margin-top: 3px;
+}
+.concept-activity li > i:after {
+  content: "";
+  position: absolute;
+  top: 12px;
+  bottom: -54px;
+  left: 4px;
+  width: 1px;
+  background: var(--border);
+}
+.concept-activity li:last-child > i:after {
+  display: none;
+}
+.concept-activity li > i.automation {
+  background: var(--concept-green);
+}
+.concept-activity li > i.device,
+.concept-activity li > i.manual {
+  background: var(--warn);
+}
+.concept-activity li > i.ai {
+  background: #7656a4;
+}
+.concept-activity li > i.schedule {
+  background: #356c9a;
+}
+.concept-activity li > div {
+  display: grid;
+  gap: 2px;
+}
+.concept-activity li span {
+  font-size: 10px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.concept-activity li strong {
+  font-size: 13px;
+}
+.concept-activity li p {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin: 1px 0 0;
+  line-height: 1.4;
+}
+.panel-footer-link {
+  display: block;
+  border-top: 1px solid var(--concept-line);
+  padding-top: 14px;
+  font-size: 16px;
+}
+.activity-empty {
+  display: grid;
+  gap: 5px;
+  min-height: 175px;
+  place-content: center;
+  text-align: center;
+  color: var(--text-dim);
+}
+.activity-empty span {
+  max-width: 380px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.next-card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 22px;
+  align-items: center;
+  padding: 28px 30px;
+  border-radius: 20px;
+  border-left: 4px solid #9b7bd0;
+}
+.next-card.attention {
+  border-left-color: var(--warn);
+}
+.next-card.recommendation {
+  border-left-color: var(--primary);
+}
+.next-card.calm {
+  border-left-color: var(--border-2);
+}
+.next-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  background: #2b2338;
+  color: #c9abea;
+  font-size: 22px;
+}
+.next-copy h2 {
+  font-size: 21px;
+  margin: 5px 0 7px;
+}
+.next-copy > p {
+  max-width: 760px;
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.insight-evidence-row {
+  display: flex;
+  gap: 24px;
+  margin-top: 15px;
+}
+.insight-evidence-row span {
+  display: grid;
+  gap: 2px;
+}
+.insight-evidence-row small {
+  font-size: 10px;
+  color: var(--muted);
+}
+.insight-evidence-row strong {
+  font-size: 12px;
+}
+@media (max-width: 1000px) {
+  .concept-metrics {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  }
+  .next-card {
+    grid-template-columns: auto 1fr;
+  }
+  .next-card > a {
+    grid-column: 2;
+  }
+}
+@media (max-width: 640px) {
+  .today-concept {
+    gap: 20px;
+  }
+  .concept-banner strong {
+    display: none;
+  }
+  .today-concept-head {
+    display: grid;
+    gap: 14px;
+  }
+  .today-head-actions {
+    justify-content: flex-start;
+  }
+  .concept-metrics {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  }
+  .concept-metric {
+    padding: 14px;
+  }
+  .metric-reading strong {
+    font-size: 28px;
+  }
+  .metric-foot span {
+    display: none;
+  }
+  .concept-panel {
+    padding: 18px;
+  }
+  .concept-section-head {
+    align-items: start;
+  }
+  .section-note {
+    max-width: 110px;
+    text-align: right;
+  }
+  .next-card {
+    grid-template-columns: 1fr;
+    padding: 22px;
+  }
+  .next-card > a {
+    grid-column: 1;
+  }
+  .insight-evidence-row {
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+}

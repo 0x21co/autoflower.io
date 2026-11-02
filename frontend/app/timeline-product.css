@@ -1,0 +1,183 @@
+.timeline-product-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.timeline-add-trigger-row {
+  display: flex;
+  justify-content: flex-end;
+}
+.timeline-add-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+.timeline-add-trigger:hover {
+  color: var(--primary);
+  border-color: var(--border-accent-strong);
+}
+.timeline-event-form {
+  max-width: 860px;
+}
+.timeline-form-icon {
+  color: var(--primary);
+  font-size: 30px;
+}
+/* Die Liste nutzt die volle Breite der Seite (Benutzerwunsch) statt einer eigenen,
+   engeren Spalte — `.shell` (globals.css) setzt die eigentliche Obergrenze. */
+.timeline-story {
+  max-width: 100%;
+}
+.timeline-story ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.timeline-story-row {
+  display: grid;
+  grid-template-columns: 84px 38px minmax(0, 1fr);
+  gap: 12px;
+  min-height: 92px;
+}
+.timeline-story-time {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding-top: 15px;
+}
+.timeline-story-time strong {
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 15px;
+}
+.timeline-story-time span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.timeline-story-marker {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+.timeline-story-marker::after {
+  content: "";
+  position: absolute;
+  top: 40px;
+  bottom: -1px;
+  width: 1px;
+  background: var(--border);
+}
+.timeline-story-row:last-child .timeline-story-marker::after {
+  display: none;
+}
+.timeline-story-marker > span {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 34px;
+  height: 34px;
+  margin-top: 8px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-accent);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--primary);
+  font-size: 14px;
+}
+.timeline-story-content {
+  min-width: 0;
+  margin-bottom: 14px;
+  padding: 16px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.timeline-story-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.timeline-story-head > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+.timeline-story-head strong {
+  color: var(--text-strong);
+  font-size: 17px;
+}
+.timeline-story-head span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.timeline-story-content > p {
+  margin: 9px 0 0;
+  color: var(--text-dim);
+  font-size: 15px;
+}
+/* Das Reiter-Menu (Alle/Automatisiert/Von dir) etwas groesser als die
+   App-Vorgabe (`.tab` in globals.css) — Benutzerwunsch, nur auf dieser Seite. */
+.timeline-product-layout .tabs {
+  gap: 4px;
+}
+.timeline-product-layout .tab {
+  padding: 11px 18px;
+  font-size: 16px;
+}
+.timeline-photo-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+.timeline-photo-row img {
+  display: block;
+  width: 84px;
+  height: 84px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.timeline-edit {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.timeline-empty {
+  margin-top: 0;
+}
+
+@media (max-width: 560px) {
+  .timeline-story-row {
+    grid-template-columns: 48px 28px minmax(0, 1fr);
+    gap: 6px;
+  }
+  .timeline-story-time strong {
+    font-size: 11px;
+  }
+  .timeline-story-time span {
+    font-size: 10px;
+  }
+  .timeline-story-marker > span {
+    width: 25px;
+    height: 25px;
+  }
+  .timeline-story-marker::after {
+    top: 31px;
+  }
+  .timeline-story-content {
+    padding: 11px 12px;
+  }
+}

@@ -1,0 +1,100 @@
+# Lichtplan mit hartem Schaltvorgang (Spec §12, §20).
+#
+# Vergleichspaar zu light_ramp: identische Box, identische Last, einziger
+# Unterschied ist `ramp_minutes` am Lichtplan. Alles andere gleich, sonst sagt der
+# Vergleich nichts (Spec §42).
+#
+# Die Frage: 190 W schlagartig anzuschalten ist ein Temperatursprung, den keine
+# Regelung vorwegnehmen kann. Verteilt eine Rampe ihn so, dass die Abluftregelung
+# nachkommt?
+#
+# Die Abluft laeuft in beiden Faellen als PID-Regler auf 25 °C — mit denselben
+# Parametern wie in temperature_pid. Ohne eine Regelung waere der Vergleich sinnlos:
+# gemessen wird, wie gut die Regelung mitkommt, nicht wie warm eine Box wird.
+
+name: light_hard_switch
+description: >
+  Lichtplan mit hartem Schaltvorgang, Temperatur per PID auf 25 °C geregelt.
+question: >
+  Verringert eine Lichtrampe die Regelabweichung beim Anschalten des Lichts?
+
+duration_hours: 24
+step_seconds: 10
+seed: 42
+noise: 0.0
+
+box:
+  width_m: 0.6
+  depth_m: 0.6
+  height_m: 1.8
+  thermal_mass_kg: 25.0
+
+plants:
+  leaf_area_m2: 1.6
+  stomatal_conductance: 0.006
+
+outside:
+  temperature_c: 21.0
+  relative_humidity: 55.0
+  co2_ppm: 420.0
+
+start:
+  air_temperature: 25.0
+  relative_humidity: 58.0
+  substrate_moisture: 70.0
+  time_of_day: "05:00"
+
+light:
+  on: "07:00"
+  off: "19:00"
+  output: 100.0
+  ramp_minutes: 0
+
+# Bewertung: nur die Stunde um Lights-On. Genau dort entscheidet sich, ob die Rampe
+# etwas bringt — ueber den ganzen Tag gemittelt verschwindet der Unterschied im
+# eingeschwungenen Zustand.
+evaluate:
+  quantity: air_temperature
+  target: 25.0
+  from_hour: 7.0
+  to_hour: 8.0
+  label: Abweichung Temperatur von 25 °C um Lights-On
+
+devices:
+  light-main:
+    kind: light
+    heat_w: 190.0
+    power_w: 200.0
+    light_fraction: 1.0
+
+  exhaust-main:
+    kind: exhaust
+    airflow_m3_h: 180.0
+    power_w: 85.0
+    mixing: 0.3
+    setpoint:
+      mode: pid
+      quantity: air_temperature
+      target: 25.0
+      pid:
+        direction: inverse
+        kp: 20.0
+        ki: 0.05
+        kd: 5.0
+        sample_interval_s: 10.0
+        minimum: 0.0
+        maximum: 100.0
+
+  circulation-main:
+    kind: circulation
+    mixing: 1.0
+    power_w: 25.0
+    heat_w: 20.0
+    setpoint:
+      mode: constant
+      output: 60.0
+
+sensors:
+  - temperature
+  - humidity
+  - vpd

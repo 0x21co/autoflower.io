@@ -1,0 +1,164 @@
+# Eine Kundeninstanz am Kantenproxy (ADR-0025, WP-184).
+#
+# `scripts/instance.sh` ersetzt `__NAME__` (der Hostname, z. B. `site-001.motherplant.io`),
+# `__UPSTREAM__` (der Netzwerk-Alias der Instanz, z. B. `site-001-frontend`) und
+# `__UPSTREAM_BACKEND__` (derselbe fuers Backend, z. B. `site-001-backend`, nur fuer die
+# Live-Ansicht der Kamera, WP-261/ADR-0031) und legt das Ergebnis als `<instanz>.conf` in
+# den `sites`-Ordner des Proxys.
+#
+# **Kein `listen 80` hier.** Port 80 gehoert dem `default_server` in `nginx.conf`: er
+# liefert die ACME-Pruefdatei aus und leitet alles andere auf HTTPS um. Ein zweiter
+# Port-80-Block je Instanz taete dasselbe noch einmal und koennte auseinanderlaufen.
+
+# ── Mengenbegrenzung an der Kante (WP-191, Akzeptanzpunkt aus WP-224) ────────────────
+#
+# **Eine Grenze fuer die Instanz, nicht eine Zaehlung je Route.** Die Anwendung begrenzt
+# schon, was sie kennt: Messwerte und Bilder je Node (`MOTHERPLANT_INGEST_MAX_PER_MINUTE`,
+# `…_MAX_IMAGES_PER_MINUTE`). Alles andere — Anmeldeversuche, Suche, Export, der
+# Firmware-Download — hat keinen Zaehler, und ihn je Endpunkt nachzuruesten hiesse, ihn beim
+# naechsten Endpunkt zu vergessen.
+#
+# **`$binary_remote_addr` und nicht `$http_x_forwarded_for`**: der Kopf ist vom Client
+# setzbar, und eine Grenze, die der Begrenzte selbst umgehen kann, ist Zierde.
+limit_req_zone $binary_remote_addr zone=__ZONE___alle:10m rate=20r/s;
+
+# **Der Firmware-Download hat seine eigene, strenge Grenze.** Er ist seit WP-224 ohne
+# Anmeldung erreichbar (die Garantie dort ist die Signatur, nicht der Transportweg) und
+# liegt bei rund 1 MB je Aufruf — der teuerste offene Pfad dieser Anlage.
+#
+# **Die Kunst ist der leere Schluessel:** `limit_req` zaehlt eine Anfrage **nicht**, wenn
+# der Schluessel leer ist (nginx-Dokumentation). Damit gilt diese Zone ausschliesslich fuer
+# den Download, und der Rest der Anlage bleibt unberuehrt — ohne den ganzen `proxy_pass`
+# Block ein zweites Mal fuer eine eigene `location` hinzuschreiben.
+#
+# 6/min mit Puffer 2: ein Node aktualisiert selten, ein Mensch laedt eine Datei einmal.
+map $request_uri $__ZONE___fw_key {
+    default                                              "";
+    "~^/api/v1/firmware/releases/[^/]+/binary"           $binary_remote_addr;
+}
+limit_req_zone $__ZONE___fw_key zone=__ZONE___fw:1m rate=6r/m;
+
+# **429 und nicht 503.** Die Vorgabe von nginx ist „Service Unavailable" — das sagt einem
+# Node „die Anlage ist kaputt", und er behandelt es entsprechend. `429` sagt „zu schnell",
+# und genau darauf reagiert die Firmware richtig (`SendMeasurementsToApi`: naechste Runde
+# erneut).
+limit_req_status 429;
+
+# ── Verbindungslimits, nicht nur Rate (S6, dem Review vom 2026-09-08) ────────
+#
+# **`limit_req` deckelt, wie schnell Anfragen kommen — nicht, wie viele gleichzeitig
+# offen bleiben.** Genau das ist die Luecke, die der Review nennt: WebSockets und lang
+# laufende Bildauswertungs-Anfragen (`proxy_read_timeout 300s` oben) sind schnell **und**
+# lang offen zugleich — ein Client, der viele davon gleichzeitig oeffnet, umgeht
+# `limit_req` vollstaendig, ohne auch nur eine einzige Anfrage pro Sekunde zu
+# ueberschreiten.
+#
+# **Zwei Zonen, zwei verschiedene Missbraeuche:**
+#   je IP     — ein einzelner Client, der so viele Tabs/Verbindungen aufmacht, dass er
+#               allein den Worker-Pool des Frontends fuellt.
+#   Instanz   — viele verschiedene Adressen (Botnetz, verteilter Angriff), die zusammen
+#               dasselbe bewirken; `$server_name` ist derselbe Wert fuer jede Anfrage
+#               dieser Instanz und wirkt damit als ein gemeinsamer Zaehler.
+limit_conn_zone $binary_remote_addr zone=__ZONE___conn_ip:10m;
+limit_conn_zone $server_name zone=__ZONE___conn_alle:10m;
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name __NAME__;
+
+    ssl_certificate     /etc/letsencrypt/live/__NAME__/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/__NAME__/privkey.pem;
+
+    # Untergrenze wie beim MQTT-Listener (WP-038c1): alles darunter ist seit Jahren
+    # gebrochen.
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 1d;
+
+    # HSTS schliesst den allererste Aufruf ueber `http://`, der sonst abgefangen werden
+    # koennte, bevor die Umleitung greift. Sechs Monate, **ohne `preload`** — eine Zusage,
+    # die man nicht schnell zurueckholen kann, gehoert nicht in eine Vorgabe.
+    add_header Strict-Transport-Security "max-age=15768000" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header Referrer-Policy "same-origin" always;
+
+    # Bilder und Zeitraffer koennen gross werden; die Vorgabe von 1 MB wiese einen Upload
+    # mit 413 ab, und die Oberflaeche zeigte nur "fehlgeschlagen".
+    # Die beiden Grenzen aus WP-191. `nodelay`, weil ein Seitenaufbau fuenfzehn Aufrufe
+    # gleichzeitig macht: ohne das wuerden sie **verzoegert** statt durchgelassen, und die
+    # Oberflaeche fuehlte sich zaeh an, ohne dass irgendwo ein Fehler stuende.
+    limit_req zone=__ZONE___alle burst=60 nodelay;
+    limit_req zone=__ZONE___fw burst=2 nodelay;
+
+    # 20 gleichzeitige Verbindungen je IP: ein Seitenaufbau oeffnet mehrere kurz
+    # hintereinander (siehe `nodelay` oben), ein Mensch mit mehreren Tabs/Geraeten im
+    # selben Netz kommt damit nicht in Konflikt. 200 fuer die ganze Instanz ist
+    # grosszuegig fuer jede reale Anlage (WP-191-Massstab) und deckelt trotzdem einen
+    # verteilten Verbindungsflut-Versuch.
+    limit_conn __ZONE___conn_ip 20;
+    limit_conn __ZONE___conn_alle 200;
+
+    client_max_body_size 64m;
+
+    # **Die Live-Ansicht der Kamera geht am Frontend vorbei, direkt zum Backend**
+    # (WP-261/ADR-0031). Next.js' eingebauter Rewrite-Proxy behandelt eine Anfrage als
+    # abgeschlossen, sobald seine eigene Verbindung zum Backend als fertig gilt, und
+    # reisst dann auch eine noch laufende Antwort an nginx/Browser ab — fuer die
+    # Live-Ansicht (ein nie endender `multipart/x-mixed-replace`-Strom, ADR-0030) traf
+    # das jede Anfrage, nicht nur gelegentlich, gefunden am 2026-09-10 an der echten
+    # Anlage. Die Anmeldung bleibt dieselbe wie bei jedem anderen API-Aufruf: das
+    # Backend prueft die Sitzung selbst, unabhaengig vom Transportweg — dieser Ort hier
+    # entscheidet nur, welcher Container die Bytes liefert, nicht wer sie sehen darf.
+    #
+    # Eine Regex-Location, keine Praefix-Location: nginx zieht sie vor `location /`
+    # unabhaengig von der Reihenfolge, ohne dass `location /` ein `^~` bekaeme (das
+    # wuerde auch andere Regex-Locations ausschliessen, gaebe es je eine).
+    location ~ ^/api/v1/cameras/[^/]+/stream$ {
+        set $upstream_stream __UPSTREAM_BACKEND__;
+        proxy_pass http://$upstream_stream:8000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        # **Kein Puffern.** Der ganze Sinn dieses Pfads ist, Bytes durchzureichen, sobald
+        # sie da sind — ein Bild alle paar Sekunden, kein Dokument, das erst vollstaendig
+        # vorliegen muss.
+        proxy_buffering off;
+        proxy_read_timeout 300s;
+    }
+
+    location / {
+        # **Eine Variable, kein fester Name — und das ist keine Schreibweise, sondern
+        # eine Entscheidung.** Mit einem festen Namen loeste nginx ihn beim Laden der
+        # Konfiguration auf, und eine Instanz, die gerade nicht da ist, haette den
+        # **ganzen Proxy** am Starten gehindert, samt aller anderen Kunden. Am 2026-09-06
+        # im Testlauf nachgestellt: nach einem `--force-recreate` des Proxys antwortete
+        # keine einzige Instanz mehr, und im Log stand `host not found in upstream`.
+        #
+        # Mit der Variablen faellt die Aufloesung in den Zeitpunkt der Anfrage: fehlt die
+        # Instanz, gibt es 502 fuer genau diesen Hostnamen, und die Nachbarn laufen
+        # weiter. Der Unterschied zwischen einem Ausfall und einer Stoerung.
+        #
+        # Der Alias ist eindeutig je Instanz, weil der Proxy in allen Instanznetzen
+        # haengt und alle Namen aus seiner Sicht nebeneinander liegen. Hiesse jeder
+        # Dienst `frontend`, entschiede Dockers DNS bei jeder Anfrage neu, welchen er
+        # meint — ein Kunde saehe die Anlage eines anderen, und im Log stuende nichts.
+        set $upstream __UPSTREAM__;
+        proxy_pass http://$upstream:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        # Die Bildauswertung dauert ~36 s. Die Vorgabe von 60 s ist knapp daran vorbei,
+        # und ein Proxy, der mitten in einer Antwort abschneidet, erzeugt Fehler, die
+        # niemand zuordnet.
+        proxy_read_timeout 300s;
+    }
+}

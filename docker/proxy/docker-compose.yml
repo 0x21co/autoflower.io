@@ -1,0 +1,73 @@
+# Der Kantenproxy und die Zertifikate (ADR-0025, WP-184).
+#
+#   docker compose -p motherplant-edge -f docker/proxy/docker-compose.yml up -d
+#
+# **Ein eigenes Projekt, keine Instanz.** Er ueberlebt jede einzelne Kundeninstanz, und
+# eine Instanz, die neu aufgesetzt wird, darf ihn nicht mitnehmen.
+#
+# Gefahren wird er von `scripts/instance.sh`; von Hand nur zum Nachsehen.
+
+name: motherplant-edge
+
+services:
+  proxy:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    entrypoint: ["/entrypoint.sh"]
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./entrypoint.sh:/entrypoint.sh:ro
+      # **Je Instanz eine Datei.** Beschrieben von `scripts/instance.sh` auf dem Host,
+      # gelesen hier. Nicht schreibgeschuetzt: `entrypoint.sh` schiebt eine Site ohne
+      # Zertifikat vorruebergehend beiseite (`.wartet`), damit sie nicht den ganzen Proxy
+      # am Start hindert.
+      - ./sites:/etc/nginx/sites
+      # Je Instanz eine Zeile fuer den SNI-Router (WP-211). Getrennt von `sites`, weil es
+      # ein anderer nginx-Block ist (`stream`, nicht `http`) und weil eine Datei, die in
+      # beide eingebunden wuerde, in einem davon ein Syntaxfehler waere.
+      - ./mqtt:/etc/nginx/mqtt
+      # Von certbot beschrieben, hier gelesen. **Nicht** schreibgeschuetzt einhaengen:
+      # certbot legt beim Erneuern neue Dateien an.
+      - letsencrypt:/etc/letsencrypt
+      - acme-webroot:/var/www/acme
+    ports:
+      # **Die einzigen beiden Ports der ganzen Maschine, die nach aussen zeigen** — von
+      # den MQTT-Ports der Instanzen abgesehen. Alles andere haengt an 127.0.0.1 oder an
+      # gar keinem Host-Port (docker-compose.instance.yml).
+      - "80:80"
+      - "443:443"
+      # **MQTT ueber TLS, ein Port fuer alle Instanzen** (WP-211). Verteilt wird nach dem
+      # Namen aus dem Handshake; vorher war es ein Port je Kunde.
+      - "8883:8883"
+    # **Ohne `networks:`, und das ist Absicht.** Der Proxy wird von `scripts/instance.sh`
+    # mit `docker network connect` in das Netz **jeder** Instanz gehaengt. Ein gemeinsames
+    # Netz, in dem alle Instanzen liegen, waere einfacher und waere keine Grenze: die
+    # Instanzen saehen einander (siehe die Begruendung in docker-compose.instance.yml).
+
+  # ── Zertifikate erneuern ──────────────────────────────────────────────────────
+  #
+  # **Erneuern, nicht ausstellen** — dieselbe Trennung wie in der Hauptdatei (WP-124).
+  # Die Erstausstellung macht `scripts/instance.sh` beim Anlegen einer Instanz, weil sie
+  # eine E-Mail-Adresse und die Zustimmung zu Let's Encrypts Bedingungen braucht.
+  #
+  # `certbot renew` prueft alle zwoelf Stunden **alle** Zertifikate dieses Servers auf
+  # einmal und handelt ab 30 Tagen Restlaufzeit. Ein Dienst fuer beliebig viele Instanzen;
+  # ein Erneuerungsdienst je Kunde waere derselbe Cronjob n-mal.
+  certbot:
+    image: certbot/certbot:latest
+    restart: unless-stopped
+    volumes:
+      - letsencrypt:/etc/letsencrypt
+      - acme-webroot:/var/www/acme
+    entrypoint: >
+      sh -c "trap exit TERM;
+             while :; do
+               certbot renew --webroot -w /var/www/acme --quiet;
+               sleep 12h & wait $${!};
+             done"
+    depends_on:
+      - proxy
+
+volumes:
+  letsencrypt:
+  acme-webroot:

@@ -1,0 +1,137 @@
+/*
+ * Grow-Zeitlinie (WP-423, portiert in WP-425): Keimen bis Rausnehmen, ohne
+ * Ernte-/Trockenphase. Segmente sind proportional zu `planned_days` je Phase
+ * (`api.phases()`), der Marker sitzt auf derselben Phase/Tag-Angabe wie der
+ * Kopfbereich der Seite. Eigenstaendige, schlanke CSS-Datei statt der kompletten
+ * `dashboard-redesign.css` (die mit dem Rueckbau des Dashboard-Redesigns entfaellt) —
+ * `.mp-panel`/`.mp-section-head` sind generische Container-/Kopfzeilen-Klassen, die es
+ * im wiederhergestellten alten Seitenlayout sonst nicht gibt.
+ */
+.mp-panel {
+  background: var(--surface);
+  border: 1px solid var(--border-2);
+  border-radius: 11px;
+  padding: 19px;
+  min-width: 0;
+}
+
+.mp-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mp-section-head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.mp-timeline {
+  padding: 18px 20px 20px;
+}
+
+.mp-timeline-current {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.mp-timeline-current .daynight-icon {
+  display: inline-flex;
+  color: var(--text-dim);
+}
+
+.mp-timeline-track {
+  position: relative;
+  display: flex;
+  margin-top: 22px;
+  margin-bottom: 22px;
+  height: 34px;
+  border-radius: 999px;
+  overflow: visible;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.mp-timeline-seg {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid var(--border);
+  overflow: visible;
+}
+
+.mp-timeline-seg:first-child {
+  border-top-left-radius: 999px;
+  border-bottom-left-radius: 999px;
+}
+
+.mp-timeline-seg:last-child {
+  border-right: 0;
+  border-top-right-radius: 999px;
+  border-bottom-right-radius: 999px;
+}
+
+.mp-timeline-seg-active {
+  background: var(--ok-bg);
+}
+
+.mp-timeline-seg-label {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 8px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 8px;
+}
+
+.mp-timeline-seg-active .mp-timeline-seg-label {
+  color: var(--ok);
+  font-weight: 500;
+}
+
+.mp-timeline-marker {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+/* Zeigt dieselbe Blatt-Marke wie das Logo oben links (`BrandMark`/`NavIcon
+   name="plant"`) statt eines schlichten Punkts (Nutzerauftrag). */
+.mp-timeline-marker-dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--nav-active-bg);
+  color: var(--nav-active-text);
+  border: 3px solid var(--surface);
+  box-shadow: 0 0 0 2px var(--primary);
+}
+.mp-timeline-marker-dot svg {
+  width: 14px;
+  height: 14px;
+}
+
+@media (max-width: 580px) {
+  .mp-timeline-seg-label {
+    font-size: 0;
+  }
+}

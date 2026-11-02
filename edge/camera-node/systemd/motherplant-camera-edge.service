@@ -1,0 +1,67 @@
+[Unit]
+# Raspberry Pi Camera Edge Node (docs/CAMERA_EDGE_NODE.md §19).
+Description=AutoFlower Camera Edge Node
+Documentation=https://github.com/0x21co/autoflower.io/blob/main/docs/CAMERA_EDGE_NODE.md
+
+# **`network-online` und nicht `network`**: der Dienst laeuft auch ohne Netz weiter (die
+# Warteschlange ist dafuer da, §11), aber beim Start gleich in ein DNS-Timeout zu laufen
+# fuellt das Journal mit einem Fehler, der keiner ist.
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/opt/motherplant-camera-edge/venv/bin/motherplant-camera-edge --config /etc/motherplant-camera-edge/config.yaml
+
+# **`always`, nicht `on-failure`** (§19: „Restart bei Prozessabsturz"). Ein Dienst, der
+# nach einem unerwarteten Ende liegen bleibt, nimmt ab da nicht mehr auf — und niemand
+# merkt es, bis ein Timelapse eine Luecke hat.
+Restart=always
+RestartSec=10s
+
+# ── Wer er ist ──────────────────────────────────────────────────────────────────
+#
+# Ein eigener, unprivilegierter Benutzer (§19, §24). `video` ist die Gruppe, die
+# `/dev/video*` lesen und schreiben darf — ohne sie gibt es kein Bild.
+User=motherplant-edge
+Group=motherplant-edge
+SupplementaryGroups=video
+
+# ── Was er darf ─────────────────────────────────────────────────────────────────
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+LockPersonality=true
+
+# Schreiben darf er genau an einer Stelle (§19).
+StateDirectory=motherplant-camera-edge
+ReadWritePaths=/var/lib/motherplant-camera-edge
+
+# **Kein `PrivateDevices=true`.** Das waere die naheliegende Haerteoption und genau die
+# falsche: sie haengt ein eigenes, leeres `/dev` ein — und damit ist die Kamera weg.
+# Stattdessen wird der Zugriff auf **die Geraeteklasse** beschraenkt: alles zu, ausser
+# Video4Linux. `char-video4linux` und kein fester Pfad, weil `/dev/video0` keine
+# Eigenschaft der Kamera ist, sondern eine Reihenfolge (§8).
+DevicePolicy=closed
+DeviceAllow=char-video4linux rw
+
+# Nach aussen nur IP; ein Unix-Socket wird nicht gebraucht, und rohe Sockets erst recht
+# nicht (§20: keine eingehenden Ports, alle Verbindungen gehen vom Pi zur Cloud).
+RestrictAddressFamilies=AF_INET AF_INET6
+
+# ── Was er sagt ─────────────────────────────────────────────────────────────────
+#
+# Log nach stdout ins Journal (§23). Der Dienst schreibt keinen Zeitstempel — den setzt
+# `journald` davor.
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=motherplant-camera-edge
+
+[Install]
+WantedBy=multi-user.target

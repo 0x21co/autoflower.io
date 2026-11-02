@@ -1,0 +1,93 @@
+# Vergleichsgruppe fuer temperature_pid — dieselbe Box, dieselbe Last, aber die Abluft
+# wird von einer Schwellwertregel mit Hysterese gefahren (Spec §19).
+#
+# Die Frage aus Spec §20: haelt ein stetiger Regler die Temperatur naeher am Ziel als
+# eine Schwelle? Zwei Szenarien, die sich in genau einem Punkt unterscheiden — sonst
+# sagt der Vergleich nichts (Spec §42).
+#
+# Die Schwellen liegen symmetrisch um das Ziel von 25 °C: ein auf 26,0 / ab 24,0.
+
+name: temperature_threshold
+description: >
+  Temperaturregelung ueber die Abluft, gefahren von einer Schwellwertregel mit
+  Hysterese.
+question: >
+  Wie weit weicht die Temperatur vom Ziel ab, wenn eine Schwelle regelt?
+
+duration_hours: 24
+step_seconds: 10
+seed: 42
+noise: 0.0
+
+box:
+  width_m: 0.6
+  depth_m: 0.6
+  height_m: 1.8
+  thermal_mass_kg: 25.0
+
+plants:
+  leaf_area_m2: 1.6
+  stomatal_conductance: 0.006
+
+outside:
+  temperature_c: 21.0
+  relative_humidity: 55.0
+  co2_ppm: 420.0
+
+start:
+  air_temperature: 25.0
+  relative_humidity: 58.0
+  substrate_moisture: 70.0
+  time_of_day: "06:00"
+
+light:
+  on: "07:00"
+  off: "19:00"
+  output: 100.0
+  ramp_minutes: 20
+
+# Bewertung fuer den Vergleich (Spec §42): mittlere Abweichung vom Ziel.
+#
+# Das Fenster laesst die ersten 20 Minuten nach Lights-On und die letzten 10 vor
+# Lights-Off aus. Beides sind Stoerungen — die Lampe geht an bzw. aus, und keine
+# Regelung kann eine sprunghafte Aenderung der Waermelast vorwegnehmen. Wer sie
+# mitzaehlt, misst die Groesse der Stoerung statt die Antwort darauf.
+evaluate:
+  quantity: air_temperature
+  target: 25.0
+  from_hour: 7.34
+  to_hour: 18.84
+  label: Abweichung Temperatur von 25 °C
+
+devices:
+  light-main:
+    kind: light
+    heat_w: 190.0
+    power_w: 200.0
+    light_fraction: 1.0
+
+  exhaust-main:
+    kind: exhaust
+    airflow_m3_h: 180.0
+    power_w: 85.0
+    mixing: 0.3
+    setpoint:
+      mode: hysteresis
+      quantity: air_temperature
+      on_above: 26.0
+      off_below: 24.0
+      output: 100.0
+
+  circulation-main:
+    kind: circulation
+    mixing: 1.0
+    power_w: 25.0
+    heat_w: 20.0
+    setpoint:
+      mode: constant
+      output: 60.0
+
+sensors:
+  - temperature
+  - humidity
+  - vpd

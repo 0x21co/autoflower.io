@@ -1,0 +1,27 @@
+# Was nicht in den Build-Kontext gehoert (WP-180).
+#
+# **Ohne diese Datei schickt Docker das ganze Arbeitsverzeichnis an den Daemon** — samt
+# `frontend/node_modules` (rund 400 MB) und `.git`. Das kostet bei jedem Bau Zeit, und im
+# Fall von `node_modules` ist es sogar schaedlich: die Abhaengigkeiten werden im Image
+# fuer dessen Plattform neu installiert, eine mitkopierte Fassung vom Host waere die
+# falsche.
+.git
+.gitignore
+.env
+.updates
+
+**/node_modules
+**/.next
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+
+# Die Zertifikate werden zur Laufzeit eingehaengt (`docker-compose.yml`), nicht gebaut.
+# Ein privater Schluessel hat in einer Image-Schicht nichts zu suchen.
+certs
+
+docs
+!docs/BENUTZERHANDBUCH.md
+simulations
