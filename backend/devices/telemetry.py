@@ -82,6 +82,9 @@ class BridgeStatistics:
 
     nodes_discovered: int = 0
     heartbeats: int = 0
+    grow_segment_fallback: int = 0
+    """Werte, die über (Quelle, Größe) statt über das Grow-Segment zugeordnet wurden —
+    der Node sendet noch unter dem Topic eines früheren Grows."""
     unresolved_topics: dict[str, int] = field(default_factory=dict)
     """Die Topics, zu denen kein Sensor gefunden wurde — damit ein Tippfehler in der
     Node-Konfiguration sichtbar wird, statt in einem Zähler zu verschwinden."""
@@ -114,6 +117,7 @@ class MqttTelemetryBridge:
         self._events = events
         self._buffer: list[_Reading] = []
         self._lookup: dict[tuple[str, str, str], str] = {}
+        self._fallback: dict[tuple[str, str], str] = {}
         self._lookup_filled_at: float | None = None
         self._flush_task: asyncio.Task[None] | None = None
         self._lock = asyncio.Lock()
@@ -264,6 +268,13 @@ class MqttTelemetryBridge:
             for reading in pending:
                 sensor_id = lookup.get((reading.grow_key, reading.source, reading.quantity))
                 if sensor_id is None:
+                    # Ein Node sendet oft weiter unter dem Grow-Segment des vorigen
+                    # Grows, wenn die Sensoren umgezogen sind. Ist (Quelle, Größe)
+                    # eindeutig, gilt der Wert trotzdem dem Sensor.
+                    sensor_id = self._fallback.get((reading.source, reading.quantity))
+                    if sensor_id is not None:
+                        self.statistics.grow_segment_fallback += 1
+                if sensor_id is None:
                     self.statistics.unresolved += 1
                     key = f"{reading.grow_key}/{reading.source}/{reading.quantity}"
                     self.statistics.unresolved_topics[key] = (
@@ -317,6 +328,7 @@ class MqttTelemetryBridge:
         ).all()
 
         lookup: dict[tuple[str, str, str], str] = {}
+        candidates: dict[tuple[str, str], set[str]] = {}
         topics = self._client.topics
         for sensor, number, grow_id, zone_key in rows:
             grow_keys = {topics.grow_key(number), str(number), grow_id}
@@ -327,8 +339,12 @@ class MqttTelemetryBridge:
                     for quantity in quantities:
                         if source and quantity:
                             lookup[(grow_key, source, quantity)] = sensor.id
+                            candidates.setdefault((source, quantity), set()).add(sensor.id)
 
         self._lookup = lookup
+        self._fallback = {
+            key: next(iter(ids)) for key, ids in candidates.items() if len(ids) == 1
+        }
         self._lookup_filled_at = now
         return lookup
 

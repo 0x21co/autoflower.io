@@ -727,6 +727,82 @@ async def delete_zone(grow_id: str, zone_id: str, session: SessionDep) -> Respon
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
+# ── Sensoren und Geräte in ein neues Grow übernehmen ───────────────────────────
+
+
+class AdoptIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    from_grow_id: str
+    """Das Grow, dessen Sensoren und Geräte übernommen werden (z. B. das abgeschlossene)."""
+
+
+class AdoptOut(BaseModel):
+    sensors: int
+    devices: int
+    zones_created: list[str]
+
+
+@router.post(
+    "/{grow_id}/adopt",
+    response_model=AdoptOut,
+    summary="Sensoren und Geräte aus einem früheren Grow übernehmen",
+)
+async def adopt_from_grow(grow_id: str, payload: AdoptIn, session: SessionDep) -> AdoptOut:
+    """Hängt Sensoren und Geräte um, statt sie zu löschen und neu anzulegen.
+
+    Typischer Fall: Grow abschliessen, im gleichen Zelt neu anfangen. Konfiguration,
+    Kalibrierung und Node-Zuordnung bleiben erhalten. Die Zonen gehören zum Grow und
+    werden unter gleichem Schlüssel im Ziel angelegt, falls sie dort fehlen. Bereits
+    gespeicherte Messwerte tragen ihr Grow selbst und bleiben beim alten Grow.
+    """
+    from devices.models import Device
+    from sensors.models import Sensor
+
+    if payload.from_grow_id == grow_id:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Quelle und Ziel sind dasselbe Grow",
+        )
+    await _require_grow(session, grow_id)
+    await _require_grow(session, payload.from_grow_id)
+
+    zone_ids: dict[str, str] = {}
+    created: list[str] = []
+
+    async def target_zone(old_zone_id: str | None) -> str | None:
+        if old_zone_id is None:
+            return None
+        if old_zone_id not in zone_ids:
+            old = await session.get(Zone, old_zone_id)
+            if old is None:
+                return None
+            existing = await session.scalar(
+                select(Zone).where(Zone.grow_id == grow_id, Zone.key == old.key)
+            )
+            if existing is None:
+                existing = Zone(
+                    grow_id=grow_id, key=old.key, name=old.name, description=old.description
+                )
+                session.add(existing)
+                await session.flush()
+                created.append(old.key)
+            zone_ids[old_zone_id] = existing.id
+        return zone_ids[old_zone_id]
+
+    sensors = list(
+        (await session.scalars(select(Sensor).where(Sensor.grow_id == payload.from_grow_id))).all()
+    )
+    devices = list(
+        (await session.scalars(select(Device).where(Device.grow_id == payload.from_grow_id))).all()
+    )
+    for item in (*sensors, *devices):
+        item.zone_id = await target_zone(item.zone_id)
+        item.grow_id = grow_id
+    await session.commit()
+    return AdoptOut(sensors=len(sensors), devices=len(devices), zones_created=created)
+
+
 # ── Phasen (Spec §12) ───────────────────────────────────────────────────────────
 
 

@@ -375,3 +375,37 @@ async def test_a_valid_token_cannot_write_for_another_nodes_sensor(
     assert inhalt["accepted"] == 0
     assert inhalt["rejected"] == 1
     assert inhalt["rejections"][0]["reason"] == "foreign_sensor"
+
+
+# ── Sensoren in ein neues Grow übernehmen ──────────────────────────────────────
+
+
+async def test_adopt_moves_sensors_with_their_zone_to_the_new_grow(
+    client: AsyncClient, committed_session: AsyncSession, api_fixtures: dict[str, str]
+) -> None:
+    new_grow = Grow(number=601, name="Neu", started_at=date(2026, 11, 1))
+    committed_session.add(new_grow)
+    await committed_session.commit()
+
+    response = await client.post(
+        f"/api/v1/grows/{new_grow.id}/adopt", json={"from_grow_id": api_fixtures["grow_id"]}
+    )
+    assert response.status_code == 200
+    assert response.json() == {"sensors": 1, "devices": 0, "zones_created": ["canopy"]}
+
+    moved = (await client.get(f"/api/v1/sensors/{api_fixtures['sensor_id']}")).json()
+    assert moved["grow_id"] == new_grow.id
+    assert moved["zone_id"] != api_fixtures["zone_id"]
+    assert moved["node_id"] == "node-api"
+    zones = (await client.get(f"/api/v1/grows/{new_grow.id}/zones")).json()
+    assert [zone["key"] for zone in zones] == ["canopy"]
+
+
+async def test_adopt_from_the_same_grow_is_422(
+    client: AsyncClient, api_fixtures: dict[str, str]
+) -> None:
+    response = await client.post(
+        f"/api/v1/grows/{api_fixtures['grow_id']}/adopt",
+        json={"from_grow_id": api_fixtures["grow_id"]},
+    )
+    assert response.status_code == 422

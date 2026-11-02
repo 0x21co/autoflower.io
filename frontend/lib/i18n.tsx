@@ -965,6 +965,11 @@ const EN: Record<string, string> = {
   "Wird gelöscht …": "Deleting …",
   "Grow mit allen Daten endgültig löschen": "Permanently delete grow and all data",
   "Vorhandenen Sensor übernehmen": "Reuse an existing sensor",
+  "Sensoren und Geräte aus einem früheren Grow übernehmen":
+    "Take over sensors and devices from an earlier grow",
+  "Alle Sensoren und Geräte des gewählten Grows ziehen in diesen Grow um. Kalibrierung, Node-Zuordnung und Zonen bleiben erhalten; bisherige Messwerte bleiben beim alten Grow.":
+    "All sensors and devices of the chosen grow move to this grow. Calibration, node assignment and zones are kept; existing measurements stay with the old grow.",
+  "Grow auswählen": "Choose grow",
   "Wähle einen Sensor ohne Grow-Zuordnung. Er wird für diesen Grow aktiviert; seine Konfiguration und Kalibrierung bleiben erhalten.":
     "Choose an unassigned sensor. It will be enabled for this grow, keeping its configuration and calibration.",
   "Sensor auswählen": "Select sensor",

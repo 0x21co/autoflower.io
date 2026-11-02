@@ -29,6 +29,11 @@ Die **laufende Nummer** des Grows, dreistellig mit führenden Nullen: `001`. So 
 es in Spec §45, und eine Nummer ist auf einem ESP32 leichter zu konfigurieren als eine
 UUID. Die vollständige UUID wird ebenfalls akzeptiert — praktisch beim Debuggen.
 
+**Umzug in ein neues Grow:** Sendet ein Node noch unter dem Grow-Segment eines früheren Grows, wird der
+Wert trotzdem dem Sensor zugeordnet, wenn Quelle (Node-ID oder Zonenschlüssel) und Größe genau einen Sensor
+treffen. Bei mehreren Treffern bleibt der Wert unzugeordnet (`unresolved`). Das Topic sollte trotzdem
+irgendwann auf das neue Grow umgestellt werden.
+
 ### `{source}`
 
 Der Ursprung eines Messwerts. Aufgelöst wird in dieser Reihenfolge:

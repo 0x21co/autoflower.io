@@ -170,6 +170,24 @@ async def test_zone_key_works_as_source(
     assert row.value == pytest.approx(24.1)
 
 
+async def test_value_under_a_former_grow_segment_still_finds_the_sensor(
+    broker: MqttClient,
+    bridge: MqttTelemetryBridge,
+    grow_with_sensors: dict[str, str],
+    session: AsyncSession,
+) -> None:
+    """Sensoren sind in ein neues Grow umgezogen, der Node sendet noch unter dem alten."""
+    await broker.publish(broker.topics.telemetry("099", NODE_ID, "temperature"), "23.3", qos=0)
+    assert await _settle(bridge) == 1
+
+    row = await session.scalar(
+        select(Measurement).where(Measurement.sensor_id == grow_with_sensors["temperature"])
+    )
+    assert row is not None
+    assert row.value == pytest.approx(23.3)
+    assert bridge.statistics.grow_segment_fallback == 1
+
+
 async def test_full_payload_keeps_the_measurement_time(
     broker: MqttClient,
     bridge: MqttTelemetryBridge,

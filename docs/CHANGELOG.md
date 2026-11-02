@@ -1,3 +1,11 @@
+## 2026-11-02 (36) — Sensoren beim Grow-Wechsel übernehmen
+
+- Neue Aktion „Sensoren und Geräte aus einem früheren Grow übernehmen" (`POST /grows/{id}/adopt`):
+  Konfiguration, Kalibrierung, Node-Zuordnung und Zonen bleiben erhalten, nichts muss gelöscht und neu
+  angelegt werden. Bisherige Messwerte bleiben beim alten Grow.
+- MQTT-Telemetrie findet den Sensor auch, wenn der Node noch unter dem Grow-Segment des alten Grows sendet,
+  sofern Quelle und Größe eindeutig sind (Zähler `grow_segment_fallback`).
+
 ## 2026-11-01 (35) — WP-547: Aufnahmetakt von Edge-Kameras live aus der Cloud
 
 - Der Aufnahmetakt einer Edge-Kamera (z. B. Raspberry-Pi-Kamera) lässt sich jetzt über die

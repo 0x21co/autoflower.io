@@ -2285,6 +2285,11 @@ export const api = {
     request<Grow>("/grows", { method: "POST", body: JSON.stringify(body) }),
   updateGrow: (growId: string, body: Record<string, unknown>) =>
     request<Grow>(`/grows/${growId}`, { method: "PATCH", body: JSON.stringify(body) }),
+  adoptFromGrow: (growId: string, fromGrowId: string) =>
+    request<{ sensors: number; devices: number; zones_created: string[] }>(
+      `/grows/${growId}/adopt`,
+      { method: "POST", body: JSON.stringify({ from_grow_id: fromGrowId }) },
+    ),
   growDeletion: (id: string) =>
     request<{ counts: Record<string, number>; allowed: boolean }>(`/grows/${id}/deletion`),
   purgeGrow: (id: string, confirmation: string) =>
