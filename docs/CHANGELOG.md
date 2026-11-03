@@ -1,3 +1,9 @@
+## 2026-11-03 (38) — ADR-0037: MCP-Server je Instanz
+
+- Entscheidung dokumentiert (noch kein Code): ein MCP-Server je Instanz unter `/mcp`, Zugang über
+  persönliche API-Tokens, Sicherheitsgrenzen und Autonomie-Level für Agenten gesperrt, MCP in jedem Plan.
+  Arbeitspakete WP-550 bis WP-557 stehen im ADR.
+
 ## 2026-11-03 (37) — Tägliches Referenzbild auch für Edge-Kameras
 
 - Die Referenzstunde einer Edge-Kamera (Raspberry Pi) wurde bisher nie ausgeführt: der Hub löst entfernte

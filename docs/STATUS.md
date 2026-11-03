@@ -29,6 +29,8 @@ WP-548 — PTZ-Fernsteuerung für die OBSBOT Tail Air · Status: IN_PROGRESS
   bestehende Kamera-Zeilen verwaisen lassen.
 
 ## Nächste Schritte
+- MCP-Server: Entscheidung in `adr/0037-mcp-server-je-instanz.md` (WP-550 bis WP-557, Reihenfolge dort).
+  Beginnen mit WP-551 (API-Tokens), sobald WP-548 abgeschlossen ist.
 - WP-549: Backend-Tests, Lint und `edge/camera-node` auf einer frischen Arbeitskopie
   lauffähig machen; ein Teil der bekannten Fehlschläge ist dort eingetragen.
 - Die PTZ-Bytefolgen mit echter Hardware gegenprüfen.
