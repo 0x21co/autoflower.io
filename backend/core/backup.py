@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import shutil
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -448,8 +449,27 @@ def existing(directory: Path) -> list[Path]:
     return sorted(found, key=lambda path: path.name)
 
 
+SCHEDULED_NAME = re.compile(r"^\d{8}T\d{6}Z(\.tar\.gpg)?$")
+"""Der Name eines Backups, das der Zeitplan selbst angelegt hat: `20261103T214010Z`.
+
+Alles andere in `/backups` — etwa `migration-20261010T064828Z` — hat ein Mensch angelegt und
+gehört ihm. Es bleibt zur Wiederherstellung sichtbar (`existing`), zählt aber **weder für den
+Zeitplan noch fürs Aufräumen**."""
+
+
+def scheduled(directory: Path) -> list[Path]:
+    """Die Backups des Zeitplans, ältestes zuerst.
+
+    **Der Anlass:** `existing()` sortiert nach dem Namen, und `migration-…` steht alphabetisch
+    hinter jeder Ziffernfolge. Damit hielt `newest()` ein Migrations-Backup vom Oktober für das
+    neueste, der Zeitplan fand es „älter als der letzte Termin" und sicherte **alle fünf
+    Minuten** — 385 MB je Lauf, mit Druck auf Platte und Arbeitsspeicher der Anlage.
+    """
+    return [path for path in existing(directory) if SCHEDULED_NAME.match(path.name)]
+
+
 def newest(directory: Path) -> Path | None:
-    found = existing(directory)
+    found = scheduled(directory)
     return found[-1] if found else None
 
 
@@ -499,7 +519,7 @@ def prune(directory: Path, keep: int) -> list[str]:
     stillschweigend gelöschtes Backup ist von einem nie erstellten nicht zu unterscheiden.
     """
     keep = max(1, keep)
-    found = existing(directory)
+    found = scheduled(directory)
     removed: list[str] = []
     for path in found[: max(0, len(found) - keep)]:
         if path.is_dir():
