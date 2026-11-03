@@ -10,6 +10,7 @@
 - Änderungen durch Agenten stehen im Audit Log als Akteur `agent` (`mcp:<Token-Name>`) mit Begründung.
 - nginx-Vorlagen (Cloud-Proxy, Host-Proxy, Hub) reichen `/mcp` direkt ans Backend.
 - Doku: `BETRIEB.md` Abschnitt 14.
+- Deployed 767daa9 auf die Live-Instanz (2026-11-03, `update.sh`, Migration `0082` läuft beim Start).
 
 ## 2026-11-03 (38) — ADR-0037: MCP-Server je Instanz
 
