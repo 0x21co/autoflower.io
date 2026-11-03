@@ -294,6 +294,14 @@ async def ingest_image(
         # Mal, damit der Node die Aufnahme aus der Warteschlange nimmt.
         return _quittung(vorhanden, duplicate=True)
 
+    # Hat der Hub das Referenzbild angefordert (`media/capture.request_reference`), ist das
+    # nächste Bild dieses: sonst fände der Scheduler am selben Tag keins und forderte nie
+    # wieder an, und der Zeitraffer hätte kein Tagesbild.
+    art = ImageKind.INTERVAL
+    if camera.extra.get("capture_kind") == "reference":
+        art = ImageKind.REFERENCE
+        camera.extra = {k: v for k, v in camera.extra.items() if k != "capture_kind"}
+
     image_id = new_id()
     relative = store.relative_path(image_id, moment, probe.image_format)
     store.write(relative, data)
@@ -303,7 +311,7 @@ async def ingest_image(
         zone_id=camera.zone_id,
         camera_id=camera.id,
         captured_at=moment,
-        kind=ImageKind.INTERVAL,
+        kind=art,
         image_format=probe.image_format,
         # **Die Abmessungen aus der Datei schlagen die aus dem Formular.** Was der Node
         # mitschickt, ist eine Behauptung; was in den ersten Bytes steht, ist das Bild.

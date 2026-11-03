@@ -292,3 +292,42 @@ async def due_kind(
             return ImageKind.INTERVAL, f"alle {camera.interval_minutes} min"
 
     return None
+
+
+async def request_reference(
+    session: AsyncSession, camera: Camera, now: datetime, zone: ZoneInfo
+) -> str | None:
+    """Fordert das Referenzbild einer entfernten Kamera an, wenn es fällig ist.
+
+    Der Hub kann eine Kamera an einem anderen Rechner nicht auslösen, nur anfordern
+    (`Camera.capture_requested_at`, ADR-0029). `due_kind` entscheidet für diese Kameras
+    nicht, weil es den Treiber als nächstes aufriefe — hier wird dieselbe Frage für die
+    Referenzstunde beantwortet und als Anforderung gesetzt.
+
+    **Einmal je Tag.** Die Anforderung bleibt in der Konfiguration stehen, bis der Node sie
+    abholt; sie jeden Durchlauf neu zu setzen, würde dort jedes Mal eine neue Aufnahme
+    auslösen. `reference_requested_on` hält fest, für welchen Tag schon angefordert ist.
+    Das nächste Bild des Nodes wird beim Ingest als Referenzbild abgelegt
+    (`capture_kind`).
+
+    Liefert den Grund zurück, wenn angefordert wurde, sonst `None`.
+    """
+    if not camera.enabled or camera.grow_id is None or camera.reference_hour is None:
+        return None
+    if in_night_window(camera, now, zone):
+        return None
+
+    local = now.astimezone(zone)
+    wanted = datetime.combine(local.date(), time(camera.reference_hour), tzinfo=zone)
+    if local < wanted:
+        return None
+    today = local.date().isoformat()
+    if camera.extra.get("reference_requested_on") == today:
+        return None
+    last = await last_capture(session, camera.id, ImageKind.REFERENCE)
+    if last is not None and last.astimezone(zone).date() >= local.date():
+        return None
+
+    camera.capture_requested_at = now
+    camera.extra = {**camera.extra, "reference_requested_on": today, "capture_kind": "reference"}
+    return f"Referenzbild {camera.reference_hour}:00 angefordert"

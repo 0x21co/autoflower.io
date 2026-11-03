@@ -18,7 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from core.clock import FrozenClock
 from core.config import Settings
 from media.camera import CameraRegistry
-from media.capture import capture, due_kind, last_capture
+from media.capture import capture, due_kind, last_capture, request_reference
 from media.models import Camera, Image, ImageKind
 from media.scheduler import CameraScheduler
 from media.storage import ImageStore
@@ -513,3 +513,56 @@ async def test_reference_picture_is_stored(
 
     assert [result.ok for result in results] == [True]
     assert len(ImageStore(settings).stored_files()) == 1
+
+
+# ── Referenzbild an einer entfernten Kamera ───────────────────────────────────
+
+
+async def test_a_remote_camera_gets_its_reference_picture_requested_once_a_day(
+    session: AsyncSession,
+) -> None:
+    grow_id = await make_grow(session)
+    subject = camera(grow_id, driver_type="edge", driver_config={}, reference_hour=5)
+    session.add(subject)
+    await session.flush()
+
+    before = datetime(2026, 8, 5, 4, 59, tzinfo=BERLIN)
+    assert await request_reference(session, subject, before, BERLIN) is None
+    assert subject.capture_requested_at is None
+
+    at_five = datetime(2026, 8, 5, 5, 0, tzinfo=BERLIN)
+    assert await request_reference(session, subject, at_five, BERLIN) is not None
+    assert subject.capture_requested_at == at_five
+    assert subject.extra["capture_kind"] == "reference"
+
+    # Der Node holt die Anforderung erst später ab: nicht erneut setzen, sonst nähme er
+    # bei jedem Durchlauf ein neues Bild auf.
+    later = datetime(2026, 8, 5, 5, 1, tzinfo=BERLIN)
+    assert await request_reference(session, subject, later, BERLIN) is None
+    assert subject.capture_requested_at == at_five
+
+    next_day = datetime(2026, 8, 6, 5, 0, tzinfo=BERLIN)
+    assert await request_reference(session, subject, next_day, BERLIN) is not None
+
+
+async def test_no_reference_request_when_the_day_already_has_one(session: AsyncSession) -> None:
+    grow_id = await make_grow(session)
+    subject = camera(grow_id, driver_type="edge", driver_config={}, reference_hour=5)
+    session.add(subject)
+    await session.flush()
+    session.add(
+        Image(
+            id="img-ref",
+            grow_id=grow_id,
+            camera_id=subject.id,
+            captured_at=datetime(2026, 8, 5, 3, 10, tzinfo=UTC),
+            kind=ImageKind.REFERENCE,
+            image_format="jpeg",
+            path="x.jpg",
+            size_bytes=1,
+        )
+    )
+    await session.flush()
+
+    now = datetime(2026, 8, 5, 8, 0, tzinfo=BERLIN)
+    assert await request_reference(session, subject, now, BERLIN) is None

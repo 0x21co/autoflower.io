@@ -137,6 +137,28 @@ async def test_a_fake_jpeg_becomes_an_image_row_and_a_file(
     assert (settings.media_root / zeile.path).is_file(), "die Datei muss wirklich liegen"
 
 
+async def test_an_image_after_a_reference_request_is_stored_as_reference(
+    client: AsyncClient, edge: dict[str, str], committed_session: AsyncSession
+) -> None:
+    """Der Hub fordert das Tagesbild an; das nächste Bild des Nodes ist dieses."""
+    kamera = await committed_session.get(Camera, "brio")
+    assert kamera is not None
+    kamera.extra = {"capture_kind": "reference"}
+    await committed_session.commit()
+
+    antwort = await _lade_hoch(client, capture_id="tagesbild")
+    assert antwort.status_code == 201, antwort.text
+    zeile = await committed_session.get(Image, antwort.json()["image_id"])
+    assert zeile is not None and zeile.kind is ImageKind.REFERENCE
+
+    await committed_session.refresh(kamera)
+    assert "capture_kind" not in kamera.extra, "gilt nur für ein Bild"
+
+    folgebild = await _lade_hoch(client, capture_id="danach")
+    zeile = await committed_session.get(Image, folgebild.json()["image_id"])
+    assert zeile is not None and zeile.kind is ImageKind.INTERVAL
+
+
 async def test_the_dimensions_come_from_the_file_not_from_the_form(
     client: AsyncClient, edge: dict[str, str], committed_session: AsyncSession
 ) -> None:

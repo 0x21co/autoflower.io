@@ -280,6 +280,7 @@ async def setup_edge_camera(
         # aendern), und ein zweiter Aufruf darf einen in der Oberflaeche inzwischen
         # gesetzten Takt nicht stillschweigend auf "oertlicher Wert gilt" zuruecksetzen.
         kamera.interval_minutes = None
+        kamera.reference_hour = None
     elif payload.camera_name:
         kamera.name = payload.camera_name
     kamera.node_id = payload.node_id
@@ -287,8 +288,8 @@ async def setup_edge_camera(
     kamera.zone_id = payload.zone_id
     kamera.driver_type = EDGE_DRIVER
     kamera.enabled = True
-    # Kein Referenzbild an einer entfernten Kamera (unveraendert, jeder Aufruf).
-    kamera.reference_hour = None
+    # Die Referenzstunde bleibt stehen: seit der Hub das Referenzbild einer entfernten
+    # Kamera anfordert (`media/capture.request_reference`), ist sie eine gueltige Angabe.
     # **Die Nachtruhe dagegen gehoert an die Kamera** (WP-227). Sie ist kein Zeitplan,
     # sondern eine Eigenschaft dieser Aufnahmestelle — und sie steht damit dort, wo die
     # Oberflaeche sie fuer jede andere Kamera auch zeigt. Der YAML-Block unten liest sie

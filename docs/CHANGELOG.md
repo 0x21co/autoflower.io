@@ -1,3 +1,11 @@
+## 2026-11-03 (37) — Tägliches Referenzbild auch für Edge-Kameras
+
+- Die Referenzstunde einer Edge-Kamera (Raspberry Pi) wurde bisher nie ausgeführt: der Hub löst entfernte
+  Kameras nicht aus, und der Node kannte die Stunde nicht. Jetzt fordert der Hub zur Referenzstunde (Ortszeit,
+  einmal je Tag, nicht in der Nachtruhe) ein Bild an; der Node holt die Anforderung beim nächsten Abruf, und das
+  Bild wird als Referenzbild abgelegt.
+- Die Einrichtung einer Edge-Kamera (`/edge-cameras`) setzt eine eingestellte Referenzstunde nicht mehr zurück.
+
 ## 2026-11-02 (36) — Sensoren beim Grow-Wechsel übernehmen
 
 - Neue Aktion „Sensoren und Geräte aus einem früheren Grow übernehmen" (`POST /grows/{id}/adopt`):

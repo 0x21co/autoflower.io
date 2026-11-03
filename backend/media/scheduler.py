@@ -30,7 +30,7 @@ from core.clock import Clock
 from core.config import Settings
 from core.logging import get_logger
 from media.camera import CameraRegistry
-from media.capture import CaptureResult, capture, due_kind
+from media.capture import CaptureResult, capture, due_kind, request_reference
 from media.models import Camera
 from media.storage import build_store
 
@@ -124,6 +124,11 @@ class CameraScheduler:
                 # Einstellung selbst ab (ADR-0029); der Hub braucht sie nur, damit
                 # `GET /api/v1/ingest/cameras/{id}/config` sie weitergeben kann.
                 if self._registry.require(camera.driver_type).remote:
+                    # Nur das Referenzbild lässt sich von hier aus anstossen: als
+                    # Anforderung, die der Node beim nächsten Abruf abholt.
+                    reason = await request_reference(session, camera, now, self._zone)
+                    if reason is not None:
+                        log.info("Aufnahme angefordert", extra={"kamera": camera.id, "grund": reason})
                     continue
                 decision = await due_kind(session, camera, now, self._zone)
                 if decision is None:
