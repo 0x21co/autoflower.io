@@ -1,10 +1,54 @@
 # STATUS
-Stand: 2026-11-02
+Stand: 2026-11-03 · Commit: siehe `git log -1` (Live-Stand `4fda8ba`, danach nur Doku)
 
 Diese Datei ist der Wiedereinstiegspunkt: wo das Projekt steht, was bekannt unfertig ist und
 was als Nächstes ansteht. Die Geschichte der Änderungen steht in
 [`CHANGELOG.md`](CHANGELOG.md), offene Entscheidungen in [`OPEN_QUESTIONS.md`](OPEN_QUESTIONS.md),
 getroffene Entscheidungen in [`adr/`](adr/).
+
+## Übergabe 2026-11-03: MCP und Agenten-Zusammenarbeit (WP-550 bis WP-564)
+
+**Ausgerollt auf `seed.autoflower.io`** (Live-Stack `/home/thomas/motherplant.io`, Update mit
+`sudo -n bash scripts/update.sh`). Entscheidungen: [`adr/0037-mcp-server-je-instanz.md`](adr/0037-mcp-server-je-instanz.md),
+[`adr/0038-agenten-zusammenarbeit.md`](adr/0038-agenten-zusammenarbeit.md); Gesamtbild:
+[`AGENTEN_KONZEPT.md`](AGENTEN_KONZEPT.md); Bedienung: [`BETRIEB.md`](BETRIEB.md) §14.
+
+**Was gebaut ist** (alles in `backend/api/`, getestet in `backend/tests/`):
+- `mcp.py`: MCP-Server `POST /mcp` (Streamable HTTP, zustandslos, ohne SDK). Werkzeuge `api_search`, `api_describe`,
+  `api_read`, `api_write` plus Aufgaben-Werkzeuge in `mcp_tools.py` (`grow_status`, `grow_report` mit `format: markdown`,
+  `grow_history`, `grow_diagnose`, `setup_checklist`, `propose_change`), `playbook_get`, MCP-Prompts und -Resources.
+- `mcp_playbooks/*.md` + `mcp_playbook_store.py`: Playbooks Deutsch/Englisch (`rules`, `status`, `history`, `diagnose`, `setup`), ohne Zielwerte.
+- `auth_guard.py`: Bearer-Token (`afl_…`), Umfang `read`/`write`, Sperrliste `AGENT_BLOCKED` (Sicherheitsgrenzen, Autonomie-Level,
+  Benutzer/Tokens, Backup-Restore, Firmware), `agent_refusal()`; Autonomie-Level im Body von `PATCH/POST /grows` über `deps.refuse_agent`.
+  **Agenten dürfen Geräte schalten** (bewusst, Entscheidung des Benutzers; Safety Policy greift weiter).
+- `v1/auth.py` (`/auth/tokens`), `auth/models.py` (`ApiToken`, `OAuthClient`, `OAuthFlow`, `AgentProposal`), Migrationen `0082`, `0083`.
+- `oauth.py`: OAuth 2.1 mit PKCE (S256), dynamische Registrierung, Anmelde- und Freigabeseite, Refresh. Endpunkte `/oauth/*`, `/.well-known/oauth-*`.
+- `v1/agent_proposals.py`: Agent schlägt Sicherheitsgrenzen/Autonomie-Level vor, nur `admin` gibt frei (`approve`/`reject` für Agenten gesperrt).
+- Frontend: Einstellungen → System → „Agenten-Zugang (MCP)" (`components/AgentTokens.tsx`) und „Vorschläge von Agenten" (`components/AgentProposals.tsx`).
+- `MOTHERPLANT_MCP_ENABLED` (Standard an). nginx-Vorlagen in `docker/proxy/`, `docker/nginx/`.
+- Behoben: Backup-Zeitplan sicherte alle 5 Minuten (`migration-…`-Ordner galt als „neuestes"), jetzt `core/backup.py: scheduled()`.
+
+**Nicht erledigt / offen:**
+1. **Noch nie mit einem echten Client geprüft:** Claude-Desktop-Connector per OAuth gegen `https://seed.autoflower.io/mcp`, ChatGPT (Developer Mode).
+   Die Aussagen zu ChatGPT stützen sich auf Dritt-Quellen (nur Werkzeuge, OAuth/keine Anmeldung, nur entfernte HTTPS-Server); vor dem Verlass die OpenAI-Doku prüfen.
+2. **F-008** in `OPEN_QUESTIONS.md`: braucht jede Kundeninstanz ein eigenes Zertifikat für MCP (Wildcard oder je Instanz), und wie ist es bei Instanzen ohne öffentlichen Namen.
+3. **Kundeninstanzen (`update.sh --cloud`) sind nicht aktualisiert**; nginx-Vorlagen auf einer Kundenmaschine nicht erprobt.
+4. Zurückgestellt: Fotos als Bildinhalt, PDF-Download-Link (siehe `AGENTEN_KONZEPT.md`, Ausgabeformate).
+5. Lokal ohne `REQUIRE_AUTH` ist MCP nur über API-Login + Token nutzbar (curl-Beispiel in `BETRIEB.md` §14.1); die Oberfläche selbst dort nicht geprüft.
+6. Der volle Backend-Testlauf zeigte zuletzt nur einen (inzwischen behobenen) Fehler; die Ergebniszeile wurde nicht mitgeschrieben. `mypy` meldet 2 alte Fehler in `api/v1/grows.py:805`.
+
+**Falle: Rechner und Test-Umgebung.**
+- Der Entwicklungs-/Live-Rechner hat 3,8 GB RAM (Swap jetzt 4 GB, `swappiness=10`) und `/` ist knapp (um 90 %). `pytest -n 8` zusammen mit `npm ci` hat ihn in den OOM getrieben:
+  Backend-Tests mit `-n 2`, Frontend-Prüfung nacheinander. Aufräumen lohnt: `/home/thomas/motherplant.io/.updates` (11 GB), Volume `motherplant_backup-data` (nach der Korrektur
+  schrumpft es selbst), `docker image prune -a`, `docker builder prune`.
+- Tests laufen im Compose-Projekt `aftest` (eigene `.env` im Klon mit Ports 25432/21883/…; **nie** das Projekt `motherplant`, das ist die Live-Instanz).
+  Reste von mir: Volumes `aftest_*` (db-data ~330 MB, frontend-modules ~520 MB), Container `aftest-*` (gestoppt).
+- **Arbeitsordner:** `/home/thomas/autoflower.io-public` (Klon des öffentlichen Repos). `/home/thomas/autoflower.io` ist das eingefrorene Archiv (alte Historie, alte
+  E-Mail, `origin` zeigt trotzdem aufs öffentliche Repo: dort nie pushen). Git-Identität nur `0x21 <mail@0x21.co>` (global gesetzt).
+- **Host-nginx** von `seed.autoflower.io`: `/etc/nginx/sites-available/seed.autoflower.io` (Sicherung `….bak-mcp-20261103T220248Z`), enthält den `/mcp`/`/oauth`-Block;
+  geändert mit `sudo -n`, `nginx -t`, `systemctl reload nginx`. Backend `127.0.0.1:3102`, Frontend `3101`.
+- **Aufräumen, wenn gewünscht:** OAuth-Test-Client „smoke" in Tabelle `oauth_client`; der Token `claude` (Präfix `afl_-8Uf`, `write`) wurde im Chat offengelegt und sollte
+  in der Oberfläche widerrufen werden. Auf dem Mac des Benutzers steht ein alter `mcpServers`-Eintrag mit festem Token in `claude_desktop_config.json`.
 
 ## Aktuelles Arbeitspaket
 WP-548 — PTZ-Fernsteuerung für die OBSBOT Tail Air · Status: IN_PROGRESS
