@@ -29,8 +29,13 @@ WP-548 — PTZ-Fernsteuerung für die OBSBOT Tail Air · Status: IN_PROGRESS
   bestehende Kamera-Zeilen verwaisen lassen.
 
 ## Nächste Schritte
-- MCP-Server: Entscheidung in `adr/0037-mcp-server-je-instanz.md` (WP-550 bis WP-557, Reihenfolge dort).
-  Beginnen mit WP-551 (API-Tokens), sobald WP-548 abgeschlossen ist.
+- MCP (ADR-0037): WP-550 bis WP-556 sind umgesetzt (Tokens, `/mcp`, Sperren, Audit, Frontend-Karte,
+  nginx, `BETRIEB.md` §14). **Offen:** WP-557 (OAuth 2.1 mit PKCE, Phase 2), die Frage, ob
+  `POST /safety/{id}/fail-safe` für Agenten erlaubt bleibt (jetzt: erlaubt), und ein Test mit zwei
+  Instanzen nebeneinander (Token der einen darf nie in die andere — durch getrennte Datenbanken
+  gegeben, aber nicht gemessen).
+- **Falle (Testlauf):** der Entwicklungsrechner hat 3,8 GB RAM. `pytest -n 8` zusammen mit `npm ci`
+  hat ihn in den OOM getrieben; Backend-Tests mit `-n 2` und Frontend-Prüfung nacheinander fahren.
 - WP-549: Backend-Tests, Lint und `edge/camera-node` auf einer frischen Arbeitskopie
   lauffähig machen; ein Teil der bekannten Fehlschläge ist dort eingetragen.
 - Die PTZ-Bytefolgen mit echter Hardware gegenprüfen.

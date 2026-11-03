@@ -29,8 +29,13 @@ from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse
 
-from auth.models import Role, User, may
-from auth.service import COOKIE_NAME, first_user_pending, resolve
+from auth.models import ApiToken, Role, TokenScope, User, may
+from auth.service import (
+    COOKIE_NAME,
+    first_user_pending,
+    resolve,
+    resolve_api_token,
+)
 from core.clock import Clock
 from core.database import Database
 from core.logging import get_logger
@@ -182,6 +187,9 @@ PATTERN_RULES: tuple[tuple[re.Pattern[str], Role], ...] = (
 RULES: tuple[tuple[str, Role], ...] = (
     # **Reihenfolge zählt: der erste passende Präfix gewinnt.**
     ("/api/v1/auth/users", Role.OWNER),
+    # Eigene API-Tokens anlegen darf jeder, auch ein `viewer` (ADR-0037): der Token erbt nur
+    # die Rolle seines Besitzers und kann sie nie überschreiten.
+    ("/api/v1/auth/tokens", Role.VIEWER),
     ("/api/v1/safety", Role.ADMIN),
     ("/api/v1/nodes", Role.ADMIN),
     ("/api/v1/sensors", Role.ADMIN),
@@ -224,6 +232,67 @@ eine Anfrage tut.
 """
 
 
+AGENT_HEADER = "X-Motherplant-Agent"
+"""Marke, die der MCP-Server an seine **internen** Aufrufe hängt (ADR-0037).
+
+**Sie kann nur einschränken.** Ein externer Aufrufer, der sie mitschickt, bekommt die
+Agenten-Sperren — mehr nicht; sie öffnet nichts. Darum darf sie ungeprüft gelten."""
+
+BEARER_PREFIX = "bearer "
+
+MCP_PATH = "/mcp"
+"""Der MCP-Endpunkt (ADR-0037). Verlangt **immer** einen gültigen API-Token, auch wenn die
+Anlage sonst ohne Anmeldung läuft: ein Agent soll nie anonym und unbegrenzt zugreifen."""
+
+AGENT_BLOCKED: tuple[tuple[re.Pattern[str], frozenset[str] | None, str], ...] = (
+    (
+        re.compile(r"^/api/v1/auth(?!/(me|status)/?$)(/|$)"),
+        None,
+        "Anmeldung, Benutzer, Passwörter und Tokens verwaltet nur ein Mensch in der Oberfläche.",
+    ),
+    (
+        re.compile(r"^/api/v1/safety(?!/[^/]+/fail-safe/?$)(/|$)"),
+        WRITE_METHODS,
+        "Sicherheitsgrenzen ändert nur ein Mensch in der Oberfläche (ADR-0037).",
+    ),
+    (
+        re.compile(r"^/api/v1/ai-mode(/|$)"),
+        WRITE_METHODS,
+        "Der AI-Modus verschiebt den Autonomie-Level; den ändert nur ein Mensch (ADR-0037).",
+    ),
+    (
+        re.compile(r"^/api/v1/settings/betriebsart(/|$)"),
+        WRITE_METHODS,
+        "Die Betriebsart setzt Autonomie-Level; die ändert nur ein Mensch (ADR-0037).",
+    ),
+    (
+        re.compile(r"^/api/v1/settings/backup/(restore|upload)(/|$)"),
+        WRITE_METHODS,
+        "Eine Wiederherstellung überschreibt die ganze Anlage; die löst nur ein Mensch aus.",
+    ),
+    (
+        re.compile(r"^/api/v1/(firmware|provisioning)(/|$)"),
+        WRITE_METHODS,
+        "Firmware und Erstflash fasst nur ein Mensch an, der am Gerät steht.",
+    ),
+)
+"""Pfade, die ein Agent **nie** erreicht — unabhängig von Rolle und Token-Scope (ADR-0037,
+Entscheidung 3 und 4). Je Zeile: Muster, betroffene Methoden (`None` = alle), Begründung.
+
+Wie überall hier: Muster mit `^` und `(/|$)`, nicht als Präfix (ADR-0022 P0-2). Der
+Autonomie-Level im Body von `PATCH /grows/{id}` steht **nicht** hier, sondern im Handler
+(`api/deps.refuse_agent`): derselbe Pfad ändert auch den Namen."""
+
+
+def agent_refusal(method: str, path: str) -> str | None:
+    """Begründung, wenn ein Agent diesen Aufruf **nie** machen darf, sonst `None`."""
+    normal = path if path == "/" else path.rstrip("/")
+    for pattern, methods, reason in AGENT_BLOCKED:
+        if pattern.match(normal) and (methods is None or method.upper() in methods):
+            return reason
+    return None
+
+
 class AuthGuardMiddleware(BaseHTTPMiddleware):
     """Prüft Sitzung und Rolle.
 
@@ -250,16 +319,44 @@ class AuthGuardMiddleware(BaseHTTPMiddleware):
         self, request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
         request.state.user = None
+        request.state.api_token = None
+        request.state.agent = AGENT_HEADER.lower() in request.headers
         path = request.url.path
 
-        token = request.cookies.get(COOKIE_NAME)
-        if token:
+        bearer = request.headers.get("authorization", "")
+        if bearer.lower().startswith(BEARER_PREFIX):
+            # **Ein API-Token gilt vor dem Cookie** (ADR-0037) und wird immer geprüft.
+            resolved = await self._api_token(bearer[len(BEARER_PREFIX) :].strip())
+            if resolved is not None:
+                request.state.user, request.state.api_token = resolved
+                request.state.agent = True
+        elif token := request.cookies.get(COOKIE_NAME):
             # **Ein mitgeschicktes Token wird immer geprüft**, auch ohne Pflicht (ADR-0008).
             request.state.user = await authenticate(
                 self._database, self._clock, token, self._idle_after
             )
 
-        if self._open(request.method, path, request.headers) or not self._required:
+        if path == MCP_PATH or path.startswith(MCP_PATH + "/"):
+            if request.state.api_token is None:
+                return _refused(
+                    401,
+                    "Für MCP braucht es einen API-Token.",
+                    "Einen Token legen Sie in der Oberfläche an (Profil → Agenten-Zugang) und "
+                    "senden ihn als 'Authorization: Bearer afl_…'.",
+                    headers={"WWW-Authenticate": "Bearer"},
+                )
+            return await call_next(request)
+
+        if request.state.agent:
+            refusal = self._agent_refusal(request.method, path, request.state.api_token)
+            if refusal is not None:
+                return _refused(403, "Das ist für Agenten gesperrt.", refusal)
+
+        # **Ein gültiger API-Token wird auch ohne Anmeldepflicht nach seiner Rolle behandelt**
+        # (ADR-0037): wer einen Agenten zulässt, bekommt keine Rechte, die sein Besitzer nicht hat.
+        if self._open(request.method, path, request.headers) or (
+            not self._required and request.state.api_token is None
+        ):
             return await call_next(request)
 
         user = request.state.user
@@ -302,6 +399,19 @@ class AuthGuardMiddleware(BaseHTTPMiddleware):
             )
 
         return await call_next(request)
+
+    async def _api_token(self, plain: str) -> tuple[User, ApiToken] | None:
+        async with self._database.session_factory() as session:
+            resolved = await resolve_api_token(session, token=plain, now=self._clock.now())
+            await session.commit()
+        return resolved
+
+    @staticmethod
+    def _agent_refusal(method: str, path: str, token: ApiToken | None) -> str | None:
+        """Warum ein Agent diesen Aufruf nicht machen darf — Scope zuerst, dann die Sperrliste."""
+        if token is not None and token.scope is TokenScope.READ and method.upper() in WRITE_METHODS:
+            return "Dieser Token darf nur lesen. Für Änderungen braucht es einen Token mit 'write'."
+        return agent_refusal(method, path)
 
     async def _first_user(self, method: str, path: str) -> bool:
         """Ob dies der Aufruf ist, der den **ersten** Benutzer anlegt.
@@ -401,7 +511,9 @@ async def authenticate(
     return user
 
 
-def _refused(status_code: int, message: str, detail: str) -> JSONResponse:
+def _refused(
+    status_code: int, message: str, detail: str, headers: dict[str, str] | None = None
+) -> JSONResponse:
     """Eine Ablehnung, die sagt, was zu tun ist.
 
     Nicht nur „401": wer eine Anlage im eigenen Netz bedient, hat keinen Support, und ein
@@ -414,4 +526,5 @@ def _refused(status_code: int, message: str, detail: str) -> JSONResponse:
             "message": message,
             "details": {"hinweis": detail},
         },
+        headers=headers,
     )

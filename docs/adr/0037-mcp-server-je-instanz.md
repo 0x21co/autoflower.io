@@ -42,8 +42,10 @@ hinter der Safety Policy (ADR-0004).
 zur Laufzeit aus dem OpenAPI-Schema der Instanz erzeugt, und dort gibt es in Form B keinen
 Aktorpfad (ADR-0025, 1a).
 
-Die neue Abhängigkeit (das `mcp`-SDK) wird vor der Aufnahme auf ARM-Baubarkeit ohne
-Compiler geprüft — dieselbe Begründung wie bei PBKDF2 in ADR-0013.
+**Umsetzung ohne `mcp`-SDK (2026-11-03).** Gebraucht wird Streamable HTTP zustandslos: eine
+JSON-RPC-Nachricht rein, eine JSON-Antwort raus. Das sind ~300 Zeilen (`backend/api/mcp.py`), und die
+Anlage behält ihre Abhängigkeiten (local first, ARM ohne Compiler — dieselbe Begründung wie bei
+PBKDF2, ADR-0013). Kein Strom vom Server zum Client, keine Sitzung: `GET /mcp` ist `405`.
 
 ## Entscheidung 2: Zugang über persönliche API-Tokens (Phase 1), OAuth später
 
@@ -88,6 +90,9 @@ zur Hardware ohne Safety Policy Engine).
   Sperre sitzt darum **im Handler**: kommt die Anfrage über einen API-Token und enthält
   `autonomy_level`, wird sie mit `403` abgelehnt; der Rest des `PATCH` bleibt erlaubt.
   Dasselbe gilt für `POST /grows` mit einem `autonomy_level` ungleich dem Standard.
+* Zusätzlich gesperrt (Prüfung der Liste aus WP-550): schreibende Aufrufe unter `/api/v1/ai-mode`
+  (Ein-/Ausschalten verschiebt den Autonomie-Level, `ai_mode.sync_level`) und
+  `/api/v1/settings/betriebsart` (setzt Level auf 0).
 * Die Sperre hängt am **Anmeldeweg** (Token statt Cookie), nicht an der Rolle. Das
   `User`-Objekt trägt dafür ein Merkmal „kam über API-Token".
 * Weitere Pfade, die denselben Zustand berühren (`api/v1/ai_mode.py`, Betriebsart), werden in
@@ -118,11 +123,13 @@ dieselben Endpunkte läuft.
 210 einzelne Tools überfordern einen Agenten bei Kontext und Auswahl. Zwei Schichten:
 
 1. **Generische Werkzeuge aus dem OpenAPI-Schema** (zur Laufzeit, je Instanz): `api_search`
-   (Endpunkte nach Stichwort oder Tag), `api_describe` (Schema eines Endpunkts), `api_call`
-   (Methode, Pfad, Parameter, Body). Damit ist alles erreichbar, was die Oberfläche kann,
+   (Endpunkte nach Stichwort oder Tag), `api_describe` (Schema eines Endpunkts), `api_read` (GET)
+   und `api_write` (POST/PUT/PATCH/DELETE, Pflichtfeld `reason`). **Lesen und Schreiben sind zwei
+   Werkzeuge**, damit ein Client Lesen freigeben und Schreiben bestätigen lassen kann. Damit ist alles erreichbar, was die Oberfläche kann,
    und das Schema ist nie veraltet. `api_call` akzeptiert nur Pfade, die im Schema stehen.
-2. **Etwa 10–15 handgeschriebene Tools** für Häufiges (aktuelle Messwerte, Grows,
-   Alarme, Automationen, Geräteliste).
+2. *(Nicht umgesetzt, bei Bedarf später.)* Etwa 10–15 handgeschriebene Tools für Häufiges. Die
+   vier generischen decken alles ab; zusätzliche Tools kämen nur für Abläufe, die ein Agent mit
+   ihnen schlecht trifft.
 
 Jedes Tool trägt `readOnlyHint`/`destructiveHint`, abgeleitet aus der HTTP-Methode.
 `DELETE` und andere zerstörende Aufrufe verlangen im Client eine Bestätigung.

@@ -20,6 +20,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 import core.registry  # noqa: F401 — muss vor dem ersten Query importiert sein
+from api import mcp as mcp_endpoints
 from api.auth_guard import AuthGuardMiddleware
 from api.context import VERSION, AppContext, build_context
 from api.middleware import AccessLogMiddleware, CorrelationIdMiddleware
@@ -627,6 +628,9 @@ def create_app(settings: Settings | None = None, *, database: Database | None = 
     # wird — genau das, was §34 ausschliesst. Ein zweiter Mountpunkt ist eine zweite
     # Angriffsfläche; er braucht denselben Schutz oder darf nicht existieren.
     app.include_router(health_endpoints.router, include_in_schema=False)
+    # MCP (ADR-0037): kein zweiter Mountpunkt der API, sondern ein eigener Endpunkt, den
+    # `AuthGuardMiddleware` ohne gültigen API-Token nie durchlässt (`MCP_PATH`).
+    app.include_router(mcp_endpoints.router)
 
     @app.exception_handler(StarletteHTTPException)
     async def handle_http_error(_: Request, exc: StarletteHTTPException) -> JSONResponse:

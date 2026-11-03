@@ -12,7 +12,7 @@ einen Anmeldeversuch erfahren würde.
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
@@ -21,17 +21,20 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 
 from api.deps import ContextDep, SessionDep
-from auth.models import Role, User, may
+from auth.models import Role, TokenScope, User, may
 from auth.service import (
     COOKIE_NAME,
     SESSION_LIFETIME,
     change_password,
     count_users,
+    create_api_token,
     create_user,
     first_user_pending,
+    list_api_tokens,
     login,
     logout,
     logout_everywhere,
+    revoke_api_token,
     set_enabled,
     set_role,
 )
@@ -326,3 +329,73 @@ def _require_owner(user: User) -> None:
     """
     if not may(user.role, Role.OWNER):
         raise ForbiddenError("Benutzer verwalten darf nur ein Owner.")
+
+
+# ── API-Tokens für Agenten (ADR-0037) ─────────────────────────────────────────
+
+
+class TokenOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    name: str
+    token_prefix: str
+    scope: TokenScope
+    expires_at: datetime | None
+    last_used_at: datetime | None
+    revoked_at: datetime | None
+    created_at: datetime
+
+
+class TokenCreated(TokenOut):
+    token: str
+    """Der Token im Klartext. **Er steht nur in dieser Antwort** — gespeichert wird sein Hash."""
+
+
+class TokenIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(min_length=1, max_length=80)
+    scope: TokenScope = TokenScope.READ
+    expires_in_days: int = Field(default=90, ge=1, le=365)
+
+
+@router.get("/tokens", response_model=list[TokenOut], summary="Eigene API-Tokens")
+async def tokens(user: CurrentUser, session: SessionDep) -> list[TokenOut]:
+    return [TokenOut.model_validate(row) for row in await list_api_tokens(session, user=user)]
+
+
+@router.post(
+    "/tokens",
+    response_model=TokenCreated,
+    status_code=http_status.HTTP_201_CREATED,
+    summary="API-Token anlegen",
+)
+async def new_token(
+    payload: TokenIn, user: CurrentUser, session: SessionDep, context: ContextDep
+) -> TokenCreated:
+    """Legt einen Token für den Angemeldeten an. Es gibt **keine** Tokens für andere Benutzer."""
+    created = await create_api_token(
+        session,
+        user=user,
+        name=payload.name,
+        scope=payload.scope,
+        now=context.clock.now(),
+        expires_in=timedelta(days=payload.expires_in_days),
+    )
+    await session.commit()
+    return TokenCreated(**TokenOut.model_validate(created.token).model_dump(), token=created.plain)
+
+
+@router.delete(
+    "/tokens/{token_id}",
+    status_code=http_status.HTTP_204_NO_CONTENT,
+    response_class=Response,
+    summary="API-Token widerrufen",
+)
+async def delete_token(
+    token_id: str, user: CurrentUser, session: SessionDep, context: ContextDep
+) -> None:
+    if not await revoke_api_token(session, user=user, token_id=token_id, now=context.clock.now()):
+        raise HTTPException(status_code=http_status.HTTP_404_NOT_FOUND, detail="Unbekannter Token.")
+    await session.commit()

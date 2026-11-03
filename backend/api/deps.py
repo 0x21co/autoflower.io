@@ -126,3 +126,17 @@ def require_admin(request: Request, was: str) -> None:
                 f"Ihre Rolle ist '{user.role.value}'."
             ),
         )
+
+
+def refuse_agent(request: Request, was: str) -> None:
+    """Verweigert einem Agenten (API-Token oder MCP) eine Änderung, die nur ein Mensch macht.
+
+    Für Fälle, in denen der **Pfad** nicht sagt, was die Anfrage tut — der Autonomie-Level
+    steckt im Body von `PATCH /grows/{id}` (ADR-0037, Entscheidung 3). Die Sperre hängt am
+    Anmeldeweg, nicht an der Rolle: auch der Token eines `owner` darf es nicht.
+    """
+    if getattr(request.state, "agent", False):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=f"Agenten dürfen {was} nicht. Das ändert nur ein Mensch in der Oberfläche.",
+        )

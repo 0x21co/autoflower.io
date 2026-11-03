@@ -19,6 +19,7 @@ Diese Anleitung beschreibt den geprüften Repository-Stand. Sie ist keine Zusich
 11. [Troubleshooting](#11-troubleshooting)
 12. [Grenzen und Quellen](#12-grenzen-und-quellen)
 13. [Kamera-Node auf einem Raspberry Pi](#13-kamera-node-auf-einem-raspberry-pi)
+14. [KI-Agenten anbinden (MCP)](#14-ki-agenten-anbinden-mcp)
 
 ## 1. Betriebsform und Voraussetzungen
 
@@ -1166,3 +1167,50 @@ journalctl -u motherplant-camera-edge -n 50 --no-pager
   weiss nicht, welche Modi die Kamera kann — WP-234.
 * **Keine Aktualisierung aus der Ferne.** Ein ausgelieferter Pi bekommt nie neue Software;
   der ESP32 hat dafür OTA, der Pi nicht — WP-236.
+
+## 14. KI-Agenten anbinden (MCP)
+
+Jede Instanz hat einen **MCP-Server** unter `https://<Adresse>/mcp` (lokal: `http://<Hub>:<Port>/mcp`,
+bei direktem Zugriff auf das Backend `http://<Hub>:8000/mcp`). Entscheidung und Grenzen:
+[`adr/0037-mcp-server-je-instanz.md`](adr/0037-mcp-server-je-instanz.md). Es gibt **keinen zentralen**
+MCP-Server: wer mehrere Instanzen hat, trägt mehrere Einträge in seinen Client ein.
+
+**Einrichten**
+
+1. In der Oberfläche anmelden: Einstellungen → System → **Agenten-Zugang (MCP)**.
+2. Name, Umfang (`nur lesen` ist der Standard) und Laufzeit wählen, **Token anlegen**. Der Token
+   (`afl_…`) wird **nur einmal** angezeigt.
+3. Im Client als Bearer-Token eintragen. Beispiel Claude Code:
+
+   ```bash
+   claude mcp add --transport http autoflower https://site-001.example.org/mcp \
+     --header "Authorization: Bearer afl_…"
+   ```
+
+   Clients ohne HTTP-MCP gehen über `mcp-remote` oder einen anderen Brückenprozess mit demselben
+   Header.
+
+**Was der Agent bekommt:** vier Werkzeuge — `api_search`, `api_describe`, `api_read` (GET) und
+`api_write` (POST/PUT/PATCH/DELETE, mit Pflichtfeld `reason`). Sie decken **jeden** Endpunkt ab, den
+die Oberfläche benutzt; die Liste kommt zur Laufzeit aus dem OpenAPI-Schema der Instanz und ist darum
+nie veraltet (in Form B ohne Schaltpfade). Die Rechte sind die der **Rolle des Besitzers**; der Umfang
+des Tokens kann sie nur einschränken.
+
+**Was ein Agent nie darf**, unabhängig von Rolle und Umfang: Sicherheitsgrenzen ändern, den
+Autonomie-Level ändern (auch über AI-Modus und Betriebsart), Benutzer, Passwörter und Tokens verwalten,
+Backups wiederherstellen, Firmware ablegen oder flashen. Diese Pfade fehlen in der Suche und werden mit
+`403` abgewiesen (`AGENT_BLOCKED` in `backend/api/auth_guard.py`). Der Fail-Safe-Aufruf bleibt erlaubt.
+
+**Nachvollziehbar:** jede Änderung steht im Audit Log als Akteur `agent` / `mcp:<Token-Name>`, mit dem
+Grund des Agenten und dem Body (Felder mit `pass`, `token`, `secret`, `key` geschwärzt).
+
+**Widerrufen:** am selben Ort. Ein widerrufener oder abgelaufener Token und die Tokens eines
+abgeschalteten Benutzers gelten sofort nicht mehr.
+
+**Hinweis Prompt-Injection:** Notizen, Namen und Alarmtexte aus der Anlage landen im Kontext des
+Agenten. Deshalb ist `nur lesen` der Standard, und der Client sollte `api_write` bestätigen lassen
+(das Werkzeug trägt `destructiveHint`).
+
+**Cloud:** nginx reicht `/mcp` direkt ans Backend (Vorlagen unter `docker/proxy/` und `docker/nginx/`),
+ohne Puffer, mit den Rate-Limits des jeweiligen `server`-Blocks. DNS und Zertifikat sind dieselben wie
+für die Oberfläche.

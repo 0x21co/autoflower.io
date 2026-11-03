@@ -135,3 +135,48 @@ class Session(Base, UUIDPrimaryKey, Timestamped):
     Nicht für eine Statistik, sondern damit jemand eine fremde Sitzung erkennen kann: „von
     diesem Gerät wurde vor zwei Wochen zuletzt zugegriffen" ist die Information, die zählt.
     """
+
+
+class TokenScope(enum.StrEnum):
+    """Was ein API-Token darf — **höchstens** das, was sein Besitzer darf (ADR-0037)."""
+
+    READ = "read"
+    """Nur lesen. Der Standard: ein Agent, der nur zusieht, kann nichts verstellen."""
+
+    WRITE = "write"
+    """Lesen und schreiben, soweit die Rolle des Besitzers es erlaubt."""
+
+
+class ApiToken(Base, UUIDPrimaryKey, Timestamped):
+    """Ein persönlicher Zugangs-Token für Agenten (MCP) und Skripte (ADR-0037).
+
+    Gespeichert wird **nur der Hash**, in derselben deterministischen Form wie bei Sitzungen
+    (`core.secrets.lookup_hash`): ein Token trägt 256 Bit Zufall, und der Aufruf muss die
+    Zeile über den Hash finden. **Die Rolle steht nicht hier**, sondern wird bei jedem Aufruf
+    aus dem Besitzer gelesen: wer die Rolle verliert oder abgeschaltet wird, verliert damit
+    sofort auch seine Tokens, ohne dass jemand sie einzeln widerrufen müsste.
+    """
+
+    __tablename__ = "api_token"
+    __table_args__ = (
+        Index("ix_api_token_hash", "token_hash", unique=True),
+        Index("ix_api_token_user", "user_id"),
+    )
+
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("app_user.id", ondelete="CASCADE"), nullable=False
+    )
+    name: Mapped[str] = mapped_column(String(80), nullable=False)
+    """Wofür der Token ist („Claude Desktop Laptop“). Steht im Audit Log als `mcp:<name>`."""
+
+    token_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    token_prefix: Mapped[str] = mapped_column(String(16), nullable=False)
+    """Die ersten Zeichen im Klartext, damit sich ein Token in der Liste erkennen lässt. Zu kurz,
+    um daraus etwas zu gewinnen."""
+
+    scope: Mapped[TokenScope] = mapped_column(
+        Enum(TokenScope, name="token_scope"), default=TokenScope.READ, nullable=False
+    )
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)

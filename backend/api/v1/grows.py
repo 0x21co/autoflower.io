@@ -21,7 +21,7 @@ from analytics.experiment import build as build_experiment
 from analytics.report import GrowReport
 from analytics.report import build as build_report
 from api.context import AppContext
-from api.deps import ContextDep, SessionDep, require_admin
+from api.deps import ContextDep, SessionDep, refuse_agent, require_admin
 from api.history_guard import count_rows, refuse_if_history
 from automation import ai_mode
 from automation.lighting import schedule_from
@@ -336,12 +336,16 @@ async def list_grows(
 @router.post(
     "", response_model=GrowOut, status_code=status.HTTP_201_CREATED, summary="Grow anlegen"
 )
-async def create_grow(payload: GrowIn, session: SessionDep, context: ContextDep) -> GrowOut:
+async def create_grow(
+    payload: GrowIn, request: Request, session: SessionDep, context: ContextDep
+) -> GrowOut:
     """Legt einen Grow an — mit Zonen und Phasen in einem Aufruf.
 
     Ohne Zonen bekommt er eine Canopy-Zone: ein Grow ohne Zone kann keine Sensoren
     sinnvoll zuordnen (Spec §22).
     """
+    if payload.autonomy_level != 0:
+        refuse_agent(request, "einen Grow mit Autonomie-Level anlegen")
     number = payload.number
     if number is None:
         highest = await session.scalar(select(func.max(Grow.number)))
@@ -521,6 +525,7 @@ async def update_grow(
     # ändert: ein Pfad sagt nicht immer, was eine Anfrage tut. Wer Geräte bedienen darf,
     # soll nicht die Stufe hochsetzen können, auf der die Anlage selbst schaltet.
     if "autonomy_level" in changes:
+        refuse_agent(request, "den Autonomie-Level ändern")
         require_admin(request, "den Autonomie-Level ändern")
 
     # Ein abgeschlossener Grow braucht ein Enddatum, sonst läuft der Tageszähler

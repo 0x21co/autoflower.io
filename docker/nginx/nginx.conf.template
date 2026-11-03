@@ -105,6 +105,25 @@ http {
             proxy_read_timeout 300s;
         }
 
+        # **MCP (ADR-0037) geht direkt ans Backend, nicht ueber das Frontend.** `location /` fuehrt
+        # zu Next.js, und das kennt `/mcp` nicht. Der Endpunkt verlangt selbst einen API-Token
+        # (`AuthGuardMiddleware`); dieser Ort entscheidet nur, welcher Container die Bytes liefert.
+        # Kein Puffern, damit ein Antwortstueck sofort beim Client ist. **Keine eigene
+        # `limit_req`-Zeile**, damit die Grenzen des `server`-Blocks gelten (eine Zeile hier
+        # haette sie verdraengt).
+        location = /mcp {
+            set $upstream_mcp backend;
+            proxy_pass http://$upstream_mcp:8000;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_buffering off;
+            proxy_read_timeout 300s;
+            client_max_body_size 1m;
+        }
+
         location / {
             # Variable statt festem Namen — siehe Begruendung beim `resolver` oben.
             set $upstream frontend;

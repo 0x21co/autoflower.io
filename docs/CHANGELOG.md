@@ -1,3 +1,16 @@
+## 2026-11-03 (38) — MCP-Server und API-Tokens (ADR-0037, WP-550 bis WP-556)
+
+- Neu: jede Instanz hat einen MCP-Server unter `/mcp`. Ein KI-Agent kann damit alles lesen und, mit
+  einem Schreib-Token, ändern, was die Oberfläche kann — mit den Rechten des Token-Besitzers.
+  Werkzeuge: `api_search`, `api_describe`, `api_read`, `api_write` (mit Pflichtgrund).
+- Neu: persönliche API-Tokens (`afl_…`), nur als Hash gespeichert, mit Umfang (`read`/`write`) und Ablauf;
+  anlegen und widerrufen unter Einstellungen → System → „Agenten-Zugang (MCP)". Migration `0082`.
+- Für Agenten gesperrt, unabhängig von Rolle und Umfang: Sicherheitsgrenzen, Autonomie-Level (auch über
+  AI-Modus und Betriebsart), Benutzer/Passwörter/Tokens, Backup-Wiederherstellung, Firmware und Erstflash.
+- Änderungen durch Agenten stehen im Audit Log als Akteur `agent` (`mcp:<Token-Name>`) mit Begründung.
+- nginx-Vorlagen (Cloud-Proxy, Host-Proxy, Hub) reichen `/mcp` direkt ans Backend.
+- Doku: `BETRIEB.md` Abschnitt 14.
+
 ## 2026-11-03 (38) — ADR-0037: MCP-Server je Instanz
 
 - Entscheidung dokumentiert (noch kein Code): ein MCP-Server je Instanz unter `/mcp`, Zugang über

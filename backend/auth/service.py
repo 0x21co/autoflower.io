@@ -24,7 +24,7 @@ from functools import lru_cache
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from auth.models import Role, Session, User, may
+from auth.models import ApiToken, Role, Session, TokenScope, User, may
 from core.clock import Clock
 from core.errors import ConflictError, ValidationError
 from core.logging import get_logger
@@ -409,6 +409,111 @@ async def prune_sessions(session: AsyncSession, *, now: datetime) -> int:
         await session.delete(row)
     await session.flush()
     return len(rows)
+
+
+# ── API-Tokens (ADR-0037) ────────────────────────────────────────────────────
+
+API_TOKEN_PREFIX = "afl_"
+"""Kennung vor dem Zufallsanteil. Damit erkennt der Anmeldepfad ein API-Token am Kopf
+(`Authorization: Bearer afl_…`) und Secret-Scanner erkennen ein verlorenes Token im Quelltext."""
+
+API_TOKEN_MAX_PER_USER = 20
+API_TOKEN_MAX_LIFETIME = timedelta(days=365)
+
+
+@dataclass(frozen=True, slots=True)
+class CreatedToken:
+    """Ein neu angelegter Token. Der Klartext steht **nur hier** und wird nie wieder gezeigt."""
+
+    token: ApiToken
+    plain: str
+
+
+async def create_api_token(
+    session: AsyncSession,
+    *,
+    user: User,
+    name: str,
+    scope: TokenScope,
+    now: datetime,
+    expires_in: timedelta | None,
+) -> CreatedToken:
+    """Legt einen Token für `user` an.
+
+    Ein Ablauf ist **Pflicht** (höchstens ein Jahr): ein Zugang, der nie endet, wird vergessen.
+    """
+    name = name.strip()
+    if not name:
+        raise ValidationError("Ein Token braucht einen Namen.")
+    if expires_in is None or expires_in <= timedelta(0) or expires_in > API_TOKEN_MAX_LIFETIME:
+        raise ValidationError("Die Laufzeit eines Tokens liegt zwischen einem Tag und einem Jahr.")
+    active = await session.scalar(
+        select(func.count())
+        .select_from(ApiToken)
+        .where(ApiToken.user_id == user.id, ApiToken.revoked_at.is_(None))
+    )
+    if (active or 0) >= API_TOKEN_MAX_PER_USER:
+        raise ConflictError(
+            f"Es gibt schon {API_TOKEN_MAX_PER_USER} aktive Tokens. Bitte zuerst eines widerrufen."
+        )
+    plain = API_TOKEN_PREFIX + new_token()
+    row = ApiToken(
+        user_id=user.id,
+        name=name,
+        token_hash=lookup_hash(plain),
+        token_prefix=plain[: len(API_TOKEN_PREFIX) + 4],
+        scope=scope,
+        expires_at=now + expires_in,
+    )
+    session.add(row)
+    await session.flush()
+    return CreatedToken(token=row, plain=plain)
+
+
+async def resolve_api_token(
+    session: AsyncSession, *, token: str, now: datetime
+) -> tuple[User, ApiToken] | None:
+    """Benutzer und Token zu einem Klartext-Token, oder `None`.
+
+    Ein Punktzugriff über `ix_api_token_hash`. Abgelaufen, widerrufen oder ein abgeschalteter
+    Besitzer heisst: nicht gefunden — und das sofort, weil die Rolle nicht am Token steht.
+    """
+    if not token.startswith(API_TOKEN_PREFIX):
+        return None
+    row = await session.scalar(select(ApiToken).where(ApiToken.token_hash == lookup_hash(token)))
+    if row is None or row.revoked_at is not None:
+        return None
+    if row.expires_at is not None and row.expires_at <= now:
+        return None
+    user = await session.get(User, row.user_id)
+    if user is None or not user.enabled:
+        return None
+    if (
+        row.last_used_at is None
+        or (now - row.last_used_at).total_seconds() >= LAST_SEEN_RESOLUTION_S
+    ):
+        row.last_used_at = now
+    return user, row
+
+
+async def list_api_tokens(session: AsyncSession, *, user: User) -> list[ApiToken]:
+    rows = await session.scalars(
+        select(ApiToken).where(ApiToken.user_id == user.id).order_by(ApiToken.created_at.desc())
+    )
+    return list(rows)
+
+
+async def revoke_api_token(
+    session: AsyncSession, *, user: User, token_id: str, now: datetime
+) -> bool:
+    """Widerruft einen **eigenen** Token. Fremde Tokens gibt es hier nicht: `False`."""
+    row = await session.get(ApiToken, token_id)
+    if row is None or row.user_id != user.id:
+        return False
+    if row.revoked_at is None:
+        row.revoked_at = now
+    await session.flush()
+    return True
 
 
 # ── Fehlversuche (Review P1-7) ────────────────────────────────────────────────

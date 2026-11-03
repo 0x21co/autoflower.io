@@ -106,6 +106,8 @@ class ActorType(enum.StrEnum):
     AUTOMATION = "automation"
     AI = "ai"
     SYSTEM = "system"
+    AGENT = "agent"
+    """Ein externer KI-Agent über MCP (ADR-0037). `actor_id` ist `mcp:<Token-Name>`."""
 
 
 class SubjectType(enum.StrEnum):

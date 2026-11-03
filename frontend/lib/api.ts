@@ -1457,6 +1457,17 @@ export interface AppUser {
   created_at: string;
 }
 
+export interface ApiTokenInfo {
+  id: string;
+  name: string;
+  token_prefix: string;
+  scope: "read" | "write";
+  expires_at: string | null;
+  last_used_at: string | null;
+  revoked_at: string | null;
+  created_at: string;
+}
+
 export function imageUrl(imageId: string): string {
   return `${BASE}/images/${imageId}/file`;
 }
@@ -1969,6 +1980,13 @@ export const api = {
     request<AppUser>("/auth/users", { method: "POST", body: JSON.stringify(body) }),
   updateUser: (id: string, body: { role?: string; enabled?: boolean }) =>
     request<AppUser>(`/auth/users/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
+  apiTokens: () => request<ApiTokenInfo[]>("/auth/tokens"),
+  createApiToken: (body: { name: string; scope: string; expires_in_days: number }) =>
+    request<ApiTokenInfo & { token: string }>("/auth/tokens", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  revokeApiToken: (id: string) => request<void>(`/auth/tokens/${id}`, { method: "DELETE" }),
   changePassword: (current: string, next: string) =>
     request<{ sessions_ended: number }>("/auth/password", {
       method: "POST",
