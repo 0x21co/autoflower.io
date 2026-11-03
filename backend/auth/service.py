@@ -450,7 +450,11 @@ async def create_api_token(
     active = await session.scalar(
         select(func.count())
         .select_from(ApiToken)
-        .where(ApiToken.user_id == user.id, ApiToken.revoked_at.is_(None))
+        .where(
+            ApiToken.user_id == user.id,
+            ApiToken.revoked_at.is_(None),
+            (ApiToken.expires_at.is_(None)) | (ApiToken.expires_at > now),
+        )
     )
     if (active or 0) >= API_TOKEN_MAX_PER_USER:
         raise ConflictError(

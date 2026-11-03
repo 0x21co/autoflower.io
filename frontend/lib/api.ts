@@ -1468,6 +1468,21 @@ export interface ApiTokenInfo {
   created_at: string;
 }
 
+export interface AgentProposal {
+  id: string;
+  grow_id: string;
+  grow_name: string | null;
+  kind: "safety_limits" | "autonomy_level";
+  payload: Record<string, unknown>;
+  current: Record<string, unknown> | null;
+  reason: string;
+  proposed_by: string;
+  status: "pending" | "approved" | "rejected";
+  created_at: string;
+  decided_by: string | null;
+  decided_at: string | null;
+}
+
 export function imageUrl(imageId: string): string {
   return `${BASE}/images/${imageId}/file`;
 }
@@ -1987,6 +2002,10 @@ export const api = {
       body: JSON.stringify(body),
     }),
   revokeApiToken: (id: string) => request<void>(`/auth/tokens/${id}`, { method: "DELETE" }),
+  agentProposals: (status?: string) =>
+    request<AgentProposal[]>(`/agent-proposals${status ? `?status=${status}` : ""}`),
+  decideProposal: (id: string, decision: "approve" | "reject") =>
+    request<AgentProposal>(`/agent-proposals/${id}/${decision}`, { method: "POST" }),
   changePassword: (current: string, next: string) =>
     request<{ sessions_ended: number }>("/auth/password", {
       method: "POST",

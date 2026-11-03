@@ -12,6 +12,7 @@ from fastapi import APIRouter
 from api.v1 import (
     ac_infinity,
     acknowledgements,
+    agent_proposals,
     ai_mode,
     alerts,
     audit,
@@ -53,6 +54,7 @@ api_router.include_router(health.router)
 api_router.include_router(auth.router)
 api_router.include_router(grows.router)
 api_router.include_router(ai_mode.router)
+api_router.include_router(agent_proposals.router)
 api_router.include_router(monitoring.router)
 api_router.include_router(phase_templates.router)
 api_router.include_router(profiles.router)

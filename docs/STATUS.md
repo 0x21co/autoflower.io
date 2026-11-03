@@ -29,11 +29,10 @@ WP-548 — PTZ-Fernsteuerung für die OBSBOT Tail Air · Status: IN_PROGRESS
   bestehende Kamera-Zeilen verwaisen lassen.
 
 ## Nächste Schritte
-- MCP (ADR-0037): WP-550 bis WP-556 sind umgesetzt (Tokens, `/mcp`, Sperren, Audit, Frontend-Karte,
-  nginx, `BETRIEB.md` §14). **Offen:** WP-557 (OAuth 2.1 mit PKCE, Phase 2), die Frage, ob
-  `POST /safety/{id}/fail-safe` für Agenten erlaubt bleibt (jetzt: erlaubt), und ein Test mit zwei
-  Instanzen nebeneinander (Token der einen darf nie in die andere — durch getrennte Datenbanken
-  gegeben, aber nicht gemessen).
+- MCP (ADR-0037, ADR-0038) ist gebaut und ausgerollt: Tokens, `/mcp`, Aufgaben-Werkzeuge, Playbooks DE/EN,
+  Vorschlags-Warteschlange, OAuth, nginx, `BETRIEB.md` §14. **Offen:** ein Test mit einem echten Client
+  (Claude-Desktop-Connector per OAuth gegen `https://seed.autoflower.io/mcp`, ChatGPT); Fotos als Bildinhalt und PDF-Link
+  (zurückgestellt); die Aussagen zu ChatGPT stützen sich auf Dritt-Quellen, vor dem Verlass die OpenAI-Doku prüfen.
 - **Falle (Testlauf):** der Entwicklungsrechner hat 3,8 GB RAM. `pytest -n 8` zusammen mit `npm ci`
   hat ihn in den OOM getrieben; Backend-Tests mit `-n 2` und Frontend-Prüfung nacheinander fahren.
 - WP-549: Backend-Tests, Lint und `edge/camera-node` auf einer frischen Arbeitskopie

@@ -21,6 +21,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 import core.registry  # noqa: F401 — muss vor dem ersten Query importiert sein
 from api import mcp as mcp_endpoints
+from api import oauth as oauth_endpoints
 from api.auth_guard import AuthGuardMiddleware
 from api.context import VERSION, AppContext, build_context
 from api.middleware import AccessLogMiddleware, CorrelationIdMiddleware
@@ -610,6 +611,7 @@ def create_app(settings: Settings | None = None, *, database: Database | None = 
         database=context.database,
         clock=context.clock,
         required=settings.require_auth,
+        mcp_enabled=settings.mcp_enabled,
     )
     app.add_middleware(AccessLogMiddleware, clock=context.clock)
     app.add_middleware(CorrelationIdMiddleware)
@@ -630,7 +632,9 @@ def create_app(settings: Settings | None = None, *, database: Database | None = 
     app.include_router(health_endpoints.router, include_in_schema=False)
     # MCP (ADR-0037): kein zweiter Mountpunkt der API, sondern ein eigener Endpunkt, den
     # `AuthGuardMiddleware` ohne gültigen API-Token nie durchlässt (`MCP_PATH`).
-    app.include_router(mcp_endpoints.router)
+    if settings.mcp_enabled:
+        app.include_router(mcp_endpoints.router)
+        app.include_router(oauth_endpoints.router)
 
     @app.exception_handler(StarletteHTTPException)
     async def handle_http_error(_: Request, exc: StarletteHTTPException) -> JSONResponse:

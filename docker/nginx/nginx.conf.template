@@ -105,13 +105,15 @@ http {
             proxy_read_timeout 300s;
         }
 
-        # **MCP (ADR-0037) geht direkt ans Backend, nicht ueber das Frontend.** `location /` fuehrt
+        # **MCP und OAuth (ADR-0037, ADR-0038) gehen direkt ans Backend, nicht ueber das Frontend.**
+# Gemeint sind genau `/mcp`, `/oauth/authorize|token|register` und die `.well-known`-Metadaten.
+# `location /` fuehrt
         # zu Next.js, und das kennt `/mcp` nicht. Der Endpunkt verlangt selbst einen API-Token
         # (`AuthGuardMiddleware`); dieser Ort entscheidet nur, welcher Container die Bytes liefert.
         # Kein Puffern, damit ein Antwortstueck sofort beim Client ist. **Keine eigene
         # `limit_req`-Zeile**, damit die Grenzen des `server`-Blocks gelten (eine Zeile hier
         # haette sie verdraengt).
-        location = /mcp {
+        location ~ ^/(mcp|oauth/(authorize|token|register)|\.well-known/oauth-(protected-resource|authorization-server)(/mcp)?)$ {
             set $upstream_mcp backend;
             proxy_pass http://$upstream_mcp:8000;
             proxy_http_version 1.1;

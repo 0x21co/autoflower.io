@@ -1,3 +1,17 @@
+## 2026-11-03 (39) — Agenten-Zusammenarbeit: Aufgaben-Werkzeuge, Playbooks, Vorschläge, OAuth (ADR-0038)
+
+- Neue MCP-Werkzeuge: `grow_status`, `grow_report` (auf Wunsch als Markdown), `grow_history`, `grow_diagnose`,
+  `setup_checklist`, `propose_change`, `playbook_get`. Jedes Ergebnis trägt zusätzlich strukturierte Daten.
+- Playbooks auf Deutsch und Englisch (Regeln, Status, Verlauf, Diagnose, Einrichtung), ausgeliefert als MCP-Prompt,
+  MCP-Resource und über `playbook_get`. Sie enthalten keine Zielwerte; die kommen aus den Phasen-Templates.
+- Vorschlags-Warteschlange: ein Agent kann Sicherheitsgrenzen und Autonomie-Level **vorschlagen**; ein Admin gibt in
+  der Oberfläche frei (Einstellungen → System → Vorschläge von Agenten). Migration `0083`.
+- OAuth 2.1 mit PKCE für Connector-Dialog und ChatGPT (`/oauth/…`, `/.well-known/oauth-…`); die Anmeldung ist die der Oberfläche.
+- `MOTHERPLANT_MCP_ENABLED` (Standard an). Agenten dürfen Geräte schalten (wie in der Oberfläche, hinter der Safety Policy).
+- nginx-Vorlagen und die Host-Konfiguration von `seed.autoflower.io` reichen die neuen Pfade ans Backend.
+- Fehler behoben: der Backup-Zeitplan sicherte alle fünf Minuten, weil ein `migration-…`-Ordner alphabetisch als
+  „neuestes Backup" galt (siehe `core/backup.py`, `scheduled()`).
+
 ## 2026-11-03 (38) — MCP-Server und API-Tokens (ADR-0037, WP-550 bis WP-556)
 
 - Neu: jede Instanz hat einen MCP-Server unter `/mcp`. Ein KI-Agent kann damit alles lesen und, mit

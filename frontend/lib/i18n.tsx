@@ -420,6 +420,18 @@ const EN: Record<string, string> = {
   "und kann später weitere Zugänge anlegen.": "and can add further accounts later.",
   // ── Passwort ──────────────────────────────────────────────────────────────
   "Passwort ändern": "Change password",
+  "Vorschläge von Agenten": "Agent proposals",
+  "Ein Agent darf Sicherheitsgrenzen und Autonomie-Level nicht ändern, aber vorschlagen. Ein Vorschlag wirkt erst, wenn du ihn freigibst.":
+    "An agent cannot change safety limits or autonomy levels, but it can propose them. A proposal takes effect only when you approve it.",
+  "Keine offenen Vorschläge.": "No open proposals.",
+  Freigeben: "Approve",
+  Ablehnen: "Reject",
+  "Vorschlag von": "Proposed by",
+  heute: "now",
+  vorgeschlagen: "proposed",
+  "Autonomie-Level": "Autonomy level",
+  "Für die Entscheidung braucht es die Rolle admin.": "Deciding needs the admin role.",
+
   "Agenten-Zugang (MCP)": "Agent access (MCP)",
   "Name (z. B. Claude Desktop Laptop)": "Name (e.g. Claude Desktop laptop)",
   "nur lesen": "read only",

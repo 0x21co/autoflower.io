@@ -171,3 +171,10 @@ Jedes Tool trägt `readOnlyHint`/`destructiveHint`, abgeleitet aus der HTTP-Meth
 **Offene Einzelfrage für WP-550:** `POST /safety/{grow_id}/fail-safe` löst keine Änderung der
 Grenzen aus, sondern bringt die Anlage in den sicheren Zustand. Vorschlag: für Agenten
 erlaubt, weil es die schützende Richtung ist. Bestätigung durch den Benutzer steht aus.
+
+## Nachtrag 2026-11-03: Entscheidungen des Benutzers
+
+* **Agenten dürfen Geräte schalten** (`POST /devices/{id}/actuate`, Rolle `operator`, Schreib-Token). Es gibt dafür
+  keine Sperre: der Weg läuft wie in der Oberfläche durch `ActuationGateway` und Safety Policy (ADR-0004). In Form B
+  gibt es den Pfad nicht (ADR-0025).
+* **`MOTHERPLANT_MCP_ENABLED`** (Standard `true`) schaltet MCP und OAuth ab; es ist in jedem Plan enthalten.

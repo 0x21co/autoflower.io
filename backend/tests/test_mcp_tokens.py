@@ -250,7 +250,7 @@ async def test_mcp_verlangt_einen_token(app: Any, clean_database: Database) -> N
     mensch = await _mensch(app, clean_database, "thomas", Role.OWNER)
     ohne = await mensch.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "ping"})
     assert ohne.status_code == 401
-    assert ohne.headers["www-authenticate"] == "Bearer"
+    assert ohne.headers["www-authenticate"].startswith("Bearer")
 
 
 async def test_mcp_ohne_anmeldepflicht_verlangt_trotzdem_einen_token(
@@ -272,7 +272,9 @@ async def test_mcp_handshake_und_werkzeugliste(app: Any, clean_database: Databas
         assert init["result"]["protocolVersion"] == "2025-06-18"
         assert init["result"]["serverInfo"]["name"] == "autoflower"
         tools = (await _rpc(agent, "tools/list"))["result"]["tools"]
-        assert [t["name"] for t in tools] == ["api_search", "api_describe", "api_read", "api_write"]
+        namen = [t["name"] for t in tools]
+        assert namen[:4] == ["api_search", "api_describe", "api_read", "api_write"]
+        assert "grow_status" in namen and "playbook_get" in namen
         hints = {t["name"]: t["annotations"] for t in tools}
         assert hints["api_read"]["readOnlyHint"] is True
         assert hints["api_write"]["destructiveHint"] is True

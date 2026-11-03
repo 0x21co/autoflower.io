@@ -586,6 +586,12 @@ class Settings(BaseSettings):
     ausdrücklich, siehe `api/v1/betriebsart.py`.
     """
 
+    # ── Agenten (MCP) ──────────────────────────────────────────────────────────
+    mcp_enabled: bool = True
+    """Ob diese Instanz den MCP-Server und die OAuth-Endpunkte für Agenten anbietet (ADR-0037,
+    ADR-0038). Standard **an**: MCP gehört zu jedem Plan. Wer es nicht will, schaltet es mit
+    `MOTHERPLANT_MCP_ENABLED=false` ab; dann gibt es `/mcp` und `/oauth/…` gar nicht erst."""
+
     # ── MQTT ───────────────────────────────────────────────────────────────────
     mqtt_enabled: bool = True
     """Ob der Hub eine MQTT-Verbindung aufbaut.

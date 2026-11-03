@@ -15,6 +15,18 @@ Passwort-Hashes (ADR-0013: 57 ms im Container, geschätzt 0,3–0,5 s auf einem 
 `ai/forecast.py`), die aus Simulationsdaten stammen. Für die zweite gibt es den Backtest;
 `forecast_metric` in der Datenbank ist genau dafür da.
 
+### F-008 — Braucht jede Kundeninstanz für MCP ein eigenes Zertifikat?
+*Eingetragen 2026-11-03.* MCP und OAuth (ADR-0037, ADR-0038) laufen auf **demselben Hostnamen** wie die
+Oberfläche der Instanz (`https://<name>/mcp`); ChatGPT und der Connector-Dialog verlangen öffentliches HTTPS mit
+gültigem Zertifikat. Erste Einschätzung, **noch nicht geprüft**: es braucht kein zusätzliches Zertifikat, weil jede
+Instanz ihren Hostnamen ohnehin mit eigenem ACME-Zertifikat bedient (`docs/CLOUD.md`, Abschnitt „Zertifikate":
+Wildcard per DNS-01 oder eines je Instanz ist dort als offene Wahl vermerkt). Zu klären: (1) gilt das auch für
+Instanzen **ohne** öffentlichen Namen (Form A im Heimnetz mit eigener CA, ADR-0017 — ChatGPT und der
+Connector-Dialog vertrauen einer eigenen CA nicht), (2) Wildcard oder je Instanz, jetzt wo MCP die Erreichbarkeit
+von außen zur Pflicht macht, (3) ob die Instanzen hinter dem zentralen Proxy ihre `/mcp`- und `/oauth/…`-Pfade
+bekommen (Vorlagen sind angepasst, auf einer Kundenmaschine noch nicht erprobt). *Betrifft:* ADR-0037, ADR-0038,
+`docs/CLOUD.md`.
+
 ## Geklärt
 
 ### F-002 — Lizenz — *geklärt 2026-11-02*

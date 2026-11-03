@@ -1170,47 +1170,89 @@ journalctl -u motherplant-camera-edge -n 50 --no-pager
 
 ## 14. KI-Agenten anbinden (MCP)
 
-Jede Instanz hat einen **MCP-Server** unter `https://<Adresse>/mcp` (lokal: `http://<Hub>:<Port>/mcp`,
-bei direktem Zugriff auf das Backend `http://<Hub>:8000/mcp`). Entscheidung und Grenzen:
-[`adr/0037-mcp-server-je-instanz.md`](adr/0037-mcp-server-je-instanz.md). Es gibt **keinen zentralen**
-MCP-Server: wer mehrere Instanzen hat, trägt mehrere Einträge in seinen Client ein.
+Jede Instanz hat einen **MCP-Server** unter `/mcp` und, für die Anmeldung von Clients, OAuth-Endpunkte
+unter `/oauth/…`. Entscheidungen und Grenzen: [`adr/0037-mcp-server-je-instanz.md`](adr/0037-mcp-server-je-instanz.md),
+[`adr/0038-agenten-zusammenarbeit.md`](adr/0038-agenten-zusammenarbeit.md); das Gesamtbild:
+[`AGENTEN_KONZEPT.md`](AGENTEN_KONZEPT.md). Es gibt **keinen zentralen** MCP-Server: wer mehrere Instanzen hat,
+trägt mehrere Einträge in seinen Client ein.
 
-**Einrichten**
+MCP ist in jedem Plan enthalten (Free und Pro). `MOTHERPLANT_MCP_ENABLED=false` in der `.env` schaltet
+`/mcp` und `/oauth/…` ab; Standard ist `true`.
 
-1. In der Oberfläche anmelden: Einstellungen → System → **Agenten-Zugang (MCP)**.
-2. Name, Umfang (`nur lesen` ist der Standard) und Laufzeit wählen, **Token anlegen**. Der Token
-   (`afl_…`) wird **nur einmal** angezeigt.
-3. Im Client als Bearer-Token eintragen. Beispiel Claude Code:
+### 14.1 Lokal oder gehostet — was geht wo
 
-   ```bash
-   claude mcp add --transport http autoflower https://site-001.example.org/mcp \
-     --header "Authorization: Bearer afl_…"
-   ```
+| | **Lokal (Form A, Hub im eigenen Netz)** | **Gehostet (Form B, öffentliche Adresse mit HTTPS)** |
+|---|---|---|
+| `/mcp` vorhanden | ja: `http://<hub>:8000/mcp` (Backend-Port, standardmäßig nur auf `127.0.0.1`) | ja: `https://<name>/mcp` über den nginx der Instanz |
+| Anbindung mit festem Token (Claude Desktop über `mcp-remote`, Claude Code) | ja, im Heimnetz, über SSH-Tunnel oder einen freigegebenen Port | ja |
+| **OAuth, Connector-Dialog, ChatGPT** | **nur mit einer öffentlich erreichbaren HTTPS-Adresse** (eigene Domain, Reverse Proxy oder Tunnel); ein Hub ohne sie kann das nicht | ja |
+| Geräte schalten über den Agenten | ja, über denselben Weg wie die Oberfläche (Safety Policy und Gateway greifen) | **nein**: Form B hat keinen Schaltpfad (ADR-0025) |
+| Sicherheitsgrenzen, Autonomie-Level | für Agenten gesperrt, nur als Vorschlag | dasselbe |
 
-   Clients ohne HTTP-MCP gehen über `mcp-remote` oder einen anderen Brückenprozess mit demselben
-   Header.
+**Voraussetzung auf jeder Instanz:** ein Benutzerkonto. Mit `MOTHERPLANT_REQUIRE_AUTH=false` gibt es keine
+Anmeldepflicht, MCP verlangt trotzdem immer einen Token. Dann meldet man sich einmal über die API an und legt
+den Token an:
 
-**Was der Agent bekommt:** vier Werkzeuge — `api_search`, `api_describe`, `api_read` (GET) und
-`api_write` (POST/PUT/PATCH/DELETE, mit Pflichtfeld `reason`). Sie decken **jeden** Endpunkt ab, den
-die Oberfläche benutzt; die Liste kommt zur Laufzeit aus dem OpenAPI-Schema der Instanz und ist darum
-nie veraltet (in Form B ohne Schaltpfade). Die Rechte sind die der **Rolle des Besitzers**; der Umfang
-des Tokens kann sie nur einschränken.
+```bash
+curl -c jar -X POST http://<hub>:8000/api/v1/auth/login -H 'Content-Type: application/json' \
+  -d '{"name":"<benutzer>","password":"<passwort>"}'
+curl -b jar -X POST http://<hub>:8000/api/v1/auth/tokens -H 'Content-Type: application/json' \
+  -d '{"name":"claude","scope":"read"}'
+```
 
-**Was ein Agent nie darf**, unabhängig von Rolle und Umfang: Sicherheitsgrenzen ändern, den
-Autonomie-Level ändern (auch über AI-Modus und Betriebsart), Benutzer, Passwörter und Tokens verwalten,
-Backups wiederherstellen, Firmware ablegen oder flashen. Diese Pfade fehlen in der Suche und werden mit
-`403` abgewiesen (`AGENT_BLOCKED` in `backend/api/auth_guard.py`). Der Fail-Safe-Aufruf bleibt erlaubt.
+### 14.2 Anmelden: OAuth (empfohlen, wo erreichbar) oder fester Token
 
-**Nachvollziehbar:** jede Änderung steht im Audit Log als Akteur `agent` / `mcp:<Token-Name>`, mit dem
-Grund des Agenten und dem Body (Felder mit `pass`, `token`, `secret`, `key` geschwärzt).
+**OAuth (Connector-Dialog in Claude Desktop, ChatGPT Developer Mode):** als Server-Adresse
+`https://<name>/mcp` eintragen. Der Client öffnet die Anmeldeseite der Instanz; dort meldet man sich mit seinem
+normalen AutoFlower-Zugang an und wählt den Umfang (`nur lesen` ist vorausgewählt). Der Zugang gilt eine Stunde und
+wird vom Client selbst erneuert; der Widerruf geschieht unter Einstellungen → System → Agenten-Zugang.
 
-**Widerrufen:** am selben Ort. Ein widerrufener oder abgelaufener Token und die Tokens eines
-abgeschalteten Benutzers gelten sofort nicht mehr.
+**Fester Token:** Einstellungen → System → **Agenten-Zugang (MCP)**, Token anlegen (wird nur einmal gezeigt),
+im Client als `Authorization: Bearer afl_…` eintragen. Beispiel Claude Code:
 
-**Hinweis Prompt-Injection:** Notizen, Namen und Alarmtexte aus der Anlage landen im Kontext des
-Agenten. Deshalb ist `nur lesen` der Standard, und der Client sollte `api_write` bestätigen lassen
-(das Werkzeug trägt `destructiveHint`).
+```bash
+claude mcp add --transport http autoflower https://<name>/mcp --header "Authorization: Bearer afl_…"
+```
 
-**Cloud:** nginx reicht `/mcp` direkt ans Backend (Vorlagen unter `docker/proxy/` und `docker/nginx/`),
-ohne Puffer, mit den Rate-Limits des jeweiligen `server`-Blocks. DNS und Zertifikat sind dieselben wie
-für die Oberfläche.
+Claude Desktop über die Konfigurationsdatei (Brücke `mcp-remote`, benötigt Node.js):
+
+```json
+"autoflower": {
+  "command": "npx",
+  "args": ["-y", "mcp-remote", "https://<name>/mcp", "--header", "Authorization: Bearer afl_…"]
+}
+```
+
+### 14.3 Was der Agent bekommt
+
+- **Aufgaben-Werkzeuge:** `grow_status`, `grow_report`, `grow_history`, `grow_diagnose`, `setup_checklist`,
+  `propose_change`. Status und Report liefern auf Wunsch (`format: "markdown"`) einen fertig lesbaren Bericht; jedes
+  Ergebnis enthält zusätzlich die strukturierten Daten.
+- **Playbooks** (Deutsch und Englisch): `rules`, `status`, `history`, `diagnose`, `setup`, als MCP-Prompt, MCP-Resource
+  und über das Werkzeug `playbook_get` (ChatGPT nutzt nach unserem Kenntnisstand nur Werkzeuge).
+- **Allgemeine Werkzeuge** für alles andere: `api_search`, `api_describe`, `api_read`, `api_write` (mit Pflichtgrund).
+  Die Liste der Endpunkte kommt zur Laufzeit aus dem OpenAPI-Schema der Instanz.
+
+Die Rechte sind die der **Rolle des Besitzers**; der Umfang des Tokens kann sie nur einschränken.
+
+### 14.4 Was ein Agent nie darf
+
+Unabhängig von Rolle und Umfang: Sicherheitsgrenzen und Autonomie-Level ändern (auch über AI-Modus und
+Betriebsart), Benutzer, Passwörter und Tokens verwalten, Backups wiederherstellen, Firmware ablegen oder flashen
+(`AGENT_BLOCKED` in `backend/api/auth_guard.py`). Stattdessen legt er mit `propose_change` einen **Vorschlag** an:
+er wirkt nichts, bis ein `admin` ihn unter Einstellungen → System → **Vorschläge von Agenten** freigibt.
+Der Fail-Safe-Aufruf bleibt erlaubt.
+
+**Nachvollziehbar:** jede Änderung über `api_write` steht im Audit Log als Akteur `agent` / `mcp:<Token-Name>`, mit dem
+Grund des Agenten und dem Body (Felder mit `pass`, `token`, `secret`, `key` geschwärzt); jede Freigabe eines
+Vorschlags als Eintrag des freigebenden Benutzers.
+
+**Prompt-Injection:** Notizen, Namen und Alarmtexte aus der Anlage landen im Kontext des Agenten. Deshalb ist
+`nur lesen` der Standard, und der Client sollte `api_write` bestätigen lassen (`destructiveHint`).
+
+### 14.5 Cloud-Proxy
+
+Die nginx-Vorlagen (`docker/proxy/`, `docker/nginx/`) reichen genau `/mcp`, `/oauth/authorize|token|register` und
+`/.well-known/oauth-protected-resource|authorization-server` direkt ans Backend (ohne Puffer, mit den Rate-Limits
+des jeweiligen `server`-Blocks). Auf einem Host-nginx (wie bei `seed.autoflower.io`) steht derselbe Block in
+`/etc/nginx/sites-available/<name>`; nach dem Eintragen `nginx -t` und `systemctl reload nginx`.

@@ -65,6 +65,17 @@ OPEN_PATHS: frozenset[str] = frozenset(
 
 OPEN_PATH_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("GET", re.compile(r"^/api/v1/firmware/releases/[^/]+/binary$")),
+    # **OAuth (ADR-0038): die Anmeldung für MCP-Clients — sie kann nicht selbst eine Anmeldung
+    # verlangen.** Metadaten sind öffentlich, die Registrierung legt nur einen Client an (der
+    # ohne Benutzer-Freigabe nichts kann), `authorize` prüft Name und Passwort selbst, `token`
+    # verlangt Code und PKCE-Beleg. Feste Pfade, an beiden Enden verankert.
+    (
+        "GET",
+        re.compile(r"^/\.well-known/oauth-(protected-resource|authorization-server)(/mcp)?$"),
+    ),
+    ("GET", re.compile(r"^/oauth/authorize$")),
+    ("POST", re.compile(r"^/oauth/(authorize|register|token)$")),
+    ("OPTIONS", re.compile(r"^/oauth/(register|token)$")),
 )
 """Wie `OPEN_PATHS`, nur mit einer Kennung **im** Pfad — und **ohne** Tokenpflicht (WP-224).
 
@@ -181,6 +192,9 @@ PATTERN_RULES: tuple[tuple[re.Pattern[str], Role], ...] = (
     # obwohl §57 dafür `operator` vorsieht. Der Test dazu prüfte den erfundenen Pfad
     # ohne Geräte-ID und war deshalb grün.
     (re.compile(r"^/api/v1/devices/[^/]+/actuate/?$"), Role.OPERATOR),
+    # Einen Vorschlag anlegen darf ein Operator (auch ein Agent mit dessen Rolle); über ihn
+    # entscheidet erst ein Admin (ADR-0038).
+    (re.compile(r"^/api/v1/agent-proposals/[^/]+/(approve|reject)/?$"), Role.ADMIN),
 )
 """Regeln, die eine Kennung **im** Pfad haben. Werden vor `RULES` geprüft."""
 
@@ -271,6 +285,11 @@ AGENT_BLOCKED: tuple[tuple[re.Pattern[str], frozenset[str] | None, str], ...] = 
         "Eine Wiederherstellung überschreibt die ganze Anlage; die löst nur ein Mensch aus.",
     ),
     (
+        re.compile(r"^/api/v1/agent-proposals/[^/]+/(approve|reject)/?$"),
+        None,
+        "Über einen Vorschlag entscheidet nur ein Mensch — sonst gäbe ein Agent sich selbst frei.",
+    ),
+    (
         re.compile(r"^/api/v1/(firmware|provisioning)(/|$)"),
         WRITE_METHODS,
         "Firmware und Erstflash fasst nur ein Mensch an, der am Gerät steht.",
@@ -308,12 +327,14 @@ class AuthGuardMiddleware(BaseHTTPMiddleware):
         clock: Clock,
         required: bool,
         idle_after: timedelta | None = None,
+        mcp_enabled: bool = True,
     ) -> None:
         super().__init__(app)  # type: ignore[arg-type]
         self._database = database
         self._clock = clock
         self._required = required
         self._idle_after = idle_after
+        self._mcp_enabled = mcp_enabled
 
     async def dispatch(
         self, request: Request, call_next: Callable[[Request], Awaitable[Response]]
@@ -336,14 +357,18 @@ class AuthGuardMiddleware(BaseHTTPMiddleware):
                 self._database, self._clock, token, self._idle_after
             )
 
-        if path == MCP_PATH or path.startswith(MCP_PATH + "/"):
+        if self._mcp_enabled and (path == MCP_PATH or path.startswith(MCP_PATH + "/")):
             if request.state.api_token is None:
                 return _refused(
                     401,
                     "Für MCP braucht es einen API-Token.",
                     "Einen Token legen Sie in der Oberfläche an (Profil → Agenten-Zugang) und "
-                    "senden ihn als 'Authorization: Bearer afl_…'.",
-                    headers={"WWW-Authenticate": "Bearer"},
+                    "senden ihn als 'Authorization: Bearer afl_…' — oder melden sich per OAuth an.",
+                    headers={
+                        "WWW-Authenticate": (
+                            f'Bearer resource_metadata="{self._metadata_url(request)}"'
+                        )
+                    },
                 )
             return await call_next(request)
 
@@ -399,6 +424,12 @@ class AuthGuardMiddleware(BaseHTTPMiddleware):
             )
 
         return await call_next(request)
+
+    @staticmethod
+    def _metadata_url(request: Request) -> str:
+        from api.oauth import metadata_url  # erst hier: oauth.py hängt selbst an `api.deps`
+
+        return metadata_url(request)
 
     async def _api_token(self, plain: str) -> tuple[User, ApiToken] | None:
         async with self._database.session_factory() as session:

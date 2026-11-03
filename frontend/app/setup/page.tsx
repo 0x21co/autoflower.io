@@ -4,6 +4,7 @@ import { ReuseSensor } from "@/components/ReuseSensor";
 import { useCallback, useEffect, useState } from "react";
 import Link from "@/components/CompanionLink";
 import { DeleteButton } from "@/components/Delete";
+import { AgentProposals } from "@/components/AgentProposals";
 import { AgentTokens } from "@/components/AgentTokens";
 import { PasswordForm } from "@/components/PasswordForm";
 import {
@@ -452,6 +453,7 @@ export default function SetupPage() {
                 <BetriebsartForm />
                 <PasswordForm />
                 <AgentTokens />
+                <AgentProposals />
                 <UserForm />
                 <ACInfinityForm />
                 <RetentionCard growId={selected} />
