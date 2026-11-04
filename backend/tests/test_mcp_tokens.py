@@ -370,6 +370,26 @@ async def test_mcp_schreiben_verlangt_grund_und_landet_im_audit_log(
     assert eintrag.value_after["body"]["name"] == "Agent-Grow"
 
 
+async def test_mcp_schreiben_nimmt_den_body_auch_als_json_text(
+    app: Any, clean_database: Database
+) -> None:
+    """Sprachclients reichen `body` als JSON-Text durch, nicht als Objekt."""
+    owner = await _mensch(app, clean_database, "chef", Role.OWNER)
+    async with _agent(app, await _token(owner, "write", "Sprachbot")) as agent:
+        antwort = await _tool(
+            agent,
+            "api_write",
+            {
+                "method": "POST",
+                "path": "/api/v1/grows",
+                "body": '{"name": "Per-Sprache"}',
+                "reason": "Der Nutzer hat es per Sprache verlangt.",
+            },
+        )
+    assert antwort["isError"] is False, antwort
+    assert '"status": 201' in antwort["content"][0]["text"]
+
+
 async def test_mcp_schreiben_hilft_nicht_an_den_sperren_vorbei(
     app: Any, clean_database: Database
 ) -> None:

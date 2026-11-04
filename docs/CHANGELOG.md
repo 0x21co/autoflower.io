@@ -1,3 +1,10 @@
+## 2026-11-04 (40) — MCP: `api_write` nimmt `body` auch als JSON-Text
+
+- Sprachclients reichen `body` (und `query`) als JSON-Text durch; die Anlage lehnte das mit „Input should be a valid
+  dictionary" ab, Schreiben ging nur im Textchat. `api/mcp.py` entpackt Strings jetzt vor dem Weiterleiten
+  (`_normalise_json_arguments`); das Audit Log sieht das entpackte Objekt. Test in `tests/test_mcp_tokens.py`.
+- Noch nicht deployt.
+
 ## 2026-11-03 (39) — Agenten-Zusammenarbeit: Aufgaben-Werkzeuge, Playbooks, Vorschläge, OAuth (ADR-0038)
 
 - Neue MCP-Werkzeuge: `grow_status`, `grow_report` (auf Wunsch als Markdown), `grow_history`, `grow_diagnose`,

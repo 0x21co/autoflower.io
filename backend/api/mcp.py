@@ -127,7 +127,7 @@ TOOLS: list[dict[str, Any]] = [
             "properties": {
                 "method": {"type": "string", "enum": ["POST", "PUT", "PATCH", "DELETE"]},
                 "path": {"type": "string"},
-                "body": {"description": "JSON request body."},
+                "body": {"description": "JSON request body (object; a JSON string is also accepted)."},
                 "query": {"type": "object", "additionalProperties": True},
                 "reason": {"type": "string", "minLength": 5, "description": "Why, in a sentence."},
             },
@@ -425,6 +425,7 @@ async def _call(
     request: Request, token: ApiToken, method: str, arguments: dict[str, Any]
 ) -> dict[str, Any]:
     path = str(arguments.get("path", ""))
+    arguments = _normalise_json_arguments(arguments)
     found = _resolve(_operations(request.app), method, path)
     if found is None:
         return _text("Unknown endpoint. Use api_search to find the right path.", error=True)
@@ -465,6 +466,19 @@ async def _call(
     return _text(
         {"status": response.status_code, "body": payload}, error=response.status_code >= 400
     )
+
+
+def _normalise_json_arguments(arguments: dict[str, Any]) -> dict[str, Any]:
+    """Sprachclients liefern `body`/`query` oft als JSON-Text statt als Objekt; hier entpacken."""
+    result = dict(arguments)
+    for key in ("body", "query"):
+        value = result.get(key)
+        if isinstance(value, str):
+            try:
+                result[key] = json.loads(value)
+            except ValueError:
+                pass
+    return result
 
 
 async def _internal(
