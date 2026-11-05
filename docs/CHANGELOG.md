@@ -1,3 +1,13 @@
+## 2026-11-05 (41) — Agent Baustein 1: Use-Case-Karten und Notizen als Playbooks
+
+- Neue Playbooks `karten` (alle Karten: Beruhigung, Verstehen, Unsicherheit, Aufgaben mit Anlass, Rückblick, Notfall;
+  Sprachmodus, phasenabhängige Vorschläge, Einstieg ohne leeres Fenster) und `notizen` (Notiz per Satz über
+  `POST /api/v1/events` mit fester Typliste, Tagebuch durchsuchen), je Deutsch und Englisch. Abrufbar wie alle
+  Playbooks als Prompt, Resource und `playbook_get`. Regeln um „Direkt ausführen" ergänzt.
+- Geklärt: ohne `occurred_at` setzt der Server „jetzt". Typ-Liste steht im Playbook, keine API-Validierung.
+- Notizen-Suche: der Agent durchsucht `grow_history` selbst (kein Suchindex). Baustein 2 bleibt zurückgestellt.
+- Noch nicht deployt.
+
 ## 2026-11-04 (40) — MCP: `api_write` nimmt `body` auch als JSON-Text
 
 - Sprachclients reichen `body` (und `query`) als JSON-Text durch; die Anlage lehnte das mit „Input should be a valid

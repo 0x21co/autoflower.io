@@ -36,6 +36,14 @@ PLAYBOOKS: dict[str, dict[str, tuple[str, str]]] = {
         "de": ("Anlage einrichten", "Einen Grow komplett einrichten, geführt im Gespräch."),
         "en": ("Set up an installation", "Set up a grow completely, guided in conversation."),
     },
+    "karten": {
+        "de": ("Karten (Anwendungsfälle)", "Fragen mit festem Ablauf: Beruhigung, Verstehen, Phasenwechsel, Notfall."),
+        "en": ("Cards (use cases)", "Questions with a fixed flow: reassurance, understanding, phase change, emergency."),
+    },
+    "notizen": {
+        "de": ("Notizen und Tagebuch", "Notiz per Satz anlegen, Tagebuch durchsuchen."),
+        "en": ("Notes and diary", "Create a note from one sentence, search the diary."),
+    },
 }
 
 

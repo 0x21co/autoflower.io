@@ -51,7 +51,7 @@ HIDDEN_PREFIXES = ("/api/v1/auth", "/api/v1/ingest")
 
 INSTRUCTIONS = (
     "AutoFlower grow automation. FIRST call playbook_get with name 'rules', then the playbook "
-    "for the task: status, history, diagnose or setup. Prefer the task tools (grow_status, "
+    "for the task: status, history, diagnose, setup, notizen (notes) or karten (use-case cards: reassurance, understanding, phase change, emergency). Prefer the task tools (grow_status, "
     "grow_report, grow_history, grow_diagnose, setup_checklist) over the general api_* tools. "
     "Use api_search/api_describe/api_read/api_write for everything else; every write needs a "
     "short human-readable 'reason', stored in the audit log. Safety limits, autonomy levels, "
