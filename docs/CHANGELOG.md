@@ -6,7 +6,7 @@
   Playbooks als Prompt, Resource und `playbook_get`. Regeln um „Direkt ausführen" ergänzt.
 - Geklärt: ohne `occurred_at` setzt der Server „jetzt". Typ-Liste steht im Playbook, keine API-Validierung.
 - Notizen-Suche: der Agent durchsucht `grow_history` selbst (kein Suchindex). Baustein 2 bleibt zurückgestellt.
-- Noch nicht deployt.
+- Deployed 2026-11-05 (`cf37de2`).
 
 ## 2026-11-04 (40) — MCP: `api_write` nimmt `body` auch als JSON-Text
 

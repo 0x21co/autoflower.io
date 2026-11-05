@@ -1,12 +1,12 @@
 # STATUS
-Stand: 2026-11-05 · Commit: siehe `git log -1` (Live-Stand `4fda8ba`; danach `cbdcdd6` Playbooks, nicht deployt)
+Stand: 2026-11-05 · Commit: siehe `git log -1` (Live-Stand `4fda8ba`; danach `cbdcdd6` Playbooks, deployed)
 
 Diese Datei ist der Wiedereinstiegspunkt: wo das Projekt steht, was bekannt unfertig ist und
 was als Nächstes ansteht. Die Geschichte der Änderungen steht in
 [`CHANGELOG.md`](CHANGELOG.md), offene Entscheidungen in [`OPEN_QUESTIONS.md`](OPEN_QUESTIONS.md),
 getroffene Entscheidungen in [`adr/`](adr/).
 
-## Agent Baustein 1 (2026-11-05, `cbdcdd6`, nicht deployt)
+## Agent Baustein 1 (2026-11-05, `cbdcdd6`, deployed)
 - Playbooks `karten` (alle Use-Case-Karten, Sprachmodus, phasenabhängige Vorschläge, Einstieg) und `notizen` (Notiz per Satz,
   Tagebuch-Suche), DE/EN, in `backend/api/mcp_playbooks/`; Regeln um „Direkt ausführen" ergänzt.
 - **Offen:** `tests/test_mcp_task_tools.py` lief auf dem Entwicklungsrechner nicht (pytest fehlt) — nur per Skript geprüft; vor dem
