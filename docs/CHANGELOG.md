@@ -1,3 +1,11 @@
+## 2026-11-05 (42) — Agent-Karten einzeln abrufbar
+
+- Jede Karte aus `karten` ist ein eigener MCP-Prompt (`karte-1-1` …, 15 Stück, Titel wie „Geht's meinen Pflanzen gut?")
+  und über `playbook_get` mit `name: "karten"` und `card: "1.1"` abrufbar (Grundsätze + diese Karte). Die Kennungen
+  stehen im Schema des Werkzeugs, damit auch Clients ohne Prompts sie finden. Tests in `test_mcp_task_tools.py` (34 grün).
+- Hinweis: ein bereits offener Chat kennt die neue Werkzeug-/Prompt-Liste nicht, dafür einen neuen Chat öffnen.
+- Noch nicht deployt.
+
 ## 2026-11-05 (41) — Agent Baustein 1: Use-Case-Karten und Notizen als Playbooks
 
 - Neue Playbooks `karten` (alle Karten: Beruhigung, Verstehen, Unsicherheit, Aufgaben mit Anlass, Rückblick, Notfall;

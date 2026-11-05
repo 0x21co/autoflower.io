@@ -60,6 +60,15 @@ async def _tool(agent: AsyncClient, name: str, arguments: dict[str, Any]) -> Any
     return json.loads(result["content"][0]["text"])
 
 
+async def test_alle_karten_gibt_es_in_beiden_sprachen() -> None:
+    assert list(store.cards("de")) == list(store.cards("en"))
+    assert len(store.cards("de")) >= 15
+    for lang in store.LANGUAGES:
+        for number in store.cards(lang):
+            assert store.read_card(number, lang)
+    assert store.read_card("99.9") is None
+
+
 async def test_alle_playbooks_gibt_es_auf_deutsch_und_englisch() -> None:
     for key in store.PLAYBOOKS:
         for lang in store.LANGUAGES:
@@ -106,7 +115,21 @@ async def test_playbook_werkzeug_prompts_und_resources(app: Any, clean_database:
     assert "Bestandsaufnahme" in deutsch["content"][0]["text"]
 
     prompts = (await _rpc(agent, "prompts/list"))["result"]["prompts"]
-    assert {p["name"] for p in prompts} == set(store.PLAYBOOKS)
+    namen = {p["name"] for p in prompts}
+    assert set(store.PLAYBOOKS) <= namen
+    assert {n for n in namen if n.startswith("karte-")} == {
+        f"karte-{k.replace('.', '-')}" for k in store.cards()
+    }
+    karte = (await _rpc(agent, "prompts/get", {"name": "karte-4-2", "arguments": {"language": "en"}}))[
+        "result"
+    ]
+    assert "Prepare the phase change" in karte["messages"][0]["content"]["text"]
+    assert "Rules for agents" in karte["messages"][0]["content"]["text"] or "Direkt" in karte["messages"][0]["content"]["text"] or "Execute directly" in karte["messages"][0]["content"]["text"]
+    einzeln = (
+        await _rpc(agent, "tools/call", {"name": "playbook_get", "arguments": {"name": "karten", "card": "6.1"}})
+    )["result"]["content"][0]["text"]
+    assert "Something is wrong" in einzeln or "stimmt nicht" in einzeln
+    assert "### 1.1" not in einzeln
     prompt = (
         await _rpc(
             agent,

@@ -9,6 +9,7 @@ kommen aus den Phasen-Templates (CLAUDE.md §6).
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 DIRECTORY = Path(__file__).parent / "mcp_playbooks"
@@ -60,3 +61,33 @@ def read(key: str, language: object = None) -> str | None:
         return path.read_text(encoding="utf-8")
     except OSError:
         return None
+
+
+# ── Einzelne Karten (aus `karten.<sprache>.md`) ───────────────────────────────
+
+CARDS_KEY = "karten"
+_CARD_HEAD = re.compile(r"^### (\d+\.\d+) (.+)$", re.MULTILINE)
+
+
+def cards(language: object = None) -> dict[str, tuple[str, str]]:
+    """Karten-Kennung (`"1.1"`) → (Titel, Text der Karte), in Dateireihenfolge."""
+    text = read(CARDS_KEY, language) or ""
+    heads = list(_CARD_HEAD.finditer(text))
+    result: dict[str, tuple[str, str]] = {}
+    for position, head in enumerate(heads):
+        end = heads[position + 1].start() if position + 1 < len(heads) else len(text)
+        body = text[head.start() : end]
+        # Der nächste Gruppenkopf (`## 2. …`) gehört nicht mehr zur Karte.
+        body = re.split(r"^## ", body, maxsplit=1, flags=re.MULTILINE)[0].rstrip()
+        result[head.group(1)] = (head.group(2).strip().strip("„“\""), body)
+    return result
+
+
+def read_card(card: str, language: object = None) -> str | None:
+    """Grundsätze der Karten plus der Ablauf **einer** Karte, oder `None`."""
+    found = cards(language).get(card)
+    if found is None:
+        return None
+    text = read(CARDS_KEY, language) or ""
+    principles = text.split("\n---\n", 1)[0]
+    return f"{principles.rstrip()}\n\n---\n\n{found[1]}\n"

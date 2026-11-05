@@ -163,13 +163,23 @@ TOOLS += [
         "title": "Get a playbook",
         "description": (
             "Rules and step-by-step procedures for this installation. Call with name 'rules' "
-            "first, then 'status', 'history', 'diagnose' or 'setup'. language: 'de' or 'en'."
+            "first, then 'status', 'history', 'diagnose', 'setup', 'notizen' (notes) or 'karten' "
+            "(use-case cards such as 'Are my plants doing well?', 'Prepare the phase change'; pass "
+            "card='1.1' etc. for one). language: 'de' or 'en'."
         ),
         "inputSchema": {
             "type": "object",
             "properties": {
                 "name": {"type": "string", "enum": list(playbooks.PLAYBOOKS)},
                 "language": {"type": "string", "enum": list(playbooks.LANGUAGES)},
+                "card": {
+                    "type": "string",
+                    "enum": list(playbooks.cards()),
+                    "description": (
+                        "Only with name 'karten': one use-case card, e.g. '1.1' = 'Are my plants "
+                        "doing well?'. Without it the whole playbook is returned."
+                    ),
+                },
             },
             "required": ["name"],
         },
@@ -503,6 +513,12 @@ async def _internal(
 
 def _playbook(arguments: dict[str, Any]) -> dict[str, Any]:
     name = str(arguments.get("name", ""))
+    card = arguments.get("card")
+    if card and name == playbooks.CARDS_KEY:
+        text = playbooks.read_card(str(card), arguments.get("language"))
+        if text is None:
+            return _text(f"Unknown card. Available: {', '.join(playbooks.cards())}.", error=True)
+        return _text(text)
     text = playbooks.read(name, arguments.get("language"))
     if text is None:
         return _text(f"Unknown playbook. Available: {', '.join(playbooks.PLAYBOOKS)}.", error=True)
@@ -557,13 +573,40 @@ def _prompts() -> list[dict[str, Any]]:
             ],
         }
         for key, titles in playbooks.PLAYBOOKS.items()
+    ] + [
+        {
+            "name": f"karte-{number.replace('.', '-')}",
+            "title": title,
+            "description": f"Karte {number}: {title}",
+            "arguments": [
+                {"name": "language", "description": "de or en", "required": False},
+                {"name": "grow", "description": "Grow name or id, if known", "required": False},
+            ],
+        }
+        for number, (title, _text_) in playbooks.cards("de").items()
     ]
 
 
 def _prompt_get(params: dict[str, Any]) -> dict[str, Any] | None:
     arguments = params.get("arguments") or {}
     language = arguments.get("language") if isinstance(arguments, dict) else None
-    text = playbooks.read(str(params.get("name", "")), language)
+    name = str(params.get("name", ""))
+    if name.startswith("karte-"):
+        number = name[len("karte-") :].replace("-", ".")
+        text = playbooks.read_card(number, language)
+        if text is None:
+            return None
+        rules = playbooks.read("rules", language) or ""
+        grow = arguments.get("grow") if isinstance(arguments, dict) else None
+        suffix = f"\n\nGrow: {grow}" if grow else ""
+        title = playbooks.cards(language)[number][0]
+        return {
+            "description": title,
+            "messages": [
+                {"role": "user", "content": {"type": "text", "text": f"{rules}\n\n---\n\n{text}{suffix}"}}
+            ],
+        }
+    text = playbooks.read(name, language)
     if text is None:
         return None
     if params.get("name") != "rules":
