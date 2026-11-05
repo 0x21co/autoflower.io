@@ -1,10 +1,18 @@
 # STATUS
-Stand: 2026-11-03 · Commit: siehe `git log -1` (Live-Stand `4fda8ba`, danach nur Doku)
+Stand: 2026-11-05 · Commit: siehe `git log -1` (Live-Stand `4fda8ba`; danach `cbdcdd6` Playbooks, nicht deployt)
 
 Diese Datei ist der Wiedereinstiegspunkt: wo das Projekt steht, was bekannt unfertig ist und
 was als Nächstes ansteht. Die Geschichte der Änderungen steht in
 [`CHANGELOG.md`](CHANGELOG.md), offene Entscheidungen in [`OPEN_QUESTIONS.md`](OPEN_QUESTIONS.md),
 getroffene Entscheidungen in [`adr/`](adr/).
+
+## Agent Baustein 1 (2026-11-05, `cbdcdd6`, nicht deployt)
+- Playbooks `karten` (alle Use-Case-Karten, Sprachmodus, phasenabhängige Vorschläge, Einstieg) und `notizen` (Notiz per Satz,
+  Tagebuch-Suche), DE/EN, in `backend/api/mcp_playbooks/`; Regeln um „Direkt ausführen" ergänzt.
+- **Offen:** `tests/test_mcp_task_tools.py` lief auf dem Entwicklungsrechner nicht (pytest fehlt) — nur per Skript geprüft; vor dem
+  Deploy mit Docker-Check laufen lassen. Lint-/mypy-Fehler in `api/mcp.py:477`, `api/v1/grows.py:805` bestanden schon vorher (WP-549).
+- **Zurückgestellt:** Notizen-Suche per Index (WP 7.2), API-Validierung der Notiz-Typen, Baustein 2 (Hintergrundhandeln).
+- Karten sind reine Prompts: ob echte Clients (Sprachmodus) sie gut nutzen, ist ungetestet.
 
 ## Übergabe 2026-11-03: MCP und Agenten-Zusammenarbeit (WP-550 bis WP-564)
 
