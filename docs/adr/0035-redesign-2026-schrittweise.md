@@ -15,5 +15,5 @@ Status: angenommen (2026-09-29, Benutzerauftrag „setz den neuen Designvorschla
   (Pause der Automatik nach manuellem Schalten, „vom Gerät bestätigt“, pH/EC-Felder).
 
 ## Reihenfolge
-WP-527 Tokens/Schriften · WP-528 Navigation + Befehlspalette · WP-529 Heute · WP-530 Geräte-Master-Detail ·
+WP-527 Tokens/Schriften · WP-565 Farbschema Graphit (ADR-0039) · WP-528 Navigation + Befehlspalette · WP-529 Heute · WP-530 Geräte-Master-Detail ·
 WP-531 Verlauf · WP-532 Eintragen-Drawer.

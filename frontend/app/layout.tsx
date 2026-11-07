@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { Instrument_Sans, Fraunces } from "next/font/google";
 import { Chrome } from "@/components/Chrome";
 import { SprachProvider, T } from "@/lib/i18n";
+import { FARBSCHEMA_STARTSKRIPT, STANDARD_FARBSCHEMA } from "@/lib/theme";
 import "./globals.css";
 // Eine Datei je Oberflaeche des Grow Companion. Next buendelt sie beim Bau zu einem
 // Stylesheet — die Trennung kostet zur Laufzeit nichts und haelt beim Aendern einer
@@ -15,6 +16,7 @@ import "./timeline-product.css";
 import "./onboarding.css";
 import "./more.css";
 import "./detail-experience.css";
+import "./graphit.css";
 
 // Selbst gehostet (next/font laedt beim Build, nicht zur Laufzeit vom Browser aus) — die
 // laufende Anlage stellt damit keine Anfrage an Google, im Einklang mit Local First
@@ -79,7 +81,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // `lang="de"` bleibt fest: die Sprache wird im Browser gewaehlt (localStorage), und
     // dieses Attribut entsteht beim serverseitigen Rendern, wo sie noch niemand kennt. Es
     // hier umzuschalten waere ein Hydration-Fehler — `SprachProvider` setzt es nach.
-    <html lang="de" className={`${sans.variable} ${display.variable}`}>
+    // `data-theme` ist der Standard; das Skript im Kopf setzt die gespeicherte Wahl vor dem
+    // ersten Zeichnen (WP-565). `suppressHydrationWarning`, weil genau dieses Attribut danach
+    // vom Server-HTML abweichen darf.
+    <html
+      lang="de"
+      data-theme={STANDARD_FARBSCHEMA}
+      suppressHydrationWarning
+      className={`${sans.variable} ${display.variable}`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: FARBSCHEMA_STARTSKRIPT }} />
+      </head>
       <body>
         <SprachProvider>
           <Chrome>

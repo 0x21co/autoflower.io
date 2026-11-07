@@ -1,10 +1,10 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "@/components/CompanionLink";
 import { GrowPicker, useSelectedGrow } from "@/components/GrowPicker";
 import { LiveBadge } from "@/components/Live";
 import { alter } from "@/components/Verlauf";
-import { NavIcon } from "@/components/Icons";
 import {
   api,
   type Dashboard,
@@ -18,6 +18,15 @@ import { label, signed, time, unit, value } from "@/lib/format";
 import { useLiveData, usePolling } from "@/lib/hooks";
 import { T, useSprache } from "@/lib/i18n";
 import { contextualHref } from "@/lib/navigation";
+import {
+  dauerText,
+  fortschritt,
+  lichtfenster,
+  lichtstand,
+  lichtstrecken,
+  minutenSeitMitternacht,
+  ringVersatz,
+} from "@/lib/light-arc";
 import { phaseLabel } from "@/lib/phase-targets";
 import "./heute-entwurf/heute-entwurf.css";
 import "./grow-timeline.css";
@@ -79,7 +88,7 @@ export default function GrowPage() {
         </p>
       )}
       {!data.safety_configured && <SafetySetupNotice />}
-      <GrowTimeline dashboard={data} phases={phases ?? null} />
+      <GrowOverview dashboard={data} phases={phases ?? null} />
       <div className="home-main-row">
         <div className="home-main-col">
           <CurrentMetrics dashboard={data} />
@@ -159,30 +168,6 @@ function SafetySetupNotice() {
         <T>Jetzt einrichten</T> →
       </Link>
     </div>
-  );
-}
-
-function DayNightIcon({ lightsOn }: { lightsOn: boolean }) {
-  if (lightsOn)
-    return (
-      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-        <circle cx="12" cy="12" r="5" fill="currentColor" />
-        <g stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-          <line x1="12" y1="1.5" x2="12" y2="4.5" />
-          <line x1="12" y1="19.5" x2="12" y2="22.5" />
-          <line x1="1.5" y1="12" x2="4.5" y2="12" />
-          <line x1="19.5" y1="12" x2="22.5" y2="12" />
-          <line x1="4.4" y1="4.4" x2="6.5" y2="6.5" />
-          <line x1="17.5" y1="17.5" x2="19.6" y2="19.6" />
-          <line x1="4.4" y1="19.6" x2="6.5" y2="17.5" />
-          <line x1="17.5" y1="6.5" x2="19.6" y2="4.4" />
-        </g>
-      </svg>
-    );
-  return (
-    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-      <path fill="currentColor" d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" />
-    </svg>
   );
 }
 
@@ -529,99 +514,255 @@ function sourceLabel(source: TimelineEntry["source"]): string {
 }
 
 /**
- * Grow-Zeitlinie: vom Keimen bis zum Rausnehmen (die Ernte-/Trockenphase selbst wird
- * hier bewusst nicht dargestellt — Nutzerwunsch WP-423, beim Zurueckbau des
- * Dashboard-Redesigns in WP-425 uebernommen). Die Positionierung nutzt denselben
- * Phasen-Vertrag, den schon `api.phases()` fuer die Grow-Verwaltung liefert (`ordinal`,
- * `planned_days`) und dieselbe Phase/Tag-Angabe, die oben im Kopfbereich steht
- * (`dashboard.phase`, `dashboard.phase_day`) — kein neues Backend-Feld noetig.
+ * Kopfbereich von „Heute“ (WP-565, Redesign-Variante F): links der Fortschrittsring mit dem
+ * Grow-Tag in der Mitte, rechts die Licht-Kachel mit Sonnenbogen.
  *
- * Phasennamen kommen ausschliesslich ueber `phaseLabel()`/`<T>` (siehe
- * `frontend/lib/phase-targets.ts`) — dieselbe Uebersetzungsquelle wie in der
- * Kopfzeile, keine zweite Phasennamen-Liste (WP-425: vorher waren die Namen
- * teils Deutsch, teils unuebersetzt Englisch).
- *
- * Die Trocken-/Erntephase (`name === "drying"`, siehe `backend/core/seed.py`) wird
- * hier herausgefiltert, weil die Zeitlinie nur den Zeltzeitraum zeigen soll — das
- * Backend liefert die Phase weiterhin unveraendert fuer die Grow-Verwaltung.
+ * Die Phasenlängen kommen wie bei der früheren Zeitlinie aus `api.phases()`
+ * (`planned_days`); die Trocken-/Erntephase (`name === "drying"`, `backend/core/seed.py`)
+ * zählt nicht mit, weil hier nur der Zeltzeitraum gezeigt werden soll (Nutzerwunsch WP-423).
+ * Die Rechnung steht in `lib/light-arc.ts` und ist dort getestet. Phasennamen laufen
+ * ausschliesslich über `phaseLabel()`/`<T>`.
  */
-function GrowTimeline({
+function GrowOverview({
   dashboard,
   phases,
 }: {
   dashboard: Dashboard;
   phases: Phase[] | null;
 }) {
-  if (!phases || phases.length === 0) return null;
+  const ordered = (phases ?? [])
+    .filter((p) => p.name !== "drying")
+    .sort((a, b) => a.ordinal - b.ordinal);
+  if (ordered.length === 0) return null;
 
-  const tentPhases = phases.filter((p) => p.name !== "drying");
-  if (tentPhases.length === 0) return null;
-
-  const ordered = [...tentPhases].sort((a, b) => a.ordinal - b.ordinal);
   const FALLBACK_DAYS = 7;
-  const lengths = ordered.map((p) => p.planned_days ?? FALLBACK_DAYS);
-  const totalDays = lengths.reduce((sum, n) => sum + n, 0) || 1;
-
-  const currentIndex = ordered.findIndex((p) => p.name === dashboard.phase);
-  let progressPct: number | null = null;
-  if (currentIndex >= 0) {
-    const daysBefore = lengths.slice(0, currentIndex).reduce((sum, n) => sum + n, 0);
-    const phaseLength = lengths[currentIndex] ?? FALLBACK_DAYS;
-    const dayInPhase = Math.min(Math.max((dashboard.phase_day ?? 1) - 0.5, 0), phaseLength);
-    progressPct = Math.min(100, Math.max(0, ((daysBefore + dayInPhase) / totalDays) * 100));
-  }
-
-  const segments = ordered.map((phase, i) => ({
-    key: phase.id,
-    name: phase.name,
-    widthPct: ((lengths[i] ?? FALLBACK_DAYS) / totalDays) * 100,
-    active: i === currentIndex,
-  }));
+  const gesamt = ordered.reduce((sum, p) => sum + (p.planned_days ?? FALLBACK_DAYS), 0);
+  const index = ordered.findIndex((p) => p.name === dashboard.phase);
+  const aktuell = index >= 0 ? ordered[index] : undefined;
+  const naechste = index >= 0 ? ordered[index + 1] : undefined;
+  const restTage =
+    aktuell?.planned_days != null && dashboard.phase_day !== null
+      ? Math.max(0, aktuell.planned_days - dashboard.phase_day)
+      : null;
+  const anteil = fortschritt(dashboard.grow.day, gesamt);
+  const R = 52;
+  const umfang = 2 * Math.PI * R;
+  const beschreibung = [dashboard.grow.genetics, dashboard.grow.medium]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
-    <section className="mp-panel mp-timeline" aria-label="Grow-Zeitlinie">
-      <div className="mp-section-head">
-        <h2>
-          <T>Grow-Zeitlinie</T>
-        </h2>
-        <span className="mp-timeline-current">
-          {dashboard.phase && (
-            <>
-              <T>{phaseLabel(dashboard.phase)}</T>
-              {dashboard.phase_day !== null && (
-                <>
-                  {" "}
-                  · <T>Tag</T> {dashboard.phase_day}
-                </>
-              )}
-              {" · "}
-            </>
-          )}
-          <T>Grow-Tag</T> {dashboard.grow.day}
-          <span className="daynight-icon" title={dashboard.light.description}>
-            <DayNightIcon lightsOn={dashboard.light.lights_on} />
+    <div className="mp-overview">
+      <section className="mp-panel mp-hero" aria-label="Grow-Fortschritt">
+        <div
+          className="mp-ring"
+          role="img"
+          aria-label={`${dashboard.grow.day} / ${gesamt}`}
+        >
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle
+              className="mp-ring-track"
+              cx="60"
+              cy="60"
+              r={R}
+              fill="none"
+              strokeWidth="10"
+            />
+            <circle
+              className="mp-ring-fill"
+              cx="60"
+              cy="60"
+              r={R}
+              fill="none"
+              strokeWidth="10"
+              strokeLinecap="round"
+              strokeDasharray={umfang}
+              strokeDashoffset={ringVersatz(anteil, R)}
+            />
+          </svg>
+          <div className="mp-ring-center">
+            <b>{dashboard.grow.day}</b>
+            <span>
+              <T>von</T> {gesamt} <T>Tagen</T>
+            </span>
+          </div>
+        </div>
+        <div>
+          <h2>
+            {dashboard.phase ? <T>{phaseLabel(dashboard.phase)}</T> : <T>Keine Phase</T>}
+            {dashboard.phase_day !== null && (
+              <>
+                {", "}
+                <T>Tag</T> {dashboard.phase_day}
+                {aktuell?.planned_days != null && (
+                  <>
+                    {" "}
+                    <T>von</T> {aktuell.planned_days}
+                  </>
+                )}
+              </>
+            )}
+          </h2>
+          {beschreibung && <p className="mp-hero-sub">{beschreibung}</p>}
+          <div className="mp-facts">
+            <div>
+              <small>
+                <T>Nächste Phase</T>
+              </small>
+              <b>
+                {naechste ? (
+                  <>
+                    <T>{phaseLabel(naechste.name)}</T>
+                    {restTage !== null && (
+                      <>
+                        {" "}
+                        <T>in ca.</T> {restTage} d
+                      </>
+                    )}
+                  </>
+                ) : (
+                  "—"
+                )}
+              </b>
+            </div>
+            <div>
+              <small>
+                <T>Lichtzyklus</T>
+              </small>
+              <b>{zyklusText(aktuell)}</b>
+            </div>
+          </div>
+        </div>
+      </section>
+      <LightTile dashboard={dashboard} phase={aktuell} />
+    </div>
+  );
+}
+
+/** „12 / 12“ aus dem Lichtplan der Phase; „—“ ohne Plan. */
+function zyklusText(phase: Phase | undefined): string {
+  const fenster = lichtfenster(phase?.light_schedule?.on, phase?.light_schedule?.off);
+  if (!fenster) return "—";
+  const an = Math.round(fenster.dauerMin / 60);
+  return `${an} / ${24 - an}`;
+}
+
+/** Die aktuelle Uhrzeit, jede halbe Minute erneuert (nur im Browser, nach dem Laden). */
+function useMinuten(): number {
+  const [jetzt, setJetzt] = useState(() => minutenSeitMitternacht(new Date()));
+  useEffect(() => {
+    const id = window.setInterval(
+      () => setJetzt(minutenSeitMitternacht(new Date())),
+      30_000,
+    );
+    return () => window.clearInterval(id);
+  }, []);
+  return jetzt;
+}
+
+function LightTile({
+  dashboard,
+  phase,
+}: {
+  dashboard: Dashboard;
+  phase: Phase | undefined;
+}) {
+  const jetzt = useMinuten();
+  const fenster = lichtfenster(phase?.light_schedule?.on, phase?.light_schedule?.off);
+  const lightsOn = dashboard.light.lights_on;
+
+  if (!fenster) {
+    return (
+      <section className="mp-panel mp-light" aria-label="Licht">
+        <div className="mp-light-head">
+          <h2>
+            <T>Licht</T>
+          </h2>
+          <span className={`pill ${lightsOn ? "ok" : ""}`}>
+            {lightsOn ? <T>an</T> : <T>aus</T>}
           </span>
+        </div>
+        <p className="mp-light-none">{dashboard.light.description}</p>
+      </section>
+    );
+  }
+
+  const stand = lichtstand(fenster, jetzt);
+  const strecken = lichtstrecken(fenster);
+  const W = 300;
+  const hhmm = (min: number) =>
+    `${String(Math.floor(min / 60) % 24).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+  const ausMin = (fenster.anMin + fenster.dauerMin) % 1440;
+  // Der Bogen verbindet Anfang und Ende der Lichtzeit; über Mitternacht gibt es keinen.
+  const erste = strecken[0];
+  let bogen: string | null = null;
+  if (erste && !fenster.ueberMitternacht) {
+    const x0 = erste.von * W;
+    const x1 = erste.bis * W;
+    const griff = (x1 - x0) * 0.22;
+    bogen = `M${x0.toFixed(1)} 41 C ${(x0 + griff).toFixed(1)} -10, ${(x1 - griff).toFixed(1)} -10, ${x1.toFixed(1)} 41`;
+  }
+
+  return (
+    <section className="mp-panel mp-light" aria-label="Licht">
+      <div className="mp-light-head">
+        <h2>
+          <T>Licht</T>
+        </h2>
+        <span className={`pill ${lightsOn ? "ok" : ""}`}>
+          {lightsOn ? <T>an</T> : <T>aus</T>}
         </span>
       </div>
-      <div className="mp-timeline-track">
-        {segments.map((segment) => (
-          <div
-            key={segment.key}
-            className={`mp-timeline-seg ${segment.active ? "mp-timeline-seg-active" : ""}`}
-            style={{ width: `${segment.widthPct}%` }}
-          >
-            <span className="mp-timeline-seg-label">
-              <T>{phaseLabel(segment.name)}</T>
-            </span>
-          </div>
-        ))}
-        {progressPct !== null && (
-          <div className="mp-timeline-marker" style={{ left: `${progressPct}%` }}>
-            <span className="mp-timeline-marker-dot">
-              <NavIcon name="plant" />
-            </span>
-          </div>
-        )}
+      <div className="mp-sun">
+        <svg
+          className="mp-sun-line"
+          viewBox={`0 0 ${W} 96`}
+          preserveAspectRatio="none"
+          role="img"
+          aria-label={`${hhmm(fenster.anMin)}–${hhmm(ausMin)}`}
+        >
+          <rect className="mp-sun-track" x="0" y="40" width={W} height="3" rx="2" />
+          {strecken.map((s) => (
+            <rect
+              key={s.von}
+              className="mp-sun-on"
+              x={s.von * W}
+              y="40"
+              width={(s.bis - s.von) * W}
+              height="3"
+              rx="2"
+            />
+          ))}
+          {bogen && <path className="mp-sun-arc" d={bogen} />}
+        </svg>
+        <svg
+          className={`mp-sun-icon ${lightsOn ? "" : "off"}`}
+          style={{ left: `${(jetzt / 1440) * 100}%` }}
+          viewBox="-16 -16 32 32"
+          aria-hidden="true"
+        >
+          <circle className="halo" r="15" />
+          <path
+            className="rays"
+            d="M0-12v-3M0 12v3M-12 0h-3M12 0h3M8.5-8.5l2-2M-8.5 8.5l-2 2M8.5 8.5l2 2M-8.5-8.5l-2-2"
+          />
+          <circle className="core" r="6" />
+        </svg>
+      </div>
+      <div className="mp-light-foot">
+        <b>{hhmm(fenster.anMin)}</b>
+        <span className="remaining">
+          {stand.an ? (
+            <>
+              <T>noch</T> {dauerText(stand.bisWechselMin)}
+            </>
+          ) : (
+            <>
+              <T>an in</T> {dauerText(stand.bisWechselMin)}
+            </>
+          )}
+        </span>
+        <b>{hhmm(ausMin)}</b>
       </div>
     </section>
   );

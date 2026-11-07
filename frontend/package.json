@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test": "npm run typecheck && npm run lint && prettier --check \"{app,lib,components}/**/*.{ts,tsx,css}\" && npm run test:companion",
     "format": "prettier --write \"{app,lib,components}/**/*.{ts,tsx,css}\"",
-    "test:companion": "node --experimental-strip-types --test tests/companion.test.mjs tests/insight-resolution.test.mjs tests/nodeSetup.test.mjs tests/monitoring.test.mjs tests/today-focus.test.mjs tests/digital-twin.test.mjs tests/acknowledgement.test.mjs tests/ai-mode-ui.test.mjs tests/camera.test.mjs tests/automation-levels.test.mjs tests/backup-plan.test.mjs"
+    "test:companion": "node --experimental-strip-types --test tests/companion.test.mjs tests/insight-resolution.test.mjs tests/nodeSetup.test.mjs tests/monitoring.test.mjs tests/today-focus.test.mjs tests/digital-twin.test.mjs tests/acknowledgement.test.mjs tests/ai-mode-ui.test.mjs tests/camera.test.mjs tests/automation-levels.test.mjs tests/backup-plan.test.mjs tests/theme-light.test.mjs"
   },
   "dependencies": {
     "esptool-js": "^0.5.4",

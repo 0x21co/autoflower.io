@@ -1,3 +1,13 @@
+## 2026-11-07 (43) — Farbschema „Graphit“ und neue Kopfkacheln (WP-565)
+
+- Neues Standard-Farbschema **Graphit** (neutrales Dunkel, Smaragd als einzige Akzentfarbe). Das bisherige Grün bleibt als
+  **Nachtwald** wählbar; der Umschalter „Graphit / Nachtwald“ sitzt neben der Sprachwahl, die Wahl merkt sich der Browser.
+- Ab 861 px steht die Navigation in einer oberen Leiste statt links; am Handy bleibt die Tab-Leiste unten.
+- „Heute“: Statt der Zeitleiste ein Fortschrittsring (Grow-Tag von Gesamttagen, nächste Phase, Lichtzyklus) und eine
+  Licht-Kachel mit Sonnenbogen, Uhrzeiten und Restzeit aus dem Lichtplan der Phase.
+- Entscheidung: `docs/adr/0039-farbschema-graphit-umschaltbar.md`. Vorlage: `docs/design/redesign-2026/varianten/F-graphit-ring-licht.html`.
+- Nicht dabei: das große Verlaufsdiagramm (Variante C) und der Umschalter am Smartphone. Noch nicht deployt, am Bildschirm nicht geprüft.
+
 ## 2026-11-05 (42) — Agent-Karten einzeln abrufbar
 
 - Jede Karte aus `karten` ist ein eigener MCP-Prompt (`karte-1-1` …, 15 Stück, Titel wie „Geht's meinen Pflanzen gut?")

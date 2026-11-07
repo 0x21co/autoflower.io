@@ -6,6 +6,18 @@ was als Nächstes ansteht. Die Geschichte der Änderungen steht in
 [`CHANGELOG.md`](CHANGELOG.md), offene Entscheidungen in [`OPEN_QUESTIONS.md`](OPEN_QUESTIONS.md),
 getroffene Entscheidungen in [`adr/`](adr/).
 
+## Oberfläche: Graphit und Kopfkacheln (2026-11-07, WP-565, nicht deployt)
+- Gebaut: Farbschema Graphit (Standard) und Nachtwald (alt) umschaltbar (`lib/theme.ts`, `components/Farbschema.tsx`,
+  `app/graphit.css`), obere Navigationsleiste ab 861 px, Heute mit Fortschrittsring und Licht-Kachel
+  (`app/page.tsx: GrowOverview`, `lib/light-arc.ts`). Entscheidung: `adr/0039-farbschema-graphit-umschaltbar.md`.
+- Geprüft: Typecheck, ESLint, Prettier, 82 Frontend-Tests, i18n-Skript (im Container `node:22-alpine`). **Nicht** geprüft: Aussehen im
+  Browser, `next build`, andere Seiten außer „Heute“ unter Graphit (Kontraste, fest eingetragene Farben in `globals.css`/`camera.css`).
+- **Wiedereinstieg:** (1) `cd frontend && npm run dev` und alle Seiten in beiden Schemata ansehen, fest eingetragene Grüntöne
+  in `globals.css` (~53 Stellen) und `camera.css` (4) auf Variablen umstellen; (2) großes Verlaufsdiagramm mit Zielband
+  (Variante C) in „Heute“; (3) Umschalter für das Smartphone (z. B. in „Mehr“).
+- Falle: `tests/automation-levels` und `nodeSetup` lesen `../backend/tests/fixtures` und brauchen das Container-Layout
+  (`/frontend`, `/backend`); im Einzelordner-Mount schlagen sie fehl, das ist kein Fehler im Code.
+
 ## Agent Baustein 1 (2026-11-05, `cbdcdd6`, deployed)
 - Playbooks `karten` (alle Use-Case-Karten, Sprachmodus, phasenabhängige Vorschläge, Einstieg) und `notizen` (Notiz per Satz,
   Tagebuch-Suche), DE/EN, in `backend/api/mcp_playbooks/`; Regeln um „Direkt ausführen" ergänzt.

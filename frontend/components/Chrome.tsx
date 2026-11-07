@@ -11,6 +11,7 @@ import { NavIcon, BrandMark, type IconName } from "@/components/Icons";
 
 import { CommandPalette, PaletteButton } from "@/components/CommandPalette";
 import { DetailNavigation } from "@/components/DetailNavigation";
+import { Farbschema } from "@/components/Farbschema";
 import { navigationHome, isDetail } from "@/lib/navigation";
 
 type Page = { href: string; label: string; icon: IconName };
@@ -101,6 +102,7 @@ function ChromeContent({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
+        <Farbschema />
         <Sprachwahl />
 
         <div className="sidebar-footer">

@@ -15,3 +15,6 @@ wurden verworfen und sind nur noch in der Git-Historie.
 | `F-graphit-ring-licht.html` | Wunsch vom 2026-11-07: Basis, Farben und Gesamtlayout von C, dazu aus D nur die Kachel mit dem Fortschrittsring (58 von 101 Tagen) und die Lichtkachel mit Sonnenbogen, in Smaragd statt Kupfer. |
 
 Artefakte (privat): C https://claude.ai/artifact/Gqc9Rjyv8kDD3no7r7Tib7 · D https://claude.ai/artifact/VfSJ2ut7rS88sMV5KrPQKg
+
+
+**Entscheidung 2026-11-07:** Variante F wird umgesetzt (WP-565, `docs/adr/0039-farbschema-graphit-umschaltbar.md`); das alte Schema bleibt als „Nachtwald“ wählbar.
