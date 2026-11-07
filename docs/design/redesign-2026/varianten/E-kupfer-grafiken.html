@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Variante E — Kupfer mit Graphit-Grafiken (Mock-up)</title>
+<style>
+/* Variante D „Nachtwald + Kupfer“: bleibt beim dunklen Grün, aber mit genau einer zweiten Farbe
+   (Kupfer) für Licht, Abweichung und Handlungsaufforderung. Nur Beispieldaten. */
+:root{
+  --bg:#0B1210; --s1:#101A16; --s2:#16231E; --line:#1E2E27; --line2:#2C4237;
+  --ink:#EAF2EE; --ink2:#9DB1A7; --ink3:#6C8579;
+  --g:#5EEAA8; --g-d:#5EEAA81f; --cu:#F2A66B; --cu-d:#F2A66B22;
+  --f:"Inter","Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:ui-monospace,"SF Mono",Menlo,monospace;
+}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--f);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0} .m{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+.side{position:sticky;top:0;height:100vh;padding:18px 12px;border-right:1px solid var(--line);background:var(--s1);display:flex;flex-direction:column;gap:2px}
+.logo{display:flex;align-items:center;gap:10px;padding:4px 10px 18px;font-weight:650}
+.logo i{width:24px;height:24px;border-radius:8px;background:var(--g);box-shadow:0 0 20px #5EEAA855;position:relative}
+.logo i::after{content:"";position:absolute;right:-3px;bottom:-3px;width:11px;height:11px;border-radius:50%;background:var(--cu);border:2px solid var(--s1)}
+.sel{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line2);border-radius:10px;background:var(--s2);margin:0 0 14px}
+.sel b{font-weight:600}.sel small{color:var(--ink3);display:block;font-size:11.5px}
+.nv{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:9px;color:var(--ink2);font-weight:500;text-decoration:none}
+.nv svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nv:hover{background:var(--s2);color:var(--ink)} .nv.on{background:var(--g-d);color:var(--g)}
+.nv .n{margin-left:auto;font:600 11px var(--mono);color:var(--cu);background:var(--cu-d);padding:1px 7px;border-radius:99px}
+.foot{margin-top:auto;padding:10px;color:var(--ink3);font-size:12px;border-top:1px solid var(--line)}
+.main{min-width:0;padding:30px 36px 56px;max-width:1160px}
+.hello p{color:var(--ink3);font-weight:500;margin-bottom:6px} .hello h1{font-size:30px;font-weight:600;letter-spacing:-.03em;line-height:1.15;max-width:760px}
+.hello h1 em{font-style:normal;color:var(--cu)}
+.act{display:flex;gap:10px;margin:20px 0 26px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--s2);color:var(--ink);font:550 13.5px var(--f)}
+.btn:hover{border-color:#3d5a4b} .btn.pri{background:var(--g);border-color:var(--g);color:#04150D;font-weight:650}
+.btn.cu{background:var(--cu-d);border-color:#F2A66B66;color:var(--cu)}
+kbd{font:500 11px var(--mono);padding:1px 6px;border-radius:5px;border:1px solid var(--line2);color:var(--ink3)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.c{border:1px solid var(--line);border-radius:18px;background:var(--s1);padding:22px}
+.hero{grid-column:span 7;display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;background:linear-gradient(135deg,#16302380,var(--s1) 60%);border-color:var(--line2)}
+.ring{position:relative;width:170px;height:170px} .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .ct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .ct b{font:500 40px var(--mono);letter-spacing:-.04em;line-height:1}.ring .ct span{font-size:11px;color:var(--ink3);margin-top:4px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.hero h2{font-size:22px;font-weight:600;letter-spacing:-.02em;margin-bottom:6px}.hero p{color:var(--ink2)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.kv div{padding:10px 12px;border-radius:12px;background:#0b121099;border:1px solid var(--line)}
+.kv small{display:block;color:var(--ink3);font-size:11.5px}.kv b{font:500 15px var(--mono)}
+.lt{grid-column:span 5}
+.lt h3{font-size:13px;color:var(--ink3);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px}
+.sun{position:relative;height:96px}.sun svg{width:100%;height:100%}
+.row2{display:flex;justify-content:space-between;color:var(--ink2);font-size:12.5px;margin-top:8px}
+.list{grid-column:span 8;padding:8px 22px}
+.lh{display:flex;justify-content:space-between;align-items:center;padding:14px 0 6px}.lh h2{font-size:15px;font-weight:600}.lh span{color:var(--ink3);font-size:12.5px}
+.r{display:grid;grid-template-columns:150px 110px 1fr 84px;gap:16px;align-items:center;padding:15px 0;border-top:1px solid var(--line)}
+.r .nm{font-weight:550}.r .vv{font:500 22px var(--mono);letter-spacing:-.02em}.r .vv small{font-size:12px;color:var(--ink3);margin-left:3px}
+.track{height:8px;border-radius:9px;background:var(--s2);position:relative}
+.track i{position:absolute;top:0;bottom:0;border-radius:9px;background:#5EEAA830;border:1px solid #5EEAA855}
+.track b{position:absolute;top:-4px;width:4px;height:16px;border-radius:3px;background:var(--g);box-shadow:0 0 10px #5EEAA888;transform:translateX(-2px)}
+.r.hi .track b{background:var(--cu);box-shadow:0 0 10px #F2A66B88}.r.hi .vv{color:var(--cu)}
+.st{justify-self:end;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;color:var(--g);background:var(--g-d)}.hi .st{color:var(--cu);background:var(--cu-d)}
+.tlc{grid-column:span 4}
+.tlc h2{font-size:15px;font-weight:600;margin-bottom:10px}
+.e{position:relative;padding:0 0 18px 22px}.e::before{content:"";position:absolute;left:4px;top:7px;bottom:-4px;width:1px;background:var(--line2)}.e:last-child::before{display:none}
+.e::after{content:"";position:absolute;left:0;top:5px;width:9px;height:9px;border-radius:50%;background:var(--bg);border:2px solid var(--ink3)}
+.e.a::after{border-color:var(--g)}.e b{font-weight:600}.e p{color:var(--ink3);font-size:12.5px}.e time{font:11.5px var(--mono);color:var(--ink3)}
+.prog{display:grid;grid-template-columns:auto 1fr auto;gap:26px;align-items:center;padding:16px 20px;margin-bottom:16px;border:1px solid var(--line2);border-radius:16px;background:linear-gradient(135deg,#16302366,var(--s1) 70%)}
+.prog .bar{height:6px;border-radius:9px;background:var(--s2);position:relative;overflow:hidden;margin-bottom:8px}.prog .bar b{position:absolute;inset:0 59% 0 0;border-radius:9px;background:linear-gradient(90deg,#34d399,var(--g))}
+.ph2{display:flex;gap:6px;font-size:12px;color:var(--ink3);flex-wrap:wrap}.ph2 .on{color:var(--ink)}
+.prog .lab,.big+.lab{font-size:12px;color:var(--ink3);font-weight:500}.pl{text-align:right}
+.ch{display:flex;align-items:center;gap:10px;margin-bottom:14px}.ch h2{font-size:14px;font-weight:600}.spc{flex:1}
+.seg{display:inline-flex;gap:2px;padding:2px;border-radius:9px;background:var(--s2);border:1px solid var(--line)}.seg button{border:0;background:none;color:var(--ink2);font:500 12px var(--f);padding:5px 10px;border-radius:7px}.seg .on{background:#22352c;color:var(--ink)}
+.big{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}.big .v{font-size:44px;font-weight:500;letter-spacing:-.03em;line-height:1}.big small{color:var(--ink2);font-size:15px}
+.delta{font:500 12px var(--mono);color:var(--g);background:var(--g-d);padding:2px 7px;border-radius:6px}
+#chart{width:100%;height:230px;display:block;margin-top:8px}
+.stt{border:1px solid var(--line);border-radius:16px;background:var(--s1);padding:16px}.stt.w{border-color:#F2A66B55;background:linear-gradient(180deg,#F2A66B10,var(--s1))}
+.stt .t2{display:flex;justify-content:space-between;align-items:center}.stt .v{font-size:26px;font-weight:500;letter-spacing:-.02em;margin:10px 0 2px}.stt .v small{font-size:12px;color:var(--ink3);margin-left:3px;font-weight:400}
+.stt svg{width:100%;height:30px;display:block;margin-top:8px}.tg{font-size:11px;font-weight:600;padding:1px 7px;border-radius:6px;color:var(--g);background:var(--g-d)}.tg.w{color:var(--cu);background:var(--cu-d)}
+.rng{height:4px;border-radius:9px;background:var(--s2);position:relative;margin-top:10px}.rng i{position:absolute;top:0;bottom:0;border-radius:9px;background:#5EEAA855}.rng b{position:absolute;top:-3px;width:3px;height:10px;border-radius:2px;background:var(--ink)}.stt.w .rng i{background:#F2A66B55}
+.tlc .e:last-child{padding-bottom:0}
+@media (max-width:900px){.prog{grid-template-columns:1fr;gap:12px}.pl{text-align:left}}
+.view{display:none}.view.on{display:block;animation:in .2s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.view.on{animation:none}}
+.chips{display:flex;gap:8px;margin:20px 0 18px;flex-wrap:wrap}
+.chip{height:34px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:var(--s1);color:var(--ink2);font:550 13px var(--f)}
+.chip:hover{color:var(--ink)}.chip.on{background:var(--g-d);border-color:#5EEAA866;color:var(--g)}
+.ph{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--s2);min-height:74px}.ph b{display:block;font-size:13px}.ph span{font-size:12px;color:var(--ink3)}
+.ph.done{background:#5EEAA812;border-color:#5EEAA833}.ph.cur{background:var(--cu-d);border-color:#F2A66B77}.ph.cur b{color:var(--cu)}
+.z{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;padding:13px 0;border-top:1px solid var(--line)}.z:first-child{border-top:0}.z b{font-weight:550}.z .m{color:var(--ink2)}.z .m.cu{color:var(--cu)}
+.g1{display:grid;grid-template-columns:36px 1fr auto auto;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}.g1:first-child{border-top:0}
+.ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--s2);color:var(--ink2);font-weight:700;font-size:13px}.g1.on .ic{background:var(--g-d);color:var(--g)}.g1.warn .ic{background:var(--cu-d);color:var(--cu)}
+.g1 small{display:block;color:var(--ink3);font-size:12px}
+.sw{width:42px;height:24px;border-radius:99px;background:var(--s2);border:1px solid var(--line2);position:relative;cursor:pointer;padding:0}.sw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--ink3);transition:.15s}
+.sw.on{background:var(--g-d);border-color:#5EEAA877}.sw.on::after{left:20px;background:var(--g)}
+.ev2{display:grid;grid-template-columns:70px 1fr auto;gap:14px;padding:13px 0;border-top:1px solid var(--line);align-items:start}.ev2:first-child{border-top:0}.ev2 time{font:12px var(--mono);color:var(--ink3);padding-top:2px}.ev2 p{color:var(--ink3);font-size:12.5px}
+.q{font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:99px;color:var(--ink2);background:var(--s2)}.q.a{color:var(--g);background:var(--g-d)}
+@media (max-width:1060px){.hero,.lt,.list,.tlc{grid-column:span 12}}
+@media (max-width:820px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:10px}.logo{padding:4px 8px}.sel,.foot{display:none}.main{padding:22px 16px 48px}.nv span:not(.n){display:none}.nv{padding:9px}.r{grid-template-columns:1fr auto;gap:8px}.r .track{grid-column:1/-1;order:3}.hero{grid-template-columns:1fr;justify-items:center;text-align:center}.hello h1{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="side" aria-label="Hauptnavigation">
+    <div class="logo"><i></i>autoflower</div>
+    <div class="sel"><div><b>Zelt Nord</b><small>Blüte · Tag 23</small></div><span style="margin-left:auto;color:var(--ink3)">⌄</span></div>
+    <a class="nv on" href="#" data-v="heute"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Heute</span><span class="n">1</span></a>
+    <a class="nv" href="#" data-v="grow"><svg viewBox="0 0 24 24"><path d="M12 21V9m0 0c0-4 3-6 7-6 0 4-3 6-7 6zm0 4c0-3-2-5-6-5 0 3 2 5 6 5z"/></svg><span>Grow</span></a>
+    <a class="nv" href="#" data-v="leer"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><circle cx="12" cy="12.5" r="3.5"/></svg><span>Kamera</span></a>
+    <a class="nv" href="#" data-v="geraete"><svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg><span>Geräte</span></a>
+    <a class="nv" href="#" data-v="verlauf"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Verlauf</span></a>
+    <a class="nv" href="#" data-v="leer"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>Mehr</span></a>
+    <div class="foot">Simulation aus · Edge online</div>
+  </nav>
+
+  <main class="main">
+    <div class="view on" id="v-heute">
+    <div class="hello">
+      <p>Samstag, 7. November · Zelt Nord</p>
+      <h1>Alles läuft ruhig. Nur die <em>Luftfeuchte</em> liegt seit 40 Minuten über dem Ziel.</h1>
+    </div>
+    <div class="act">
+      <button class="btn pri">+ Ereignis eintragen</button>
+      <button class="btn cu">Luftfeuchte ansehen</button>
+      <button class="btn">Befehl suchen <kbd>Strg K</kbd></button>
+    </div>
+
+    <div class="prog" aria-label="Phase und Licht">
+      <div class="pt"><div class="lab">Phase</div><b>Blüte</b> <span class="m" style="color:var(--ink2)">Tag 23/56</span></div>
+      <div class="pb"><div class="bar"><b></b></div>
+        <div class="ph2"><span>Keimung</span><span>·</span><span>Wachstum</span><span>·</span><span class="on">Blüte</span><span>·</span><span>Spülen in ~33 d</span></div></div>
+      <div class="pl"><div class="lab">Licht</div><b style="color:var(--cu)">an bis 19:00</b> <span class="m" style="color:var(--ink2)">noch 8 h 18 min</span></div>
+    </div>
+
+    <div class="grid">
+      <section class="c" style="grid-column:span 8">
+        <div class="ch"><h2>Verlauf heute</h2><span class="spc"></span>
+          <div class="seg" id="qsel"><button class="on" data-q="0">Temperatur</button><button data-q="1">Luftfeuchte</button><button data-q="2">VPD</button></div></div>
+        <div class="big"><span class="v m" id="bv">25,4</span><small id="bu">°C</small><span class="delta" id="bd">+0,4</span></div>
+        <p class="lab" id="bt">Ziel 24–27 °C · im Zielband</p>
+        <svg id="chart" viewBox="0 0 760 230" preserveAspectRatio="none" role="img" aria-label="Verlauf der letzten 24 Stunden"></svg>
+      </section>
+      <aside class="c attn" style="grid-column:span 4">
+        <div class="ch"><h2>Braucht Aufmerksamkeit</h2></div>
+        <h3 style="font-size:18px;font-weight:600;letter-spacing:-.01em">Luftfeuchte zu hoch</h3>
+        <p style="color:var(--ink2);margin:8px 0 16px">62 % bei Ziel 45–55 %, seit 40 Minuten. Der Entfeuchter lief zuletzt um 10:12 automatisch.</p>
+        <div style="display:flex;gap:8px"><button class="btn cu">Ansehen</button><button class="btn">Warum?</button></div>
+        <div style="height:1px;background:var(--line);margin:18px 0"></div>
+        <div class="ch" style="margin-bottom:8px"><h2>Geräte</h2></div>
+        <div style="display:flex;gap:22px"><div><div class="m" style="font-size:24px">7</div><div class="lab">laufen</div></div><div><div class="m" style="font-size:24px;color:var(--ink2)">3</div><div class="lab">aus</div></div><div><div class="m" style="font-size:24px;color:var(--cu)">1</div><div class="lab">ohne Meldung</div></div></div>
+      </aside>
+      <div id="stats" style="grid-column:span 12;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px"></div>
+      <section class="c tlc" style="grid-column:span 12">
+        <h2>Zuletzt passiert</h2>
+        <div class="e a"><time>10:12</time><br><b>Entfeuchter an</b><p>Automatisch · Luftfeuchte über 55 %</p></div>
+        <div class="e"><time>08:40</time><br><b>Gegossen, 1,5 l je Pflanze</b><p>Von dir</p></div>
+        <div class="e a"><time>07:00</time><br><b>Licht an</b><p>Automatisch · Zeitplan 12/12</p></div>
+      </section>
+    </div>
+    </div>
+
+    <div class="view" id="v-grow">
+      <div class="hello"><p>Zelt Nord · Northern Lights Auto</p><h1>Vier Phasen, <em>eine</em> davon läuft: Blüte, Tag 23 von 56.</h1></div>
+      <div class="grid" style="margin-top:24px">
+        <section class="c" style="grid-column:span 12">
+          <div class="lh" style="padding-top:0"><h2>Phasen</h2><span>Dauer und Lichtzyklus</span></div>
+          <div id="phasen" style="display:grid;grid-template-columns:5fr 30fr 56fr 10fr;gap:6px;margin-top:8px"></div>
+        </section>
+        <section class="c list" style="grid-column:span 12;padding:8px 22px">
+          <div class="lh"><h2>Zielbereiche</h2><span>Wachstum und Blüte im Vergleich</span></div>
+          <div id="ziele"></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="view" id="v-geraete">
+      <div class="hello"><p>11 Geräte in 5 Rollen</p><h1>Sieben laufen, drei sind aus, <em>ein Sensor</em> meldet sich nicht.</h1></div>
+      <div class="chips" id="gf"><button class="chip on" data-f="alle">Alle</button><button class="chip" data-f="an">Laufen</button><button class="chip" data-f="aus">Aus</button><button class="chip" data-f="warn">Ohne Meldung</button></div>
+      <div class="grid"><section class="c list" style="grid-column:span 12;padding:8px 22px" id="gl"></section></div>
+    </div>
+
+    <div class="view" id="v-verlauf">
+      <div class="hello"><p>Letzte 7 Tage</p><h1>41 Ereignisse, davon <em>34 automatisch</em>.</h1></div>
+      <div class="chips" id="vf"><button class="chip on" data-f="alle">Alle</button><button class="chip" data-f="auto">Automatisch</button><button class="chip" data-f="ich">Von dir</button></div>
+      <div class="grid"><section class="c" style="grid-column:span 12" id="vl"></section></div>
+    </div>
+
+    <div class="view" id="v-leer"><div class="hello"><p>Kamera · Mehr</p><h1>Diese Ansicht ist im Entwurf <em>nicht ausgearbeitet</em>.</h1></div></div>
+  </main>
+</div>
+<script>
+
+const S=[["Temperatur","25,4","°C",24,27,16,32,[23,23.4,24.3,25,25.6,25.9,25.4,25.2,25.4,25.5,25.4,25.3],0,"+0,4"],["Luftfeuchte","62","%",45,55,30,80,[48,50,52,55,58,60,61,62,62,62,62,62],1,"+4"],["VPD","1,18","kPa",1.1,1.4,.5,1.8,[1.1,1.2,1.25,1.3,1.22,1.2,1.18,1.18,1.18,1.18,1.18,1.18],0,"+0,03"],["CO₂","640","ppm",400,1000,300,1400,[420,480,560,620,700,680,650,640,640,640,640,640],0,"±0"],["Substrat","47","%",35,60,15,80,[58,55,52,50,49,48,47,47,47,47,47,47],0,"−1"],["Wurzelraum","22,1","°C",20,23,14,28,[21.6,21.7,21.9,22,22.1,22.1,22.1,22.1,22.1,22.1,22.1,22.1],0,"±0"]];
+const pth=p=>p.map((q,i)=>(i?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)).join(" ");
+document.getElementById("stats").innerHTML=S.map(([n,v,u,a,b,lo,hi,s,w])=>{const val=parseFloat(v.replace(",",".")),pc=x=>((x-lo)/(hi-lo)*100).toFixed(1),mn=Math.min(...s),mx=Math.max(...s),r=(mx-mn)||1,p=s.map((y,i)=>[i*200/(s.length-1),27-(y-mn)/r*24]);
+ return `<article class="stt${w?" w":""}"><div class="t2"><span class="lab" style="font-size:12px;color:var(--ink3)">${n}</span><span class="tg${w?" w":""}">${w?"zu hoch":"ok"}</span></div><div class="v m">${v}<small>${u}</small></div><div class="rng"><i style="left:${pc(a)}%;width:${pc(b)-pc(a)}%"></i><b style="left:${pc(val)}%"></b></div><svg viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><path d="${pth(p)}" fill="none" stroke="${w?"#F2A66B":"#5EEAA8"}" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/></svg></article>`}).join("");
+function draw(i){const [n,v,u,a,b,lo,hi,s,w,d]=S[i],W=760,H=230,y=x=>H-14-(x-lo)/(hi-lo)*(H-28),pts=s.map((q,k)=>[k*W/(s.length-1),y(q)]),c=w?"#F2A66B":"#5EEAA8";
+ document.getElementById("bv").textContent=v;document.getElementById("bu").textContent=u;document.getElementById("bd").textContent=d;document.getElementById("bt").textContent=`Ziel ${a}–${b} ${u} · ${w?"über dem Zielband":"im Zielband"}`;
+ let g="";for(let k=0;k<5;k++)g+=`<line x1="0" x2="${W}" y1="${14+k*(H-28)/4}" y2="${14+k*(H-28)/4}" stroke="#1E2E27"/>`;
+ const e=pts.at(-1);document.getElementById("chart").innerHTML=`<defs><linearGradient id="f" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".28"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>${g}<rect x="0" y="${y(b)}" width="${W}" height="${y(a)-y(b)}" fill="#5EEAA8" opacity=".07"/><line x1="0" x2="${W}" y1="${y(a)}" y2="${y(a)}" stroke="#5EEAA8" stroke-opacity=".35" stroke-dasharray="4 5"/><line x1="0" x2="${W}" y1="${y(b)}" y2="${y(b)}" stroke="#5EEAA8" stroke-opacity=".35" stroke-dasharray="4 5"/><path d="${pth(pts)} L${W} ${H} L0 ${H}Z" fill="url(#f)"/><path d="${pth(pts)}" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><circle cx="${e[0]-4}" cy="${e[1]}" r="5" fill="${c}"/><circle cx="${e[0]-4}" cy="${e[1]}" r="11" fill="${c}" opacity=".2"/>`}
+document.querySelectorAll("#qsel button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#qsel button").forEach(x=>x.classList.remove("on"));b.classList.add("on");draw(+b.dataset.q)});draw(0);
+const PH=[["Keimung","5 d · 18/6","done"],["Wachstum","30 d · 18/6","done"],["Blüte · Tag 23/56","12/12 · jetzt","cur"],["Spülen","10 d · 12/12",""]];
+document.getElementById("phasen").innerHTML=PH.map(([a,b,c])=>`<div class="ph ${c}"><b>${a}</b><span>${b}</span></div>`).join("");
+const Z=[["Temperatur","24–27 °C","20–23 °C"],["Luftfeuchte","45–55 %","50–60 %"],["VPD","1,10–1,40 kPa","0,80–1,10 kPa"],["CO₂","400–1000 ppm","400–800 ppm"],["Substratfeuchte","35–60 %","35–60 %"]];
+document.getElementById("ziele").innerHTML='<div class="z"><span class="m" style="color:var(--ink3)">Größe</span><span class="m" style="color:var(--ink3)">Wachstum</span><span class="m cu">Blüte (aktuell)</span></div>'+Z.map(([n,a,b])=>`<div class="z"><b>${n}</b><span class="m">${a}</span><span class="m cu">${b}</span></div>`).join("");
+const G=[["Licht Nord","Licht · LED 480 W","an"],["Abluft","Lüftung · 0–100 %","an"],["Umluft 1","Lüftung","an"],["Entfeuchter","Klima · Steckdose","an"],["Bewässerung","Pumpe · Zeitplan","aus"],["Heizung","Klima · Steckdose","aus"],["Befeuchter","Klima · Steckdose","aus"],["SHT45 Zelt","Sensor · Temperatur, Luftfeuchte","an"],["SCD41 Raum","Sensor · CO₂","an"],["Topf 2 Substrat","Sensor · kapazitiv","warn"],["Kamera Nord","Kamera · Edge","an"]];
+let gf="alle";const rg=()=>{document.getElementById("gl").innerHTML=G.map(([n,t,z],i)=>({n,t,z,i})).filter(o=>gf=="alle"||o.z==gf).map(({n,t,z,i})=>`<div class="g1 ${z}"><div class="ic">${n[0]}</div><div><b>${n}</b><small>${t}${z=="warn"?" · seit 3 h ohne Meldung":""}</small></div>${z=="warn"?'<span class="q" style="color:var(--cu);background:var(--cu-d)">ohne Meldung</span>':`<span class="q ${z=="an"?"a":""}">${z=="an"?"läuft":"aus"}</span>`}${z=="warn"||t.startsWith("Sensor")||t.startsWith("Kamera")?"<span></span>":`<button class="sw ${z=="an"?"on":""}" aria-label="${n} schalten" aria-pressed="${z=="an"}" data-i="${i}"></button>`}</div>`).join("")};
+rg();
+document.getElementById("gl").onclick=e=>{const b=e.target.closest(".sw");if(!b)return;const g=G[+b.dataset.i];g[2]=g[2]=="an"?"aus":"an";rg()};
+const E=[["10:12","Entfeuchter an","Luftfeuchte über 55 % seit 10 Minuten","auto"],["08:40","Gegossen, 1,5 l je Pflanze","Eintrag mit Notiz","ich"],["07:00","Licht an","Zeitplan 12/12","auto"],["Gestern 22:30","Abluft auf 60 %","Temperatur über 27 °C","auto"],["Gestern 19:00","Licht aus","Zeitplan 12/12","auto"],["Gestern 15:20","Notiz: Blätter leicht eingerollt","Von dir","ich"]];
+let vf="alle";const rv=()=>{document.getElementById("vl").innerHTML=E.filter(e=>vf=="alle"||e[3]==vf).map(([t,a,b,q])=>`<div class="ev2"><time>${t}</time><div><b>${a}</b><p>${b}</p></div><span class="q ${q=="auto"?"a":""}">${q=="auto"?"Automatisch":"Von dir"}</span></div>`).join("")};rv();
+function chips(id,set){document.getElementById(id).onclick=e=>{const b=e.target.closest(".chip");if(!b)return;document.querySelectorAll("#"+id+" .chip").forEach(x=>x.classList.remove("on"));b.classList.add("on");set(b.dataset.f)}}
+chips("gf",f=>{gf=f;rg()});chips("vf",f=>{vf=f;rv()});
+document.querySelectorAll(".nv").forEach(a=>a.onclick=e=>{e.preventDefault();document.querySelectorAll(".nv").forEach(x=>x.classList.remove("on"));a.classList.add("on");document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id=="v-"+a.dataset.v))});
+</script>
+</body>
+</html>
