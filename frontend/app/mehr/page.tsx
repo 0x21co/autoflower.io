@@ -2,6 +2,7 @@
 
 import Link from "@/components/CompanionLink";
 import { Sprachwahl } from "@/components/Chrome";
+import { Farbschema } from "@/components/Farbschema";
 import { useGeraetesteuerung } from "@/lib/hooks";
 import { T } from "@/lib/i18n";
 
@@ -148,6 +149,7 @@ export default function MorePage() {
             description="Zeitplan, USB-Stick, Aufbewahrung — und alles auf einer neuen Anlage wiederherstellen."
           />
           <Sprachwahl />
+          <Farbschema />
         </MoreGroup>
       </div>
     </>

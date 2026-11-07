@@ -6,7 +6,10 @@
 - „Heute“: Statt der Zeitleiste ein Fortschrittsring (Grow-Tag von Gesamttagen, nächste Phase, Lichtzyklus) und eine
   Licht-Kachel mit Sonnenbogen, Uhrzeiten und Restzeit aus dem Lichtplan der Phase.
 - Entscheidung: `docs/adr/0039-farbschema-graphit-umschaltbar.md`. Vorlage: `docs/design/redesign-2026/varianten/F-graphit-ring-licht.html`.
-- Nicht dabei: das große Verlaufsdiagramm (Variante C) und der Umschalter am Smartphone. Noch nicht deployt, am Bildschirm nicht geprüft.
+- „Heute“ zeigt über den Messwert-Kacheln ein Tagesdiagramm (24 h) mit Zielband und Umschalter zwischen den Messgrößen; liegt der
+  Wert außerhalb des Zielbereichs, färbt sich die Kurve in der Warnfarbe.
+- Der Farbschema-Umschalter steht am Smartphone unter „Mehr“ neben der Sprachwahl.
+- Drei fest eingetragene Grau-/Grüntöne in `heute-entwurf.css` folgen jetzt den Variablen. Noch nicht deployt, am Bildschirm nicht geprüft.
 
 ## 2026-11-05 (42) — Agent-Karten einzeln abrufbar
 

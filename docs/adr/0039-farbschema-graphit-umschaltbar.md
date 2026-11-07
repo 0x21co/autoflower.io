@@ -19,9 +19,9 @@ Status: angenommen (2026-11-07, Benutzerauftrag nach Sichtung der Varianten A–
   Licht mit Sonnenbogen (Lichtplan der laufenden Phase). Rechnung in `lib/light-arc.ts`, getestet.
 
 ## Nicht entschieden / bewusst offen
-- Das große Verlaufsdiagramm mit Zielband und Umschalter aus Variante C ist **noch nicht** in
-  „Heute“ übernommen (eigene Scheibe; vorhanden sind weiter `CurrentMetrics` mit Minikurven).
+- Das Tagesdiagramm mit Zielband (Variante C) ist in „Heute“ übernommen (`components/HeuteVerlauf.tsx`);
+  die Minikurven-Kacheln darunter bleiben.
 - Navigationsposition (oben/links) als Einstellung: nicht gebaut. Eine eigene Seitenleisten-Fassung
   würde jede Ansicht doppelt prüfbar machen; erst bei echtem Bedarf.
-- Am Smartphone fehlt der Farbschema-Umschalter (die Kopfleiste ist dort ausgeblendet, wie die
-  Sprachwahl). Ein Platz in „Mehr“ steht aus.
+- Am Smartphone steht der Farbschema-Umschalter unter „Mehr“, neben der Sprachwahl (die Kopfleiste
+  ist dort ausgeblendet).

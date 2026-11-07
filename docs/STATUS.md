@@ -10,11 +10,14 @@ getroffene Entscheidungen in [`adr/`](adr/).
 - Gebaut: Farbschema Graphit (Standard) und Nachtwald (alt) umschaltbar (`lib/theme.ts`, `components/Farbschema.tsx`,
   `app/graphit.css`), obere Navigationsleiste ab 861 px, Heute mit Fortschrittsring und Licht-Kachel
   (`app/page.tsx: GrowOverview`, `lib/light-arc.ts`). Entscheidung: `adr/0039-farbschema-graphit-umschaltbar.md`.
-- Geprüft: Typecheck, ESLint, Prettier, 82 Frontend-Tests, i18n-Skript (im Container `node:22-alpine`). **Nicht** geprüft: Aussehen im
+- Geprüft: Typecheck, ESLint, Prettier, 89 Frontend-Tests, i18n-Skript (im Container `node:22-alpine`). **Nicht** geprüft: Aussehen im
   Browser, `next build`, andere Seiten außer „Heute“ unter Graphit (Kontraste, fest eingetragene Farben in `globals.css`/`camera.css`).
-- **Wiedereinstieg:** (1) `cd frontend && npm run dev` und alle Seiten in beiden Schemata ansehen, fest eingetragene Grüntöne
-  in `globals.css` (~53 Stellen) und `camera.css` (4) auf Variablen umstellen; (2) großes Verlaufsdiagramm mit Zielband
-  (Variante C) in „Heute“; (3) Umschalter für das Smartphone (z. B. in „Mehr“).
+- Ebenfalls gebaut: Tagesdiagramm mit Zielband auf „Heute“ (`components/HeuteVerlauf.tsx`, `lib/verlauf-chart.ts`), Farbschema-Umschalter
+  unter „Mehr“ (für das Smartphone). Die fest eingetragenen Farben außerhalb des Token-Blocks sind fast nur Schwarz-/Weißtöne für Kamera
+  und Overlays (unkritisch); drei Töne in `heute-entwurf.css` wurden auf Variablen umgestellt. Die Quellenfarben (Violett/Blau) in den
+  Ereignissen und die Diagrammreihen (`--series-*`) bleiben bewusst mehrfarbig.
+- **Wiedereinstieg:** `cd frontend && npm run dev`, alle Seiten in beiden Schemata ansehen (Kontrast, Abstände der oberen Leiste bei
+  schmalen Tablets 861–1100 px, Diagramm mit echten Daten); danach deployen, wenn der Benutzer es verlangt.
 - Falle: `tests/automation-levels` und `nodeSetup` lesen `../backend/tests/fixtures` und brauchen das Container-Layout
   (`/frontend`, `/backend`); im Einzelordner-Mount schlagen sie fehl, das ist kein Fehler im Code.
 

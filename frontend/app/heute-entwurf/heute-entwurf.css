@@ -71,7 +71,7 @@
   height: 9px;
   border-radius: 99px;
   background: var(--concept-green);
-  box-shadow: 0 0 0 5px rgba(22, 138, 91, 0.1);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--primary) 12%, transparent);
 }
 .eyebrow-row {
   display: flex;
@@ -111,7 +111,7 @@
 }
 .section-note {
   font-size: 12px;
-  color: #7a887f;
+  color: var(--muted);
 }
 .concept-metrics {
   display: grid;
@@ -429,7 +429,7 @@
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #89968f;
+  background: var(--muted);
   margin-top: 3px;
 }
 .concept-activity li > i:after {

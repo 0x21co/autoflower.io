@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "@/components/CompanionLink";
 import { GrowPicker, useSelectedGrow } from "@/components/GrowPicker";
+import { HeuteVerlauf } from "@/components/HeuteVerlauf";
 import { LiveBadge } from "@/components/Live";
 import { alter } from "@/components/Verlauf";
 import {
@@ -210,6 +211,11 @@ function CurrentMetrics({ dashboard }: { dashboard: Dashboard }) {
           {primary.name ?? <T>Ohne Zone</T>} · <T>Stand</T> {time(dashboard.at)}
         </span>
       </div>
+      <HeuteVerlauf
+        growId={dashboard.grow.id}
+        zoneKey={primary.key}
+        quantities={quantities}
+      />
       <div className="concept-metrics">
         {quantities.map((quantity) => (
           <Metric

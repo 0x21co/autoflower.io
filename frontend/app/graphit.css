@@ -340,3 +340,72 @@ html[data-theme="graphit"] {
     height: 140px;
   }
 }
+
+/* ── Heute: Tagesverlauf mit Zielband (Variante C) ──────────────────────────────── */
+.today-chart {
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+.today-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.today-chart-head h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.today-chart-big {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.today-chart-big strong {
+  font: 500 44px/1 var(--mono);
+  letter-spacing: -0.03em;
+  color: var(--text-strong);
+}
+.today-chart-big span {
+  color: var(--text-dim);
+  font-size: 15px;
+}
+.today-chart-delta {
+  font: 500 12px var(--mono);
+  font-style: normal;
+  padding: 2px 7px;
+  border-radius: 6px;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+}
+.today-chart-svg {
+  width: 100%;
+  height: 230px;
+  display: block;
+  margin-top: 8px;
+}
+.today-chart-svg .grid {
+  stroke: var(--border);
+}
+.today-chart-svg .band {
+  fill: var(--primary);
+  opacity: 0.07;
+}
+.today-chart-svg .limit {
+  stroke: var(--primary);
+  stroke-opacity: 0.35;
+  stroke-dasharray: 4 5;
+}
+.today-chart-svg .area {
+  opacity: 0.16;
+}
+.today-chart-svg .line {
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}

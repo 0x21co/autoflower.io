@@ -1038,6 +1038,11 @@ const EN: Record<string, string> = {
   noch: "remaining",
   "an in": "on in",
   Farbschema: "Colour scheme",
+  "Verlauf heute": "Today's trend",
+  "Kein Zielbereich": "No target range",
+  "über dem Zielband": "above target band",
+  "unter dem Zielband": "below target band",
+  "im Zielband": "within target band",
   "Dein Grow beginnt hier": "Your grow starts here",
   "Willkommen bei AutoFlower": "Welcome to AutoFlower",
   "Richte deinen ersten Grow ein. Danach begleitet AutoFlower Klima, Ereignisse, Bilder und Veränderungen an einem Ort.":
