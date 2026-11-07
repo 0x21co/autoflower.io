@@ -3,8 +3,8 @@
 - Neues Standard-Farbschema **Graphit** (neutrales Dunkel, Smaragd als einzige Akzentfarbe). Das bisherige Grün bleibt als
   **Nachtwald** wählbar; der Umschalter „Graphit / Nachtwald“ sitzt neben der Sprachwahl, die Wahl merkt sich der Browser.
 - Ab 861 px steht die Navigation in einer oberen Leiste statt links; am Handy bleibt die Tab-Leiste unten.
-- „Heute“: Statt der Zeitleiste ein Fortschrittsring (Grow-Tag von Gesamttagen, nächste Phase, Lichtzyklus) und eine
-  Licht-Kachel mit Sonnenbogen, Uhrzeiten und Restzeit aus dem Lichtplan der Phase.
+- „Heute“: Die große Grow-Zeitleiste oben bleibt unverändert. (Fortschrittsring und Licht-Kachel mit Sonnenbogen waren kurz drin und
+  wurden auf Wunsch am selben Tag wieder entfernt; Vorlage bleibt Variante F im Mock-up.)
 - Entscheidung: `docs/adr/0039-farbschema-graphit-umschaltbar.md`. Vorlage: `docs/design/redesign-2026/varianten/F-graphit-ring-licht.html`.
 - „Heute“ zeigt über den Messwert-Kacheln ein Tagesdiagramm (24 h) mit Zielband und Umschalter zwischen den Messgrößen; liegt der
   Wert außerhalb des Zielbereichs, färbt sich die Kurve in der Warnfarbe.

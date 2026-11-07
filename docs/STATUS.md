@@ -8,8 +8,8 @@ getroffene Entscheidungen in [`adr/`](adr/).
 
 ## Oberfläche: Graphit und Kopfkacheln (2026-11-07, WP-565, deployed `3b19cf6`)
 - Gebaut: Farbschema Graphit (Standard) und Nachtwald (alt) umschaltbar (`lib/theme.ts`, `components/Farbschema.tsx`,
-  `app/graphit.css`), obere Navigationsleiste ab 861 px, Heute mit Fortschrittsring und Licht-Kachel
-  (`app/page.tsx: GrowOverview`, `lib/light-arc.ts`). Entscheidung: `adr/0039-farbschema-graphit-umschaltbar.md`.
+  `app/graphit.css`), obere Navigationsleiste ab 861 px, Heute mit Tagesdiagramm
+  (Ring- und Licht-Kachel wurden auf Wunsch wieder entfernt, die Grow-Zeitleiste oben ist wie zuvor). Entscheidung: `adr/0039-farbschema-graphit-umschaltbar.md`.
 - Geprüft: Typecheck, ESLint, Prettier, 89 Frontend-Tests, i18n-Skript (im Container `node:22-alpine`). **Nicht** geprüft: Aussehen im
   Browser, `next build`, andere Seiten außer „Heute“ unter Graphit (Kontraste, fest eingetragene Farben in `globals.css`/`camera.css`).
 - Ebenfalls gebaut: Tagesdiagramm mit Zielband auf „Heute“ (`components/HeuteVerlauf.tsx`, `lib/verlauf-chart.ts`), Farbschema-Umschalter

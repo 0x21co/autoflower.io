@@ -15,8 +15,8 @@ Status: angenommen (2026-11-07, Benutzerauftrag nach Sichtung der Varianten A–
   ersten Zeichnen (`lib/theme.ts: FARBSCHEMA_STARTSKRIPT`), damit nichts aufblitzt.
 - Rahmen: ab 861 px eine **obere Leiste** statt der Seitenleiste (für beide Schemata, es ist Layout,
   nicht Farbe). Darunter bleibt die Tab-Leiste am unteren Rand.
-- „Heute“ zeigt statt der Zeitleiste zwei Kacheln: Fortschrittsring (Grow-Tag von Gesamttagen) und
-  Licht mit Sonnenbogen (Lichtplan der laufenden Phase). Rechnung in `lib/light-arc.ts`, getestet.
+- „Heute“ behält die große Grow-Zeitleiste oben. Fortschrittsring und Licht-Kachel mit Sonnenbogen (Variante F)
+  wurden gebaut und am selben Tag auf Wunsch wieder zurückgenommen; die Entwürfe liegen im Mock-up.
 
 ## Nicht entschieden / bewusst offen
 - Das Tagesdiagramm mit Zielband (Variante C) ist in „Heute“ übernommen (`components/HeuteVerlauf.tsx`);
