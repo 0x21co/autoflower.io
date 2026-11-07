@@ -8,12 +8,11 @@ getroffene Entscheidungen in [`adr/`](adr/).
 
 ## Oberfläche: Graphit und Kopfkacheln (2026-11-07, WP-565, deployed `3958009`)
 - Gebaut: Farbschema Graphit (Standard) und Nachtwald (alt) umschaltbar (`lib/theme.ts`, `components/Farbschema.tsx`,
-  `app/graphit.css`), obere Navigationsleiste ab 861 px, Heute mit Tagesdiagramm
-  (Ring- und Licht-Kachel wurden auf Wunsch wieder entfernt, die Grow-Zeitleiste oben ist wie zuvor). Entscheidung: `adr/0039-farbschema-graphit-umschaltbar.md`.
+  `app/graphit.css`), obere Navigationsleiste ab 861 px, Heute bleibt wie zuvor
+  (Ring-, Licht-Kachel und Tagesdiagramm wurden auf Wunsch wieder entfernt). Entscheidung: `adr/0039-farbschema-graphit-umschaltbar.md`.
 - Geprüft: Typecheck, ESLint, Prettier, 89 Frontend-Tests, i18n-Skript (im Container `node:22-alpine`). **Nicht** geprüft: Aussehen im
   Browser, `next build`, andere Seiten außer „Heute“ unter Graphit (Kontraste, fest eingetragene Farben in `globals.css`/`camera.css`).
-- Ebenfalls gebaut: Tagesdiagramm mit Zielband auf „Heute“ (`components/HeuteVerlauf.tsx`, `lib/verlauf-chart.ts`), Farbschema-Umschalter
-  unter „Mehr“ (für das Smartphone). Die fest eingetragenen Farben außerhalb des Token-Blocks sind fast nur Schwarz-/Weißtöne für Kamera
+- Ebenfalls gebaut: Farbschema-Umschalter unter „Mehr“ (für das Smartphone). Die fest eingetragenen Farben außerhalb des Token-Blocks sind fast nur Schwarz-/Weißtöne für Kamera
   und Overlays (unkritisch); drei Töne in `heute-entwurf.css` wurden auf Variablen umgestellt. Die Quellenfarben (Violett/Blau) in den
   Ereignissen und die Diagrammreihen (`--series-*`) bleiben bewusst mehrfarbig.
 - **Wiedereinstieg:** `cd frontend && npm run dev`, alle Seiten in beiden Schemata ansehen (Kontrast, Abstände der oberen Leiste bei

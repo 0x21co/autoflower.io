@@ -6,8 +6,7 @@
 - „Heute“: Die große Grow-Zeitleiste oben bleibt unverändert. (Fortschrittsring und Licht-Kachel mit Sonnenbogen waren kurz drin und
   wurden auf Wunsch am selben Tag wieder entfernt; Vorlage bleibt Variante F im Mock-up.)
 - Entscheidung: `docs/adr/0039-farbschema-graphit-umschaltbar.md`. Vorlage: `docs/design/redesign-2026/varianten/F-graphit-ring-licht.html`.
-- „Heute“ zeigt über den Messwert-Kacheln ein Tagesdiagramm (24 h) mit Zielband und Umschalter zwischen den Messgrößen; liegt der
-  Wert außerhalb des Zielbereichs, färbt sich die Kurve in der Warnfarbe.
+- „Heute“ ist inhaltlich unverändert (auch das kurz eingebaute Tagesdiagramm wurde auf Wunsch wieder entfernt).
 - Der Farbschema-Umschalter steht am Smartphone unter „Mehr“ neben der Sprachwahl.
 - Drei fest eingetragene Grau-/Grüntöne in `heute-entwurf.css` folgen jetzt den Variablen. **Deployed** am 2026-11-07 (zuletzt `3958009`, nach Rücknahme der Kacheln), am Bildschirm nicht geprüft.
 

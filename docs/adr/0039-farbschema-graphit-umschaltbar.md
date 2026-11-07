@@ -19,8 +19,7 @@ Status: angenommen (2026-11-07, Benutzerauftrag nach Sichtung der Varianten A–
   wurden gebaut und am selben Tag auf Wunsch wieder zurückgenommen; die Entwürfe liegen im Mock-up.
 
 ## Nicht entschieden / bewusst offen
-- Das Tagesdiagramm mit Zielband (Variante C) ist in „Heute“ übernommen (`components/HeuteVerlauf.tsx`);
-  die Minikurven-Kacheln darunter bleiben.
+- Das Tagesdiagramm mit Zielband (Variante C) wurde gebaut und auf Wunsch wieder entfernt; der Entwurf liegt im Mock-up.
 - Navigationsposition (oben/links) als Einstellung: nicht gebaut. Eine eigene Seitenleisten-Fassung
   würde jede Ansicht doppelt prüfbar machen; erst bei echtem Bedarf.
 - Am Smartphone steht der Farbschema-Umschalter unter „Mehr“, neben der Sprachwahl (die Kopfleiste
