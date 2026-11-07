@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Variante B — Papier &amp; Tinte (Mock-up)</title>
+<style>
+/* Variante B „Papier & Tinte“: hell, redaktionell, Tinten-Blau als Grundfarbe,
+   Tomate und Sonnengelb als Akzente. Grün nur für „in Ordnung“. Nur Beispieldaten. */
+:root{
+  --paper:#F6F0E4; --card:#FFFDF7; --ink:#18193A; --ink2:#4A4C73; --ink3:#6E7097; --line:#18193A;
+  --blue:#2B44D9; --tomato:#E8502B; --sun:#F4B52E; --sky:#BFD4FF; --blush:#FFD3C4; --butter:#FFE9A6; --mint:#C8EBD3;
+  --ok:#1E7A4C; --warn:#B45309; --bad:#C0261D;
+  --f-d:"Fraunces",Georgia,serif; --f-b:"Instrument Sans",system-ui,sans-serif;
+}
+*{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 var(--f-b)}
+h1,h2,h3,p{margin:0}
+.num{font-family:var(--f-d);font-variant-numeric:tabular-nums;font-weight:500;letter-spacing:-.02em}
+.eyebrow{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--ink3)}
+/* Kopfleiste */
+.bar{display:flex;align-items:center;gap:6px;padding:12px 32px;border-bottom:2px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.brand{font:600 24px var(--f-d);margin-right:18px;display:flex;align-items:center;gap:8px}
+.brand i{width:26px;height:26px;border-radius:50% 50% 50% 4px;background:var(--tomato);display:inline-block;transform:rotate(-20deg)}
+.bar a{padding:8px 14px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:650}
+.bar a:hover{background:var(--butter)} .bar a.on{background:var(--ink);color:var(--paper)}
+.bar .sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 18px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:650 14px var(--f-b);box-shadow:3px 3px 0 var(--line)}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--line)}
+.btn.primary{background:var(--tomato);color:#fff}
+.wrap{max-width:1240px;margin:0 auto;padding:34px 32px 60px}
+/* Schlagzeile */
+.lead{display:grid;grid-template-columns:1.5fr 1fr;gap:28px;align-items:end;margin-bottom:30px}
+.lead h1{font:500 clamp(34px,4.6vw,58px)/1.02 var(--f-d);letter-spacing:-.02em}
+.lead h1 em{font-style:italic;color:var(--tomato)} .lead h1 u{text-decoration:none;background:linear-gradient(transparent 62%,var(--sun) 62% 92%,transparent 92%)}
+.who{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.chip{padding:7px 14px;border-radius:999px;border:2px solid var(--line);font-weight:650;background:var(--card)} .chip.on{background:var(--blue);color:#fff}
+/* Phasenband */
+.phasebox{border:2px solid var(--line);border-radius:22px;background:var(--card);padding:20px 24px;box-shadow:5px 5px 0 var(--line);margin-bottom:28px}
+.steps{display:grid;grid-template-columns:5fr 30fr 56fr 10fr;gap:0;margin-top:14px;border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.steps div{padding:12px 14px;border-right:2px solid var(--line);position:relative;min-height:62px}
+.steps div:last-child{border:0}
+.steps b{display:block;font-size:13px} .steps span{font-size:12px;color:var(--ink2)}
+.steps .done{background:var(--mint)} .steps .cur{background:var(--blush)} .steps .todo{background:var(--card)}
+.steps .cur::after{content:"";position:absolute;left:0;bottom:0;height:6px;width:41%;background:var(--tomato)}
+.steps .cur::before{content:"Du bist hier";position:absolute;left:41%;top:-1px;transform:translate(-50%,-100%);font-size:11px;font-weight:700;background:var(--ink);color:var(--paper);padding:2px 8px;border-radius:99px;display:none}
+/* Messwerte als Zeilen mit Bereichsanzeige */
+.cols{display:grid;grid-template-columns:1.6fr 1fr;gap:28px}
+.panel{border:2px solid var(--line);border-radius:22px;background:var(--card);padding:8px 24px;box-shadow:5px 5px 0 var(--line)}
+.m{display:grid;grid-template-columns:150px 120px 1fr 96px;gap:18px;align-items:center;padding:18px 0;border-top:2px dashed #18193A33}
+.m:first-child{border-top:0}
+.m h3{font-size:15px} .m .t{font-size:12px;color:var(--ink3)}
+.m .v{font-size:38px;line-height:1} .m .v small{font-size:15px;color:var(--ink2);margin-left:3px}
+.gauge{position:relative;height:16px;border-radius:99px;background:var(--paper);border:2px solid var(--line)}
+.gauge .z{position:absolute;top:0;bottom:0;background:var(--c);opacity:.9;border-radius:99px}
+.gauge .k{position:absolute;top:-8px;width:6px;height:28px;border-radius:3px;background:var(--ink);border:2px solid var(--card);transform:translateX(-3px)}
+.gl{display:flex;justify-content:space-between;font-size:11px;color:var(--ink3);margin-top:5px}
+.st{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:99px;text-align:center;border:2px solid var(--line)}
+.st.ok{background:var(--mint)} .st.hi{background:var(--sun)}
+.m.alertrow{background:linear-gradient(90deg,#F4B52E22,transparent)}
+/* Seitenspalte */
+.side{display:flex;flex-direction:column;gap:22px}
+.note{border:2px solid var(--line);border-radius:22px;padding:20px 22px;background:var(--butter);box-shadow:5px 5px 0 var(--line)}
+.note h2{font:500 24px/1.15 var(--f-d);margin:6px 0 8px}
+.tl{border:2px solid var(--line);border-radius:22px;background:var(--card);padding:18px 22px;box-shadow:5px 5px 0 var(--line)}
+.tl h2{font:500 20px var(--f-d);margin-bottom:10px}
+.ev{display:grid;grid-template-columns:54px 1fr;gap:10px;padding:10px 0;border-top:2px dashed #18193A33;position:relative}
+.ev:first-of-type{border-top:0}
+.ev time{font:600 13px var(--f-d);color:var(--ink2)} .ev p{font-size:12.5px;color:var(--ink2)}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;border:1.5px solid var(--line);margin-right:6px}
+.tag.a{background:var(--sky)} .tag.u{background:var(--blush)}
+.dev{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dev div{border:2px solid var(--line);border-radius:16px;padding:12px;text-align:center;background:var(--card)}
+.dev .num{font-size:32px;display:block}
+@media (max-width:1000px){.lead,.cols{grid-template-columns:1fr}.who{justify-content:flex-start}}
+@media (max-width:700px){
+  .wrap{padding:22px 16px 50px}.bar{padding:10px 16px}.brand{margin-right:auto}
+  .m{grid-template-columns:1fr auto;gap:8px 12px}.m .gwrap{grid-column:1/-1;order:3}.m .st{grid-column:2;grid-row:1}
+  .m .v{font-size:32px}.steps{grid-template-columns:1fr 2fr 3fr 1fr}.steps span{display:none}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><i></i>autoflower</div>
+  <a class="on" href="#">Heute</a><a href="#">Grow</a><a href="#">Kamera</a><a href="#">Geräte</a><a href="#">Verlauf</a><a href="#">Mehr</a>
+  <span class="sp"></span>
+  <button class="btn primary">+ Eintragen</button>
+</header>
+
+<div class="wrap">
+  <section class="lead">
+    <div>
+      <p class="eyebrow" style="margin-bottom:10px">Samstag, 7. November · Zelt Nord · Blüte, Tag 23</p>
+      <h1>Fast alles im Zielbereich — nur die <u>Luftfeuchte</u> ist <em>etwas zu hoch</em>.</h1>
+    </div>
+    <div class="who"><span class="chip on">Zelt Nord</span><span class="chip">Zelt Süd</span></div>
+  </section>
+
+  <section class="phasebox" aria-label="Phasen">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+      <h2 style="font:500 22px var(--f-d)">Tag 58 von 101 · nächste Phase: Spülen in ca. 33 Tagen</h2>
+      <span class="eyebrow">Northern Lights Auto · Coco · 4 Pflanzen</span>
+    </div>
+    <div class="steps">
+      <div class="done"><b>Keim.</b><span>5 d</span></div>
+      <div class="done"><b>Wachstum</b><span>30 d · 18/6</span></div>
+      <div class="cur"><b>Blüte · Tag 23/56</b><span>12/12 · Licht an bis 19:00</span></div>
+      <div class="todo"><b>Spülen</b><span>10 d</span></div>
+    </div>
+  </section>
+
+  <div class="cols">
+    <section class="panel" aria-label="Klima" id="klima"></section>
+
+    <aside class="side">
+      <div class="note">
+        <p class="eyebrow" style="color:var(--ink)">Braucht Aufmerksamkeit</p>
+        <h2>Luftfeuchte 62 %, Ziel 45–55 %</h2>
+        <p style="color:var(--ink2)">Seit 40 Minuten über dem Band. Der Entfeuchter lief zuletzt um 10:12 automatisch.</p>
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn primary">Ansehen</button><button class="btn">Warum?</button></div>
+      </div>
+      <div class="tl">
+        <h2>Zuletzt passiert</h2>
+        <div class="ev"><time>10:12</time><div><span class="tag a">Automatisch</span><b>Entfeuchter an</b><p>Luftfeuchte über 55 % für 10 Minuten</p></div></div>
+        <div class="ev"><time>08:40</time><div><span class="tag u">Von dir</span><b>Gegossen, 1,5 l je Pflanze</b><p>Eintrag mit Notiz</p></div></div>
+        <div class="ev"><time>07:00</time><div><span class="tag a">Automatisch</span><b>Licht an</b><p>Zeitplan 12/12</p></div></div>
+      </div>
+      <div class="tl">
+        <h2>Geräte</h2>
+        <div class="dev"><div style="background:var(--mint)"><span class="num">7</span>laufen</div><div><span class="num">3</span>aus</div><div style="background:var(--sun)"><span class="num">1</span>stumm</div></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+// [Bezeichnung, Wert, Einheit, Zielband von, bis, Skala von, bis, Farbe, zu hoch?]
+const Q=[
+ ["Temperatur","25,4","°C",24,27,16,32,"--blue"],
+ ["Luftfeuchte","62","%",45,55,30,80,"--tomato",1],
+ ["VPD","1,18","kPa",1.1,1.4,.5,1.8,"--blue"],
+ ["CO₂","640","ppm",400,1000,300,1400,"--blue"],
+ ["Substratfeuchte","47","%",35,60,15,80,"--blue"],
+ ["Wurzelraum","22,1","°C",20,23,14,28,"--blue"]
+];
+document.getElementById("klima").innerHTML=Q.map(([l,v,u,a,b,lo,hi,c,hi_])=>{
+  const val=parseFloat(v.replace(",",".")),p=x=>((x-lo)/(hi-lo)*100);
+  return `<div class="m${hi_?" alertrow":""}" style="--c:var(${c})">
+    <div><h3>${l}</h3><div class="t">${hi_?"über dem Zielband":"im Zielband"}</div></div>
+    <div class="v num">${v}<small>${u}</small></div>
+    <div class="gwrap"><div class="gauge"><div class="z" style="left:${p(a)}%;width:${p(b)-p(a)}%"></div><div class="k" style="left:${p(val)}%"></div></div>
+      <div class="gl"><span>${lo}</span><span>Ziel ${a}–${b}</span><span>${hi}</span></div></div>
+    <div class="st ${hi_?"hi":"ok"}">${hi_?"zu hoch":"in Ordnung"}</div>
+  </div>`}).join("");
+</script>
+</body>
+</html>

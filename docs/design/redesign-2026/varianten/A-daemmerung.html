@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Variante A — Dämmerung (Mock-up)</title>
+<style>
+/* Variante A „Dämmerung“: dunkel, aber nicht grün. Jede Messgröße hat ihre eigene Farbe,
+   Grün bleibt ausschliesslich „Status in Ordnung“. Nur Beispieldaten. */
+:root{
+  --bg:#0E1020; --surface:#161931; --raised:#1E2242; --line:#2A2F57; --line2:#3A4075;
+  --ink:#F1F2FA; --ink2:#B9BDE0; --ink3:#8D92C2;
+  --temp:#FF9A5C; --rh:#5CC8FF; --vpd:#B79CFF; --co2:#4FE0C1; --soil:#E58A6E; --root:#FFD36B;
+  --ok:#6EE7A0; --warn:#FFB454; --bad:#FF7A8A;
+  --p1:#C6F36B; --p2:#4FE0C1; --p3:#FF6FB5; --p4:#FFB454;
+  --r:20px; --f-d:"Fraunces",Georgia,serif; --f-b:"Instrument Sans",system-ui,sans-serif;
+}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 var(--f-b)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(900px 500px at 85% -10%,#3a2a7a55,transparent 60%),radial-gradient(700px 400px at -5% 110%,#0d5a7a40,transparent 60%)}
+h1,h2,h3,p{margin:0} h1{font:500 32px/1.1 var(--f-d);letter-spacing:-.01em} h2{font:500 20px/1.2 var(--f-d)} h3{font-size:14px;font-weight:650}
+.eyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-weight:650}
+.num{font-family:var(--f-d);font-variant-numeric:tabular-nums;font-weight:500;letter-spacing:-.02em}
+.app{position:relative;display:flex;min-height:100vh}
+.rail{width:92px;flex:none;padding:18px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;border-right:1px solid var(--line);background:#0b0d1a99;backdrop-filter:blur(8px)}
+.logo{width:44px;height:44px;border-radius:14px;margin-bottom:14px;display:grid;place-items:center;font:600 20px var(--f-d);color:#0E1020;background:linear-gradient(135deg,var(--p1),var(--p2) 50%,var(--vpd))}
+.ri{width:76px;padding:10px 4px 8px;border-radius:14px;border:0;background:none;color:var(--ink2);font:600 11.5px var(--f-b);display:flex;flex-direction:column;align-items:center;gap:4px}
+.ri svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ri:hover{background:var(--surface)} .ri.on{background:var(--raised);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+.main{flex:1;min-width:0;padding:28px 32px 48px;max-width:1320px}
+.head{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.head .sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-size:12.5px;font-weight:650;border:1px solid var(--line2);background:var(--surface);color:var(--ink2)}
+.pill i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.pill.ok{color:var(--ok)} .pill.warn{color:var(--warn)} .pill.bad{color:var(--bad)}
+.seg{display:inline-flex;padding:3px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.seg button{border:0;background:none;color:var(--ink2);font:600 13px var(--f-b);padding:7px 14px;border-radius:9px}
+.seg .on{background:var(--raised);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.card{background:linear-gradient(180deg,var(--surface),#131630);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.s8{grid-column:span 8}.s4{grid-column:span 4}.s12{grid-column:span 12}
+/* Phase */
+.phase{display:flex;gap:6px;margin:16px 0 8px}
+.seg-p{height:12px;border-radius:99px;position:relative;background:color-mix(in srgb,var(--c) 22%,transparent)}
+.seg-p .f{position:absolute;inset:0;border-radius:99px;background:var(--c)}
+.pm{display:flex;gap:6px;font-size:12px;color:var(--ink3)} .pm b{color:var(--ink2);font-weight:650}
+.pm div{display:flex;flex-direction:column;gap:1px}
+.light{margin-top:22px}
+.day{position:relative;height:46px;border-radius:14px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(90deg,#0a0c1c 0 29.2%,#ffb45433 29.2% 79.2%,#0a0c1c 79.2%)}
+.day .on{position:absolute;left:29.2%;width:50%;top:0;bottom:0;background:linear-gradient(90deg,#ffb45455,#ffd36b66,#ffb45455)}
+.day .now{position:absolute;left:46%;top:-3px;bottom:-3px;width:3px;background:#fff;border-radius:3px;box-shadow:0 0 12px #fff}
+.day span{position:absolute;bottom:4px;font-size:11px;color:var(--ink2)}
+/* Kacheln */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.tile{position:relative;overflow:hidden;border-radius:var(--r);padding:16px 18px 14px;border:1px solid color-mix(in srgb,var(--c) 35%,var(--line));
+  background:linear-gradient(160deg,color-mix(in srgb,var(--c) 16%,var(--surface)),var(--surface) 70%)}
+.tile .lab{display:flex;justify-content:space-between;align-items:center;color:var(--c);font-weight:650;font-size:13px}
+.tile .v{font-size:40px;line-height:1.05;margin:8px 0 2px;color:var(--ink)} .tile .v small{font-size:16px;color:var(--ink2);margin-left:3px}
+.tile .tg{font-size:12px;color:var(--ink3);display:flex;justify-content:space-between;align-items:center}
+.tile svg.sp{width:100%;height:46px;margin-top:8px;display:block}
+.tile.warn{box-shadow:0 0 0 1px var(--warn),0 0 28px #ffb45440}
+.tile .flag{font-size:11.5px;font-weight:700;color:#2a1700;background:var(--warn);padding:2px 8px;border-radius:99px}
+.band{height:6px;border-radius:9px;background:color-mix(in srgb,var(--c) 18%,transparent);position:relative;margin-top:10px}
+.band i{position:absolute;top:0;bottom:0;border-radius:9px;background:color-mix(in srgb,var(--c) 60%,transparent)}
+.band b{position:absolute;top:-4px;width:4px;height:14px;border-radius:3px;background:#fff}
+/* Liste */
+.row{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)} .row:first-child{border-top:0}
+.av{width:34px;height:34px;border-radius:11px;flex:none;display:grid;place-items:center;font-weight:700;font-size:13px;color:#0E1020;background:var(--c)}
+.row p{color:var(--ink2);font-size:13px} .row time{margin-left:auto;color:var(--ink3);font-size:12px;white-space:nowrap}
+.alert{border-color:#ffb45466;background:linear-gradient(160deg,#ffb4541c,var(--surface) 65%)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:12px;border:1px solid var(--line2);background:var(--raised);color:var(--ink);font:600 14px var(--f-b)}
+.btn.primary{border:0;color:#0E1020;background:linear-gradient(135deg,var(--p1),var(--p2))}
+@media (max-width:1050px){.s8,.s4{grid-column:span 12}.tiles{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:700px){.rail{display:none}.main{padding:18px 16px 40px}.tiles{grid-template-columns:1fr 1fr;gap:10px}.tile .v{font-size:32px}h1{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" aria-label="Hauptnavigation">
+    <div class="logo">a</div>
+    <button class="ri on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Heute</button>
+    <button class="ri"><svg viewBox="0 0 24 24"><path d="M12 21V9m0 0c0-4 3-6 7-6 0 4-3 6-7 6zm0 4c0-3-2-5-6-5 0 3 2 5 6 5z"/></svg>Grow</button>
+    <button class="ri"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><circle cx="12" cy="12.5" r="3.5"/></svg>Kamera</button>
+    <button class="ri"><svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>Geräte</button>
+    <button class="ri"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Verlauf</button>
+    <button class="ri"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Mehr</button>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <div>
+        <p class="eyebrow">Heute · Sa 7. Nov</p>
+        <h1>Zelt Nord</h1>
+      </div>
+      <span class="pill ok"><i></i>Alles im Rahmen bis auf 1 Wert</span>
+      <span class="sp"></span>
+      <div class="seg"><button class="on">Zelt Nord</button><button>Zelt Süd</button></div>
+      <button class="btn primary">+ Ereignis eintragen</button>
+    </header>
+
+    <div class="grid">
+      <section class="card s8" aria-labelledby="ph">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+          <div>
+            <p class="eyebrow">Northern Lights Auto · Coco · 4 Pflanzen</p>
+            <h2 id="ph" style="margin-top:4px">Blüte — Tag 23 von 56</h2>
+          </div>
+          <div style="text-align:right"><div class="num" style="font-size:38px;line-height:1">58</div><p class="eyebrow">von 101 Tagen</p></div>
+        </div>
+        <div class="phase" aria-label="Phasen">
+          <div class="seg-p" style="--c:var(--p1);flex:5"><div class="f"></div></div>
+          <div class="seg-p" style="--c:var(--p2);flex:30"><div class="f"></div></div>
+          <div class="seg-p" style="--c:var(--p3);flex:56"><div class="f" style="right:59%"></div></div>
+          <div class="seg-p" style="--c:var(--p4);flex:10"></div>
+        </div>
+        <div class="pm">
+          <div style="flex:5"><b style="color:var(--p1)">Keimung</b>5 d</div>
+          <div style="flex:30"><b style="color:var(--p2)">Wachstum</b>30 d</div>
+          <div style="flex:56"><b style="color:var(--p3)">Blüte</b>12/12 · noch 33 d</div>
+          <div style="flex:10"><b style="color:var(--p4)">Spülen</b>10 d</div>
+        </div>
+        <div class="light">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px"><h3>Licht an bis 19:00</h3><span class="faint" style="color:var(--ink3)">noch 8 h 18 min</span></div>
+          <div class="day" role="img" aria-label="Lichtzyklus 07:00 bis 19:00, aktuell 11:00"><div class="on"></div><div class="now"></div>
+            <span style="left:6px">00</span><span style="left:29.2%;transform:translateX(-50%)">07</span><span style="left:79.2%;transform:translateX(-50%)">19</span><span style="right:6px">24</span></div>
+        </div>
+      </section>
+
+      <aside class="card alert s4" aria-labelledby="att">
+        <p class="eyebrow" style="color:var(--warn)">Braucht Aufmerksamkeit</p>
+        <h2 id="att" style="margin:4px 0 10px">Luftfeuchte zu hoch</h2>
+        <p class="muted" style="color:var(--ink2)">62 % bei Ziel 45–55 %. Seit 40 Minuten über dem Band, Entfeuchter lief zuletzt um 10:12 automatisch.</p>
+        <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary">Ansehen</button><button class="btn">Warum?</button></div>
+      </aside>
+
+      <section class="s12" aria-label="Klima">
+        <div class="tiles" id="tiles"></div>
+      </section>
+
+      <section class="card s8" aria-labelledby="zl">
+        <h2 id="zl" style="margin-bottom:6px">Zuletzt passiert</h2>
+        <div class="row"><div class="av" style="--c:var(--rh)">A</div><div><h3>Entfeuchter an</h3><p>Automatisch · Luftfeuchte über 55 % für 10 Minuten</p></div><time>10:12</time></div>
+        <div class="row"><div class="av" style="--c:var(--p1)">T</div><div><h3>Gegossen, 1,5 l pro Pflanze</h3><p>Von dir · Eintrag mit Notiz</p></div><time>08:40</time></div>
+        <div class="row"><div class="av" style="--c:var(--root)">A</div><div><h3>Licht an</h3><p>Automatisch · Zeitplan 12/12</p></div><time>07:00</time></div>
+      </section>
+
+      <section class="card s4" aria-labelledby="gr">
+        <h2 id="gr" style="margin-bottom:12px">Geräte</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div style="border:1px solid var(--line);border-radius:14px;padding:12px"><div class="num" style="font-size:30px;color:var(--ok)">7</div><p class="eyebrow">laufen</p></div>
+          <div style="border:1px solid var(--line);border-radius:14px;padding:12px"><div class="num" style="font-size:30px;color:var(--ink2)">3</div><p class="eyebrow">aus</p></div>
+          <div style="border:1px solid #ffb45466;border-radius:14px;padding:12px;grid-column:span 2"><div class="num" style="font-size:30px;color:var(--warn)">1</div><p class="eyebrow">Sensor ohne Meldung</p></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+// Beispieldaten: [Bezeichnung, Wert, Einheit, Farbe, Ziel-von, Ziel-bis, Skala-von, Skala-bis, Reihe]
+const Q=[
+ ["Temperatur","25,4","°C","--temp",24,27,16,32,[23,23.5,24.4,25,25.6,25.9,25.4,25.2,25.4]],
+ ["Luftfeuchte","62","%","--rh",45,55,30,80,[48,50,52,55,58,60,61,62,62],1],
+ ["VPD","1,18","kPa","--vpd",1.1,1.4,.5,1.8,[1.1,1.2,1.25,1.3,1.22,1.2,1.18,1.18,1.18]],
+ ["CO₂","640","ppm","--co2",400,1000,300,1400,[420,480,560,620,700,680,650,640,640]],
+ ["Substratfeuchte","47","%","--soil",35,60,15,80,[58,55,52,50,49,48,47,47,47]],
+ ["Wurzelraum","22,1","°C","--root",20,23,14,28,[21.6,21.7,21.9,22,22.1,22.1,22.1,22.1,22.1]]
+];
+document.getElementById("tiles").innerHTML=Q.map(([l,v,u,c,a,b,lo,hi,s,warn])=>{
+  const w=240,h=46,mn=Math.min(...s),mx=Math.max(...s),pts=s.map((y,i)=>[i*w/(s.length-1),h-4-(y-mn)/((mx-mn)||1)*(h-10)]);
+  const d=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
+  const val=parseFloat(v.replace(",",".")),pc=x=>((x-lo)/(hi-lo)*100).toFixed(1);
+  return `<article class="tile${warn?" warn":""}" style="--c:var(${c})">
+    <div class="lab"><span>${l}</span>${warn?'<span class="flag">zu hoch</span>':''}</div>
+    <div class="v num">${v}<small>${u}</small></div>
+    <div class="tg"><span>Ziel ${a}–${b} ${u}</span></div>
+    <div class="band"><i style="left:${pc(a)}%;width:${pc(b)-pc(a)}%"></i><b style="left:calc(${pc(val)}% - 2px)"></b></div>
+    <svg class="sp" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g${l.length}${a}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(${c})" stop-opacity=".35"/><stop offset="1" stop-color="var(${c})" stop-opacity="0"/></linearGradient></defs>
+    <path d="${d} L${w} ${h} L0 ${h}Z" fill="url(#g${l.length}${a})"/><path d="${d}" fill="none" stroke="var(${c})" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </article>`}).join("");
+</script>
+</body>
+</html>
