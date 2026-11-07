@@ -8,7 +8,7 @@
 - Entscheidung: `docs/adr/0039-farbschema-graphit-umschaltbar.md`. Vorlage: `docs/design/redesign-2026/varianten/F-graphit-ring-licht.html`.
 - „Heute“ ist inhaltlich unverändert (auch das kurz eingebaute Tagesdiagramm wurde auf Wunsch wieder entfernt).
 - Der Farbschema-Umschalter steht am Smartphone unter „Mehr“ neben der Sprachwahl.
-- Drei fest eingetragene Grau-/Grüntöne in `heute-entwurf.css` folgen jetzt den Variablen. **Deployed** am 2026-11-07 (zuletzt `3958009`, nach Rücknahme der Kacheln), am Bildschirm nicht geprüft.
+- Drei fest eingetragene Grau-/Grüntöne in `heute-entwurf.css` folgen jetzt den Variablen. **Deployed** am 2026-11-07 (zuletzt `7057213`, nach Rücknahme von Kacheln und Tagesdiagramm), am Bildschirm nicht geprüft.
 
 ## 2026-11-05 (42) — Agent-Karten einzeln abrufbar
 

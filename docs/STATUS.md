@@ -6,7 +6,7 @@ was als Nächstes ansteht. Die Geschichte der Änderungen steht in
 [`CHANGELOG.md`](CHANGELOG.md), offene Entscheidungen in [`OPEN_QUESTIONS.md`](OPEN_QUESTIONS.md),
 getroffene Entscheidungen in [`adr/`](adr/).
 
-## Oberfläche: Graphit und Kopfkacheln (2026-11-07, WP-565, deployed `3958009`)
+## Oberfläche: Graphit und Kopfkacheln (2026-11-07, WP-565, deployed `7057213`)
 - Gebaut: Farbschema Graphit (Standard) und Nachtwald (alt) umschaltbar (`lib/theme.ts`, `components/Farbschema.tsx`,
   `app/graphit.css`), obere Navigationsleiste ab 861 px, Heute bleibt wie zuvor
   (Ring-, Licht-Kachel und Tagesdiagramm wurden auf Wunsch wieder entfernt). Entscheidung: `adr/0039-farbschema-graphit-umschaltbar.md`.
