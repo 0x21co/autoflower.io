@@ -70,7 +70,7 @@ kbd{font:500 11px var(--mono);padding:1px 6px;border-radius:5px;border:1px solid
 .ring .ct b{font-size:40px;font-weight:500;letter-spacing:-.04em;line-height:1}.ring .ct span{font-size:10.5px;color:var(--ink3);margin-top:4px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
 .hero h2{font-size:22px;font-weight:650;letter-spacing:-.02em}
 .kv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.kv div{padding:10px 12px;border-radius:10px;background:#0a0b0c99;border:1px solid var(--line)}.kv small{display:block;color:var(--ink3);font-size:11.5px}.kv b{font-weight:500;font-size:14px}
-.sun{height:96px}.sun svg{width:100%;height:100%}.row2{display:flex;justify-content:space-between;color:var(--ink2);font-size:12.5px;margin-top:8px}
+.sun{height:96px;position:relative}.sun>svg:first-child{width:100%;height:100%}.sunicon{position:absolute;left:46%;top:41px;width:34px;height:34px;transform:translate(-50%,-50%)}.row2{display:flex;justify-content:space-between;color:var(--ink2);font-size:12.5px;margin-top:8px}
 @media (max-width:1000px){.c7,.c5{grid-column:span 12}}
 @media (max-width:640px){.hero{grid-template-columns:1fr;justify-items:center;text-align:center}}
 .view{display:none}.view.on{display:block;animation:in .2s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -119,7 +119,8 @@ kbd{font:500 11px var(--mono);padding:1px 6px;border-radius:5px;border:1px solid
         <rect x="0" y="40" width="300" height="3" rx="2" fill="#1F2326"/>
         <rect x="87.5" y="40" width="150" height="3" rx="2" fill="#34D399"/>
         <path d="M87.5 41 C 120 -10, 205 -10, 237.5 41" fill="none" stroke="#34D399" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="3 4"/>
-        <circle cx="138" cy="41" r="7" fill="#34D399"/><circle cx="138" cy="41" r="14" fill="#34D399" opacity=".2"/></svg></div>
+</svg>
+        <svg class="sunicon" viewBox="-16 -16 32 32" aria-hidden="true"><circle r="15" fill="#34D399" opacity=".16"/><g stroke="#34D399" stroke-width="2" stroke-linecap="round"><path d="M0-12v-3M0 12v3M-12 0h-3M12 0h3M8.5-8.5l2-2M-8.5 8.5l-2 2M8.5 8.5l2 2M-8.5-8.5l-2-2"/></g><circle r="6" fill="#34D399"/></svg></div>
       <div class="row2"><span class="mono">07:00</span><span style="color:var(--em);font-weight:600">noch 8 h 18 min</span><span class="mono">19:00</span></div>
     </section>
     <section class="c c8">
