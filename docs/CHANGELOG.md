@@ -9,7 +9,7 @@
 - „Heute“ zeigt über den Messwert-Kacheln ein Tagesdiagramm (24 h) mit Zielband und Umschalter zwischen den Messgrößen; liegt der
   Wert außerhalb des Zielbereichs, färbt sich die Kurve in der Warnfarbe.
 - Der Farbschema-Umschalter steht am Smartphone unter „Mehr“ neben der Sprachwahl.
-- Drei fest eingetragene Grau-/Grüntöne in `heute-entwurf.css` folgen jetzt den Variablen. Noch nicht deployt, am Bildschirm nicht geprüft.
+- Drei fest eingetragene Grau-/Grüntöne in `heute-entwurf.css` folgen jetzt den Variablen. **Deployed `3b19cf6`** (2026-11-07), am Bildschirm nicht geprüft.
 
 ## 2026-11-05 (42) — Agent-Karten einzeln abrufbar
 
