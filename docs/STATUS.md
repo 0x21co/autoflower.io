@@ -6,7 +6,7 @@ was als Nächstes ansteht. Die Geschichte der Änderungen steht in
 [`CHANGELOG.md`](CHANGELOG.md), offene Entscheidungen in [`OPEN_QUESTIONS.md`](OPEN_QUESTIONS.md),
 getroffene Entscheidungen in [`adr/`](adr/).
 
-## Oberfläche: Graphit und Kopfkacheln (2026-11-07, WP-565, deployed `3b19cf6`)
+## Oberfläche: Graphit und Kopfkacheln (2026-11-07, WP-565, deployed `3958009`)
 - Gebaut: Farbschema Graphit (Standard) und Nachtwald (alt) umschaltbar (`lib/theme.ts`, `components/Farbschema.tsx`,
   `app/graphit.css`), obere Navigationsleiste ab 861 px, Heute mit Tagesdiagramm
   (Ring- und Licht-Kachel wurden auf Wunsch wieder entfernt, die Grow-Zeitleiste oben ist wie zuvor). Entscheidung: `adr/0039-farbschema-graphit-umschaltbar.md`.
@@ -18,6 +18,13 @@ getroffene Entscheidungen in [`adr/`](adr/).
   Ereignissen und die Diagrammreihen (`--series-*`) bleiben bewusst mehrfarbig.
 - **Wiedereinstieg:** `cd frontend && npm run dev`, alle Seiten in beiden Schemata ansehen (Kontrast, Abstände der oberen Leiste bei
   schmalen Tablets 861–1100 px, Diagramm mit echten Daten); danach deployen, wenn der Benutzer es verlangt.
+- **Live-Ordner neu aufgebaut (2026-11-07):** Beim Aufräumen von `.updates` wurde `/home/thomas/motherplant.io` bis auf Reste gelöscht
+  (Reste in `/home/thomas/motherplant.io.rest-20261107`, bei Bedarf löschen). Neu geklont aus `origin`; die `.env` wurde aus den laufenden
+  Containern rekonstruiert (Konfig-Hashes aller vier Container stimmten danach exakt). `docker/.env` ist wieder der Verweis auf `../.env`.
+  Nicht wiederhergestellt: alte Update-Sicherungen in `.updates`, `certs/` (war ohne TLS-Proxy leer). Datenbank-Passwort stand in einer
+  Chat-Ausgabe: bei Gelegenheit ändern.
+- Falle: Der Frontend-Bau lädt Google Fonts (`next/font`) aus dem Netz; ein Lauf scheiterte einmal daran (`Module not found …font/google/font`),
+  der zweite ging durch. Nach einem Fehlschlag `update.sh` einfach wiederholen; die laufenden Container bleiben dabei unberührt.
 - Falle: `tests/automation-levels` und `nodeSetup` lesen `../backend/tests/fixtures` und brauchen das Container-Layout
   (`/frontend`, `/backend`); im Einzelordner-Mount schlagen sie fehl, das ist kein Fehler im Code.
 
