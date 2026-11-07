@@ -10,7 +10,7 @@ wurden verworfen und sind nur noch in der Git-Historie.
 
 | Datei | Idee |
 |---|---|
-| `C-graphit.html` | Neutrales Graphit-Dunkel, Smaragd als einzige Akzentfarbe, Bernstein nur als Warnstatus. Obere Navigation, grosses Verlaufsdiagramm mit Zielband und Umschalter, kompakte Statuskarten. |
-| `D-nachtwald-kupfer.html` | Bleibt beim dunklen Grün, dazu Kupfer als zweite Farbe (Licht, Abweichung, Handlung). Seitenleiste mit Text, Satz-Überschrift, Phasenring, Klimazeilen mit Zielband-Anzeige. |
+| `C-graphit.html` | Neutrales Graphit-Dunkel, Smaragd als einzige Akzentfarbe, Bernstein nur als Warnstatus. Obere Navigation, grosses Verlaufsdiagramm mit Zielband und Umschalter, kompakte Statuskarten. Durchklickbar: Heute, Grow, Geräte (schaltbar), Verlauf (filterbar). |
+| `D-nachtwald-kupfer.html` | Bleibt beim dunklen Grün, dazu Kupfer als zweite Farbe (Licht, Abweichung, Handlung). Seitenleiste mit Text, Satz-Überschrift, Phasenring, Klimazeilen mit Zielband-Anzeige. Durchklickbar: Heute, Grow, Geräte (schaltbar), Verlauf (filterbar). |
 
 Artefakte (privat): C https://claude.ai/artifact/Gqc9Rjyv8kDD3no7r7Tib7 · D https://claude.ai/artifact/VfSJ2ut7rS88sMV5KrPQKg

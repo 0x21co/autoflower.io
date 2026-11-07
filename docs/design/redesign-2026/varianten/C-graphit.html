@@ -63,6 +63,16 @@ kbd{font:500 11px var(--mono);padding:1px 6px;border-radius:5px;border:1px solid
 .ev .d{width:8px;height:8px;border-radius:50%;margin-top:6px;flex:none;background:var(--line2)} .ev .d.a{background:var(--em)}
 .ev p{color:var(--ink3);font-size:12.5px} .ev time{margin-left:auto;font:12px var(--mono);color:var(--ink3);white-space:nowrap}
 .attn{border-color:#FBBF2440}
+.view{display:none}.view.on{display:block;animation:in .2s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.view.on{animation:none}}
+.ph{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--s2);min-height:70px}.ph b{display:block;font-size:13px;font-weight:600}.ph span{font-size:12px;color:var(--ink3)}
+.ph.done{border-color:#34D39933;background:#34D3990d}.ph.cur{border-color:var(--em);background:var(--em-d)}.ph.cur b{color:var(--em)}
+.z{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;padding:12px 0;border-top:1px solid var(--line)}.z:first-child{border-top:0}.z .mono{color:var(--ink2)}.z .mono.e{color:var(--em)}
+.g1{display:grid;grid-template-columns:36px 1fr auto auto;gap:14px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}.g1:first-child{border-top:0}
+.ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--s2);border:1px solid var(--line);color:var(--ink2);font-weight:600;font-size:13px}.g1.on .ic{color:var(--em);border-color:#34D39944}.g1.warn .ic{color:var(--warn);border-color:#FBBF2455}
+.g1 small{display:block;color:var(--ink3);font-size:12px}
+.sw{width:38px;height:22px;border-radius:99px;background:var(--s2);border:1px solid var(--line2);position:relative;cursor:pointer;padding:0}.sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--ink3);transition:.15s}.sw.on{background:var(--em-d);border-color:var(--em-b)}.sw.on::after{left:18px;background:var(--em)}
+.ev2{display:grid;grid-template-columns:96px 1fr auto;gap:14px;padding:13px 0;border-top:1px solid var(--line);align-items:start}.ev2:first-child{border-top:0}.ev2 time{font:12px var(--mono);color:var(--ink3);padding-top:2px}.ev2 p{color:var(--ink3);font-size:12.5px}
 @media (max-width:1000px){.c8,.c4{grid-column:span 12}.c3{grid-column:span 6}.search{min-width:0}.search span{display:none}}
 @media (max-width:640px){.top{padding:0 14px;overflow-x:auto}.tab{padding:6px 9px}.search,.logo b{display:none}.wrap{padding:20px 14px 48px}.hd h1{font-size:22px}.prog .ph{display:none}.big .v{font-size:36px}}
 </style>
@@ -70,13 +80,14 @@ kbd{font:500 11px var(--mono);padding:1px 6px;border-radius:5px;border:1px solid
 <body>
 <header class="top">
   <div class="logo"><i></i><b>autoflower</b></div>
-  <a class="tab on" href="#">Heute</a><a class="tab" href="#">Grow</a><a class="tab" href="#">Kamera</a><a class="tab" href="#">Geräte</a><a class="tab" href="#">Verlauf</a><a class="tab" href="#">Mehr</a>
+  <a class="tab on" href="#" data-v="heute">Heute</a><a class="tab" href="#" data-v="grow">Grow</a><a class="tab" href="#" data-v="leer">Kamera</a><a class="tab" href="#" data-v="geraete">Geräte</a><a class="tab" href="#" data-v="verlauf">Verlauf</a><a class="tab" href="#" data-v="leer">Mehr</a>
   <span class="sp"></span>
   <div class="search"><span>Suchen oder Befehl …</span><kbd>Strg K</kbd></div>
   <button class="btn pri">+ Eintragen</button>
 </header>
 
 <div class="wrap">
+  <div class="view on" id="v-heute">
   <div class="hd"><h1>Zelt Nord</h1><span class="badge w"><i></i>1 Wert braucht Aufmerksamkeit</span><span class="sp"></span>
     <div class="seg"><button class="on">Zelt Nord</button><button>Zelt Süd</button></div></div>
   <p class="sub">Northern Lights Auto · Coco · 4 Pflanzen · Licht an bis 19:00, noch 8 h 18 min</p>
@@ -115,6 +126,32 @@ kbd{font:500 11px var(--mono);padding:1px 6px;border-radius:5px;border:1px solid
       <div class="ev"><span class="d a"></span><div><b>Licht an</b><p>Automatisch · Zeitplan 12/12</p></div><time>07:00</time></div>
     </section>
   </div>
+  </div>
+
+  <div class="view" id="v-grow">
+    <div class="hd"><h1>Grow</h1><span class="badge"><i></i>Blüte · Tag 23/56</span></div>
+    <p class="sub">Northern Lights Auto · Coco · 4 Pflanzen</p>
+    <div class="g">
+      <section class="c c12"><div class="ch"><h2>Phasen</h2></div><div id="phasen" style="display:grid;grid-template-columns:5fr 30fr 56fr 10fr;gap:6px"></div></section>
+      <section class="c c12"><div class="ch"><h2>Zielbereiche</h2><span class="sp"></span><span class="lab">Wachstum und Blüte</span></div><div id="ziele"></div></section>
+    </div>
+  </div>
+
+  <div class="view" id="v-geraete">
+    <div class="hd"><h1>Geräte</h1><span class="badge w"><i></i>1 ohne Meldung</span></div>
+    <p class="sub">11 Geräte · 7 laufen · 3 aus</p>
+    <div class="seg" id="gf" style="margin-bottom:16px"><button class="on" data-f="alle">Alle</button><button data-f="an">Laufen</button><button data-f="aus">Aus</button><button data-f="warn">Ohne Meldung</button></div>
+    <section class="c" id="gl" style="padding:6px 18px"></section>
+  </div>
+
+  <div class="view" id="v-verlauf">
+    <div class="hd"><h1>Verlauf</h1></div>
+    <p class="sub">Letzte 7 Tage · 41 Ereignisse, davon 34 automatisch</p>
+    <div class="seg" id="vf" style="margin-bottom:16px"><button class="on" data-f="alle">Alle</button><button data-f="auto">Automatisch</button><button data-f="ich">Von dir</button></div>
+    <section class="c" id="vl" style="padding:6px 18px"></section>
+  </div>
+
+  <div class="view" id="v-leer"><div class="hd"><h1>Nicht ausgearbeitet</h1></div><p class="sub">Kamera und Mehr sind im Entwurf noch nicht gestaltet.</p></div>
 </div>
 
 <script>
@@ -147,6 +184,19 @@ function draw(i){
 }
 document.querySelectorAll("#qsel button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#qsel button").forEach(x=>x.classList.remove("on"));b.classList.add("on");draw(+b.dataset.q)});
 draw(0);
+
+const PH=[["Keimung","5 d · 18/6","done"],["Wachstum","30 d · 18/6","done"],["Blüte · Tag 23/56","12/12 · jetzt","cur"],["Spülen","10 d · 12/12",""]];
+document.getElementById("phasen").innerHTML=PH.map(([a,b,c])=>`<div class="ph ${c}"><b>${a}</b><span>${b}</span></div>`).join("");
+const Z=[["Temperatur","24–27 °C","20–23 °C"],["Luftfeuchte","45–55 %","50–60 %"],["VPD","1,10–1,40 kPa","0,80–1,10 kPa"],["CO₂","400–1000 ppm","400–800 ppm"],["Substratfeuchte","35–60 %","35–60 %"]];
+document.getElementById("ziele").innerHTML='<div class="z lab"><span>Größe</span><span>Wachstum</span><span>Blüte (aktuell)</span></div>'+Z.map(([n,a,b])=>`<div class="z"><b style="font-weight:550">${n}</b><span class="mono">${a}</span><span class="mono e">${b}</span></div>`).join("");
+const G=[["Licht Nord","Licht · LED 480 W","an"],["Abluft","Lüftung · 0–100 %","an"],["Umluft 1","Lüftung","an"],["Entfeuchter","Klima · Steckdose","an"],["Bewässerung","Pumpe · Zeitplan","aus"],["Heizung","Klima · Steckdose","aus"],["Befeuchter","Klima · Steckdose","aus"],["SHT45 Zelt","Sensor · Temperatur, Luftfeuchte","an"],["SCD41 Raum","Sensor · CO₂","an"],["Topf 2 Substrat","Sensor · kapazitiv","warn"],["Kamera Nord","Kamera · Edge","an"]];
+let gf="alle";const rg=()=>{document.getElementById("gl").innerHTML=G.map(([n,t,z],i)=>({n,t,z,i})).filter(o=>gf=="alle"||o.z==gf).map(({n,t,z,i})=>`<div class="g1 ${z}"><div class="ic">${n[0]}</div><div><b style="font-weight:550">${n}</b><small>${t}${z=="warn"?" · seit 3 h ohne Meldung":""}</small></div>${z=="warn"?'<span class="tag w">ohne Meldung</span>':`<span class="tag" style="${z=="an"?"":"color:var(--ink3);background:var(--s2)"}">${z=="an"?"läuft":"aus"}</span>`}${z=="warn"||t.startsWith("Sensor")||t.startsWith("Kamera")?"<span></span>":`<button class="sw ${z=="an"?"on":""}" aria-label="${n} schalten" aria-pressed="${z=="an"}" data-i="${i}"></button>`}</div>`).join("")};rg();
+document.getElementById("gl").onclick=e=>{const b=e.target.closest(".sw");if(!b)return;const g=G[+b.dataset.i];g[2]=g[2]=="an"?"aus":"an";rg()};
+const E=[["10:12","Entfeuchter an","Luftfeuchte über 55 % seit 10 Minuten","auto"],["08:40","Gegossen, 1,5 l je Pflanze","Eintrag mit Notiz","ich"],["07:00","Licht an","Zeitplan 12/12","auto"],["Gestern 22:30","Abluft auf 60 %","Temperatur über 27 °C","auto"],["Gestern 19:00","Licht aus","Zeitplan 12/12","auto"],["Gestern 15:20","Notiz: Blätter leicht eingerollt","Von dir","ich"]];
+let vf="alle";const rv=()=>{document.getElementById("vl").innerHTML=E.filter(e=>vf=="alle"||e[3]==vf).map(([t,a,b,q])=>`<div class="ev2"><time>${t}</time><div><b style="font-weight:550">${a}</b><p>${b}</p></div><span class="tag" style="${q=="auto"?"":"color:var(--ink2);background:var(--s2)"}">${q=="auto"?"Automatisch":"Von dir"}</span></div>`).join("")};rv();
+function seg(id,set){document.getElementById(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll("#"+id+" button").forEach(x=>x.classList.remove("on"));b.classList.add("on");set(b.dataset.f)}}
+seg("gf",f=>{gf=f;rg()});seg("vf",f=>{vf=f;rv()});
+document.querySelectorAll(".tab").forEach(a=>a.onclick=e=>{e.preventDefault();document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));a.classList.add("on");document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id=="v-"+a.dataset.v))});
 </script>
 </body>
 </html>
