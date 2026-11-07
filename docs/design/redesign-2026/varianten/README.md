@@ -1,12 +1,16 @@
 # Layout-Varianten (Mock-ups, Stand 2026-11-07)
 
-Zwei eigenständige Alternativen zur „Heute“-Ansicht, weil der Entwurf „Nachtwald“ fast nur aus
-Grün besteht. Statische HTML-Dateien mit Beispieldaten, ohne Abhängigkeiten, direkt im Browser
-zu öffnen. Noch nicht in `mockup/` oder `frontend/` übernommen.
+Alternativen zur „Heute“-Ansicht, weil der Entwurf „Nachtwald“ fast nur aus Grün besteht.
+Statische HTML-Dateien mit Beispieldaten, ohne Abhängigkeiten, direkt im Browser zu öffnen.
+Noch nicht in `mockup/` oder `frontend/` übernommen.
+
+Vorgaben des Benutzers (2026-11-07): dunkel, clean, nur zwei Farben, zeitgemäss (Linear/Vercel-Stil),
+nicht bunt oder verspielt, nicht „retro“. Die ersten beiden Versuche (bunte Messgrössen, Papier-Look)
+wurden verworfen und sind nur noch in der Git-Historie.
 
 | Datei | Idee |
 |---|---|
-| `A-daemmerung.html` | Dunkel, Nachtblau/Violett als Grund. Jede Messgröße hat eine eigene Farbe (Temperatur orange, Luftfeuchte blau, VPD violett, CO₂ türkis ...). Phasen als farbiges Band, Lichtzyklus als Tagesbalken. Grün bedeutet nur noch „in Ordnung“. |
-| `B-papier.html` | Hell, redaktionell. Papierfarbe, Tintenblau, Tomate und Sonnengelb. Obere Navigation statt Seitenleiste, Schlagzeile als Satz, Messwerte als Zeilen mit Zielbereichs-Anzeige. |
+| `C-graphit.html` | Neutrales Graphit-Dunkel, Smaragd als einzige Akzentfarbe, Bernstein nur als Warnstatus. Obere Navigation, grosses Verlaufsdiagramm mit Zielband und Umschalter, kompakte Statuskarten. |
+| `D-nachtwald-kupfer.html` | Bleibt beim dunklen Grün, dazu Kupfer als zweite Farbe (Licht, Abweichung, Handlung). Seitenleiste mit Text, Satz-Überschrift, Phasenring, Klimazeilen mit Zielband-Anzeige. |
 
-Artefakte (privat): A https://claude.ai/artifact/8CRzDFam72Mzx5eGcyrW7X · B https://claude.ai/artifact/KndvDhLBw79UBmXd3M6HTg
+Artefakte (privat): C https://claude.ai/artifact/Gqc9Rjyv8kDD3no7r7Tib7 · D https://claude.ai/artifact/VfSJ2ut7rS88sMV5KrPQKg
