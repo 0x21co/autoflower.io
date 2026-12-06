@@ -1,3 +1,11 @@
+## 2026-12-06 (44) — Englische Dokumentation unter `docs/en/` (angefangen)
+
+- Neuer Ordner `docs/en/` mit handgemachter englischer Übersetzung der Kerndoku, gleiche Struktur und Dateinamen wie das Deutsche.
+  Übersetzt: README, CONTRIBUTING, THIRD_PARTY, FEATURES, ARCHITECTURE, MQTT, CLOUD, SPEC, BETRIEB sowie das Benutzerhandbuch bis
+  einschließlich B.4a. Der Rest steht in `docs/STATUS.md` und `docs/en/README.md`.
+- Die Co-Authored-By-Zeilen von Claude wurden aus der gesamten Git-Historie entfernt (Force-Push auf `main`, alle Commit-Hashes
+  haben sich geändert; die Hashes in STATUS und CHANGELOG sind angepasst) und `.claude/settings.json` schaltet sie künftig ab.
+
 ## 2026-11-07 (43) — Farbschema „Graphit“ und neue Kopfkacheln (WP-565)
 
 - Neues Standard-Farbschema **Graphit** (neutrales Dunkel, Smaragd als einzige Akzentfarbe). Das bisherige Grün bleibt als

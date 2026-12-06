@@ -6,6 +6,25 @@ was als Nächstes ansteht. Die Geschichte der Änderungen steht in
 [`CHANGELOG.md`](CHANGELOG.md), offene Entscheidungen in [`OPEN_QUESTIONS.md`](OPEN_QUESTIONS.md),
 getroffene Entscheidungen in [`adr/`](adr/).
 
+## Englische Dokumentation unter `docs/en/` (2026-12-06, angefangen, nicht fertig)
+- Entscheidung des Benutzers: Spiegel der Struktur unter `docs/en/` (Originale bleiben), Umfang „öffentliche Kerndoku“
+  ohne CHANGELOG, STATUS, REVIEW, DEVELOPMENT, CLAUDE/AGENTS, OPEN_QUESTIONS. Dateinamen bleiben identisch zu den deutschen.
+- **Fertig:** `README`, `CONTRIBUTING`, `THIRD_PARTY`, `FEATURES`, `ARCHITECTURE`, `MQTT`, `CLOUD`, `SPEC`, `BETRIEB`.
+- **Halb:** `BENUTZERHANDBUCH.md` — übersetzt bis einschließlich B.4a (Kamera), Zeile ≈1286 des Originals.
+  **Wiedereinstieg:** ab `## B.5 Bilder` weiterübersetzen und an `docs/en/BENUTZERHANDBUCH.md` anhängen; den Hinweis
+  „Translation in progress“ am Ende der Datei dabei entfernen. Die Anker `#grows-loeschen` (B.17) und
+  `#die-autonomiestufen-0-bis-5-im-detail` (B.8a) müssen im Englischen als `<a id="…"></a>` erhalten bleiben, weil README,
+  ARCHITECTURE und das Handbuch selbst darauf verlinken.
+- **Offen:** `adr/0001`–`0039`, `ANALYSE_UND_DATENLEBENSZYKLUS`, `GROW-DELETION`, `PFLANZENINTELLIGENZ_PRODUKTKONZEPT`,
+  `KI_VISION_HARDWAREPLAN`, `AGENTEN_KONZEPT`, `product/*`, `design/*`, übrige Konzeptdokumente in `docs/`, sowie `SECURITY.md`
+  und `DEPLOY.md` im Wurzelverzeichnis. Verlinkungen auf noch fehlende Dateien laufen bis dahin ins Leere; die Liste steht auch in
+  `docs/en/README.md` (Abschnitt „Translation status“).
+- Konventionen der Übersetzung: Befehle, Shell-Variablen und Unterbefehle der Skripte (`instance.sh anlegen`, `PROJEKT`, …) bleiben
+  unverändert deutsch, weil sie so ausgeführt werden; die Bedeutung steht in Klammern. Links auf nicht übersetzte Dateien zeigen auf
+  das deutsche Original (`../STATUS.md`, `../DEVELOPMENT.md`, …), Links auf Code und Skripte tragen `../../`.
+- Die Übersetzung ist von Hand gemacht und nicht gegengelesen. Beim Ändern der deutschen Originale gibt es keine Prüfung, die den
+  englischen Stand mitzieht.
+
 ## Oberfläche: Graphit und Kopfkacheln (2026-11-07, WP-565, deployed `4939ec4`)
 - Gebaut: Farbschema Graphit (Standard) und Nachtwald (alt) umschaltbar (`lib/theme.ts`, `components/Farbschema.tsx`,
   `app/graphit.css`), obere Navigationsleiste ab 861 px, Heute bleibt wie zuvor
