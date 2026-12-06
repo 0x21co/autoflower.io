@@ -154,10 +154,10 @@ structure and file names. Not translated (internal logs and working documents, G
 Links to those files point to the German originals. The German README is [`docs/README.de.md`](docs/README.de.md).
 
 **Done:** `README`, `CONTRIBUTING`, `THIRD_PARTY`, `FEATURES`, `ARCHITECTURE`, `MQTT`, `CLOUD`,
-`SPEC`, `BETRIEB`, `BENUTZERHANDBUCH`.
+`SPEC`, `BETRIEB`, `BENUTZERHANDBUCH`, `adr/*` (0001–0039).
 
 **Still to translate** (links to them currently resolve to a missing file in this tree):
-`adr/*` (0001–0039), `ANALYSE_UND_DATENLEBENSZYKLUS`, `GROW-DELETION`,
+`ANALYSE_UND_DATENLEBENSZYKLUS`, `GROW-DELETION`,
 `PFLANZENINTELLIGENZ_PRODUKTKONZEPT`, `KI_VISION_HARDWAREPLAN`, `AGENTEN_KONZEPT`, `product/*`,
 `design/*`, plus the remaining concept documents in `docs/`, and `SECURITY.md` / `DEPLOY.md`
 from the repository root.
