@@ -23,7 +23,7 @@ yourself or whose license permits it, and name your sources.
 ## Developing
 
 Everything runs in containers; the only requirement on your machine is Docker. The introduction is in
-[`DEVELOPMENT.md`](../DEVELOPMENT.md) (German), the overview in [`README.md`](README.md).
+[`DEVELOPMENT.md`](../DEVELOPMENT.md) (German), the overview in [`README.md`](../../README.md).
 
 ```bash
 docker compose -f docker/docker-compose.yml up -d     # simulation mode, no hardware needed

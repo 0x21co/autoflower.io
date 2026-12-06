@@ -1,7 +1,7 @@
 # Scope of functionality and development status
 
 A detailed description of what AutoFlower can do and where its limits are. The short
-overview is in [`README.md`](README.md), the current working state in
+overview is in [`README.md`](../../README.md), the current working state in
 [`STATUS.md`](../STATUS.md) (German).
 
 ## Control loop

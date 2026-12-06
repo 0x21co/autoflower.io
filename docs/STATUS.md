@@ -18,7 +18,7 @@ getroffene Entscheidungen in [`adr/`](adr/).
 - **Offen:** `adr/0001`–`0039`, `ANALYSE_UND_DATENLEBENSZYKLUS`, `GROW-DELETION`, `PFLANZENINTELLIGENZ_PRODUKTKONZEPT`,
   `KI_VISION_HARDWAREPLAN`, `AGENTEN_KONZEPT`, `product/*`, `design/*`, übrige Konzeptdokumente in `docs/`, sowie `SECURITY.md`
   und `DEPLOY.md` im Wurzelverzeichnis. Verlinkungen auf noch fehlende Dateien laufen bis dahin ins Leere; die Liste steht auch in
-  `docs/en/README.md` (Abschnitt „Translation status“).
+  `README.md` (Repo-Root) (Abschnitt „Translation status“).
 - Konventionen der Übersetzung: Befehle, Shell-Variablen und Unterbefehle der Skripte (`instance.sh anlegen`, `PROJEKT`, …) bleiben
   unverändert deutsch, weil sie so ausgeführt werden; die Bedeutung steht in Klammern. Links auf nicht übersetzte Dateien zeigen auf
   das deutsche Original (`../STATUS.md`, `../DEVELOPMENT.md`, …), Links auf Code und Skripte tragen `../../`.
