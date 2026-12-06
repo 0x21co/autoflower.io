@@ -9,12 +9,8 @@ getroffene Entscheidungen in [`adr/`](adr/).
 ## Englische Dokumentation unter `docs/en/` (2026-12-06, angefangen, nicht fertig)
 - Entscheidung des Benutzers: Spiegel der Struktur unter `docs/en/` (Originale bleiben), Umfang „öffentliche Kerndoku“
   ohne CHANGELOG, STATUS, REVIEW, DEVELOPMENT, CLAUDE/AGENTS, OPEN_QUESTIONS. Dateinamen bleiben identisch zu den deutschen.
-- **Fertig:** `README`, `CONTRIBUTING`, `THIRD_PARTY`, `FEATURES`, `ARCHITECTURE`, `MQTT`, `CLOUD`, `SPEC`, `BETRIEB`.
-- **Halb:** `BENUTZERHANDBUCH.md` — übersetzt bis einschließlich B.4a (Kamera), Zeile ≈1286 des Originals.
-  **Wiedereinstieg:** ab `## B.5 Bilder` weiterübersetzen und an `docs/en/BENUTZERHANDBUCH.md` anhängen; den Hinweis
-  „Translation in progress“ am Ende der Datei dabei entfernen. Die Anker `#grows-loeschen` (B.17) und
-  `#die-autonomiestufen-0-bis-5-im-detail` (B.8a) müssen im Englischen als `<a id="…"></a>` erhalten bleiben, weil README,
-  ARCHITECTURE und das Handbuch selbst darauf verlinken.
+- **Fertig:** `README` (jetzt das Haupt-`README.md` im Repo-Root; die deutsche Fassung liegt unter `docs/README.de.md`), `CONTRIBUTING`, `THIRD_PARTY`, `FEATURES`, `ARCHITECTURE`, `MQTT`, `CLOUD`, `SPEC`, `BETRIEB`, `BENUTZERHANDBUCH` (komplett bis B.17; Anker `#grows-loeschen` und `#die-autonomiestufen-0-bis-5-im-detail` sind gesetzt).
+- **Wiedereinstieg:** als Nächstes `docs/adr/0001`–`0039` nach `docs/en/adr/` (gleiche Dateinamen; 0034 gibt es zweimal), danach `product/*`, `design/*`.
 - **Offen:** `adr/0001`–`0039`, `ANALYSE_UND_DATENLEBENSZYKLUS`, `GROW-DELETION`, `PFLANZENINTELLIGENZ_PRODUKTKONZEPT`,
   `KI_VISION_HARDWAREPLAN`, `AGENTEN_KONZEPT`, `product/*`, `design/*`, übrige Konzeptdokumente in `docs/`, sowie `SECURITY.md`
   und `DEPLOY.md` im Wurzelverzeichnis. Verlinkungen auf noch fehlende Dateien laufen bis dahin ins Leere; die Liste steht auch in

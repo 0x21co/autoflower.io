@@ -1,8 +1,8 @@
 ## 2026-12-06 (44) — Englische Dokumentation unter `docs/en/` (angefangen)
 
 - Neuer Ordner `docs/en/` mit handgemachter englischer Übersetzung der Kerndoku, gleiche Struktur und Dateinamen wie das Deutsche.
-  Übersetzt: README, CONTRIBUTING, THIRD_PARTY, FEATURES, ARCHITECTURE, MQTT, CLOUD, SPEC, BETRIEB sowie das Benutzerhandbuch bis
-  einschließlich B.4a. Der Rest steht in `docs/STATUS.md` und `README.md` (Repo-Root).
+  Übersetzt: README, CONTRIBUTING, THIRD_PARTY, FEATURES, ARCHITECTURE, MQTT, CLOUD, SPEC, BETRIEB sowie das komplette Benutzerhandbuch.
+  Das Haupt-`README.md` ist jetzt englisch (deutsche Fassung: `docs/README.de.md`). Der Rest steht in `docs/STATUS.md` und `README.md` (Repo-Root).
 - Die Co-Authored-By-Zeilen von Claude wurden aus der gesamten Git-Historie entfernt (Force-Push auf `main`, alle Commit-Hashes
   haben sich geändert; die Hashes in STATUS und CHANGELOG sind angepasst) und `.claude/settings.json` schaltet sie künftig ab.
 
