@@ -8,7 +8,7 @@
 
 **As of:** 2026-09-08  
 **Status:** Binding planning basis for the further decomposition into work packages  
-**Applies together with:** `docs/PFLANZENINTELLIGENZ_PRODUKTKONZEPT.md`, `docs/CAMERA_EDGE_NODE.md`, `docs/VISION_EDGE_SENSOR_FUSION.md` (the latter two not yet translated)
+**Applies together with:** [`PFLANZENINTELLIGENZ_PRODUKTKONZEPT.md`](PFLANZENINTELLIGENZ_PRODUKTKONZEPT.md), [`CAMERA_EDGE_NODE.md`](CAMERA_EDGE_NODE.md), [`VISION_EDGE_SENSOR_FUSION.md`](VISION_EDGE_SENSOR_FUSION.md)
 
 > **Addendum (2026-09-11): The thermal strand (MLX90640, §2/§5/§12/§13) has been
 > removed entirely — WP-247/248/249/250/252/253/273.** The RGB/thermal

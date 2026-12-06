@@ -153,10 +153,7 @@ structure and file names. Not translated (internal logs and working documents, G
 `CHANGELOG.md`, `STATUS.md`, `REVIEW.md`, `DEVELOPMENT.md`, `CLAUDE.md`/`AGENTS.md`, `OPEN_QUESTIONS.md`.
 Links to those files point to the German originals. The German README is [`docs/README.de.md`](docs/README.de.md).
 
-**Done:** `README`, `CONTRIBUTING`, `THIRD_PARTY`, `FEATURES`, `ARCHITECTURE`, `MQTT`, `CLOUD`,
-`SPEC`, `BETRIEB`, `BENUTZERHANDBUCH`, `adr/*` (0001–0039), `ANALYSE_UND_DATENLEBENSZYKLUS`, `GROW-DELETION`, `PFLANZENINTELLIGENZ_PRODUKTKONZEPT`, `KI_VISION_HARDWAREPLAN`, `AGENTEN_KONZEPT`, `product/*` (8 files; four were already English and are copied unchanged), `design/*` (the Markdown documents incl. `redesign-2026/`; the HTML mock-ups stay German-only prototypes).
+**Done:** everything in scope: `README`, `CONTRIBUTING`, `THIRD_PARTY`, `FEATURES`, `ARCHITECTURE`, `MQTT`, `CLOUD`,
+`SPEC`, `BETRIEB`, `BENUTZERHANDBUCH`, `adr/*` (0001–0039), `ANALYSE_UND_DATENLEBENSZYKLUS`, `GROW-DELETION`, `PFLANZENINTELLIGENZ_PRODUKTKONZEPT`, `KI_VISION_HARDWAREPLAN`, `AGENTEN_KONZEPT`, `CAMERA_EDGE_NODE`, `VISION_EDGE_SENSOR_FUSION`, `GROW-COMPANION-QA`, `KLIMA_AUTOMATIK_EINFACH_ERKLAERT`, `SAATGUT_WISSENSBASIS`, `TELEGRAM-NACHRICHTEN`, `WP-245_CLOUD_NODE_SENSOR_PARITY`, `WP-246_VISION_EDGE_SENSOR_FUSION`, `SECURITY` and `DEPLOY` (the latter two are the German root files, translated into `docs/en/`), `product/*` (8 files; four were already English and are copied unchanged), `design/*` (the Markdown documents incl. `redesign-2026/`; the HTML mock-ups stay German-only prototypes).
 
-**Still to translate** (links to them currently resolve to a missing file in this tree):
-`CAMERA_EDGE_NODE`, `GROW-COMPANION-QA`, `KLIMA_AUTOMATIK_EINFACH_ERKLAERT`, `SAATGUT_WISSENSBASIS`,
-`TELEGRAM-NACHRICHTEN`, `VISION_EDGE_SENSOR_FUSION`, `WP-245_CLOUD_NODE_SENSOR_PARITY`,
-`WP-246_VISION_EDGE_SENSOR_FUSION`, and `SECURITY.md` / `DEPLOY.md` from the repository root.
+**Still to translate:** nothing. Caveat: links and anchors were not checked automatically and the translations were not proofread.

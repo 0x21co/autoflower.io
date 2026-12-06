@@ -12,7 +12,7 @@ direction of the project.
 - **Larger changes** please discuss as an issue first. That saves you work if the direction
   does not fit. Architecture decisions are in [`adr/`](adr/) and stand
   until someone proposes a new ADR with a justification.
-- **Security vulnerabilities** please do not report as a public issue, see [`SECURITY.md`](../../SECURITY.md).
+- **Security vulnerabilities** please do not report as a public issue, see [`SECURITY.md`](SECURITY.md).
 
 ## License of your contributions
 

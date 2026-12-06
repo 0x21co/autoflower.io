@@ -120,7 +120,7 @@ Removed: `docker/mediamtx/`, `docker/srt-relay/`, the `/hls/` nginx location, th
 frontend. **Not removed, deliberately at the user's request:** the PTZ remote control
 (VISCA-over-IP); independent of the video transport path, it remains via
 `motherplant_edge/ptz.py`, now combined with USB/UVC image capture on the
-same (or a second, see `docs/CAMERA_EDGE_NODE.md` §18a) Pi instance.
+same (or a second, see [`CAMERA_EDGE_NODE.md`](../CAMERA_EDGE_NODE.md) §18a) Pi instance.
 
 The `obsbot_tail_air_srt` driver (`drivers/camera_obsbot_tail_air_srt.py`) stays as a
 driver name (a rename would have orphaned the existing camera row)

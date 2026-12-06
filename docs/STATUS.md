@@ -6,15 +6,14 @@ was als Nächstes ansteht. Die Geschichte der Änderungen steht in
 [`CHANGELOG.md`](CHANGELOG.md), offene Entscheidungen in [`OPEN_QUESTIONS.md`](OPEN_QUESTIONS.md),
 getroffene Entscheidungen in [`adr/`](adr/).
 
-## Englische Dokumentation unter `docs/en/` (2026-12-06, angefangen, nicht fertig)
+## Englische Dokumentation unter `docs/en/` (2026-12-06, fertig)
 - Entscheidung des Benutzers: Spiegel der Struktur unter `docs/en/` (Originale bleiben), Umfang „öffentliche Kerndoku“
   ohne CHANGELOG, STATUS, REVIEW, DEVELOPMENT, CLAUDE/AGENTS, OPEN_QUESTIONS. Dateinamen bleiben identisch zu den deutschen.
 - **Fertig:** `README` (jetzt das Haupt-`README.md` im Repo-Root; die deutsche Fassung liegt unter `docs/README.de.md`), `CONTRIBUTING`, `THIRD_PARTY`, `FEATURES`, `ARCHITECTURE`, `MQTT`, `CLOUD`, `SPEC`, `BETRIEB`, `ANALYSE_UND_DATENLEBENSZYKLUS`, `GROW-DELETION`, `PFLANZENINTELLIGENZ_PRODUKTKONZEPT`, `KI_VISION_HARDWAREPLAN`, `AGENTEN_KONZEPT`, `product/*` (8 Dateien; AI_CONTEXT, CURRENT_IMPLEMENTATION, PRODUCT_CONCEPT, UX_VISION waren schon englisch und sind unverändert kopiert), `design/*` (nur die Markdown-Dokumente inkl. `redesign-2026/`; die HTML-Mockups bleiben deutsche Prototypen), `adr/0001`–`0039` (alle 40 Dateien), `BENUTZERHANDBUCH` (komplett bis B.17; Anker `#grows-loeschen` und `#die-autonomiestufen-0-bis-5-im-detail` sind gesetzt).
-- **Wiedereinstieg:** als Nächstes die übrigen Konzeptdokumente in `docs/` nach `docs/en/` (gleiche Dateinamen).
-- **Offen:** `CAMERA_EDGE_NODE`, `GROW-COMPANION-QA`, `KLIMA_AUTOMATIK_EINFACH_ERKLAERT`, `SAATGUT_WISSENSBASIS`, `TELEGRAM-NACHRICHTEN`,
-  `VISION_EDGE_SENSOR_FUSION`, `WP-245_CLOUD_NODE_SENSOR_PARITY`, `WP-246_VISION_EDGE_SENSOR_FUSION` sowie `SECURITY.md` und `DEPLOY.md`
-  im Wurzelverzeichnis. Verlinkungen auf noch fehlende Dateien laufen bis dahin ins Leere; die Liste steht auch in
-  `README.md` (Repo-Root) (Abschnitt „Translation status“).
+- Zuletzt ergänzt: `CAMERA_EDGE_NODE`, `VISION_EDGE_SENSOR_FUSION`, `GROW-COMPANION-QA`, `KLIMA_AUTOMATIK_EINFACH_ERKLAERT`, `SAATGUT_WISSENSBASIS`,
+  `TELEGRAM-NACHRICHTEN`, `WP-245_CLOUD_NODE_SENSOR_PARITY`, `WP-246_VISION_EDGE_SENSOR_FUSION` sowie `SECURITY` und `DEPLOY` (die beiden Wurzeldateien liegen
+  übersetzt unter `docs/en/`). Damit ist der vereinbarte Umfang vollständig.
+- **Wiedereinstieg:** nichts Zwingendes offen. Sinnvoll wäre ein Link-/Anker-Check über `docs/en/` und ein Gegenlesen der Übersetzungen.
 - Konventionen der Übersetzung: Befehle, Shell-Variablen und Unterbefehle der Skripte (`instance.sh anlegen`, `PROJEKT`, …) bleiben
   unverändert deutsch, weil sie so ausgeführt werden; die Bedeutung steht in Klammern. Links auf nicht übersetzte Dateien zeigen auf
   das deutsche Original (`../STATUS.md`, `../DEVELOPMENT.md`, …), Links auf Code und Skripte tragen `../../`.
