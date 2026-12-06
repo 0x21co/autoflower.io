@@ -8,7 +8,7 @@
 - Entscheidung: `docs/adr/0039-farbschema-graphit-umschaltbar.md`. Vorlage: `docs/design/redesign-2026/varianten/F-graphit-ring-licht.html`.
 - „Heute“ ist inhaltlich unverändert (auch das kurz eingebaute Tagesdiagramm wurde auf Wunsch wieder entfernt).
 - Der Farbschema-Umschalter steht am Smartphone unter „Mehr“ neben der Sprachwahl.
-- Drei fest eingetragene Grau-/Grüntöne in `heute-entwurf.css` folgen jetzt den Variablen. **Deployed** am 2026-11-07 (zuletzt `7057213`, nach Rücknahme von Kacheln und Tagesdiagramm), am Bildschirm nicht geprüft.
+- Drei fest eingetragene Grau-/Grüntöne in `heute-entwurf.css` folgen jetzt den Variablen. **Deployed** am 2026-11-07 (zuletzt `4939ec4`, nach Rücknahme von Kacheln und Tagesdiagramm), am Bildschirm nicht geprüft.
 
 ## 2026-11-05 (42) — Agent-Karten einzeln abrufbar
 
@@ -26,7 +26,7 @@
   Playbooks als Prompt, Resource und `playbook_get`. Regeln um „Direkt ausführen" ergänzt.
 - Geklärt: ohne `occurred_at` setzt der Server „jetzt". Typ-Liste steht im Playbook, keine API-Validierung.
 - Notizen-Suche: der Agent durchsucht `grow_history` selbst (kein Suchindex). Baustein 2 bleibt zurückgestellt.
-- Deployed 2026-11-05 (`cf37de2`).
+- Deployed 2026-11-05 (`d8d788c`).
 
 ## 2026-11-04 (40) — MCP: `api_write` nimmt `body` auch als JSON-Text
 
@@ -61,7 +61,7 @@
 - Änderungen durch Agenten stehen im Audit Log als Akteur `agent` (`mcp:<Token-Name>`) mit Begründung.
 - nginx-Vorlagen (Cloud-Proxy, Host-Proxy, Hub) reichen `/mcp` direkt ans Backend.
 - Doku: `BETRIEB.md` Abschnitt 14.
-- Deployed 767daa9 auf die Live-Instanz (2026-11-03, `update.sh`, Migration `0082` läuft beim Start).
+- Deployed 64f50aa auf die Live-Instanz (2026-11-03, `update.sh`, Migration `0082` läuft beim Start).
 
 ## 2026-11-03 (38) — ADR-0037: MCP-Server je Instanz
 

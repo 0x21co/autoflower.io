@@ -1,12 +1,12 @@
 # STATUS
-Stand: 2026-11-05 · Commit: siehe `git log -1` (Live-Stand `4fda8ba`; danach `cbdcdd6` Playbooks, deployed)
+Stand: 2026-11-05 · Commit: siehe `git log -1` (Live-Stand `b612054`; danach `fc1ce19` Playbooks, deployed)
 
 Diese Datei ist der Wiedereinstiegspunkt: wo das Projekt steht, was bekannt unfertig ist und
 was als Nächstes ansteht. Die Geschichte der Änderungen steht in
 [`CHANGELOG.md`](CHANGELOG.md), offene Entscheidungen in [`OPEN_QUESTIONS.md`](OPEN_QUESTIONS.md),
 getroffene Entscheidungen in [`adr/`](adr/).
 
-## Oberfläche: Graphit und Kopfkacheln (2026-11-07, WP-565, deployed `7057213`)
+## Oberfläche: Graphit und Kopfkacheln (2026-11-07, WP-565, deployed `4939ec4`)
 - Gebaut: Farbschema Graphit (Standard) und Nachtwald (alt) umschaltbar (`lib/theme.ts`, `components/Farbschema.tsx`,
   `app/graphit.css`), obere Navigationsleiste ab 861 px, Heute bleibt wie zuvor
   (Ring-, Licht-Kachel und Tagesdiagramm wurden auf Wunsch wieder entfernt). Entscheidung: `adr/0039-farbschema-graphit-umschaltbar.md`.
@@ -27,7 +27,7 @@ getroffene Entscheidungen in [`adr/`](adr/).
 - Falle: `tests/automation-levels` und `nodeSetup` lesen `../backend/tests/fixtures` und brauchen das Container-Layout
   (`/frontend`, `/backend`); im Einzelordner-Mount schlagen sie fehl, das ist kein Fehler im Code.
 
-## Agent Baustein 1 (2026-11-05, `cbdcdd6`, deployed)
+## Agent Baustein 1 (2026-11-05, `fc1ce19`, deployed)
 - Playbooks `karten` (alle Use-Case-Karten, Sprachmodus, phasenabhängige Vorschläge, Einstieg) und `notizen` (Notiz per Satz,
   Tagebuch-Suche), DE/EN, in `backend/api/mcp_playbooks/`; Regeln um „Direkt ausführen" ergänzt.
 - **Offen:** `tests/test_mcp_task_tools.py` lief auf dem Entwicklungsrechner nicht (pytest fehlt) — nur per Skript geprüft; vor dem
