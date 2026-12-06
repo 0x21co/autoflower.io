@@ -4,8 +4,8 @@ As of: 2026-09-01 · Historical decision of 2026-09-01; since 2026-09-08
 **superseded** for the current plant intelligence, **not to be implemented as a control mandate**.
 
 > The current product basis is the
-> [plant intelligence product concept](../../PFLANZENINTELLIGENZ_PRODUKTKONZEPT.md) (German),
-> made concrete by the [hardware plan](../../KI_VISION_HARDWAREPLAN.md) (German).
+> [plant intelligence product concept](../PFLANZENINTELLIGENZ_PRODUKTKONZEPT.md),
+> made concrete by the [hardware plan](../KI_VISION_HARDWAREPLAN.md).
 > Rule synthesis, actuator access and adaptive setpoint changes are not part of it.
 > The following draft is kept as decision history. Phase context,
 > versioned templates and sources may continue to be used for observation and comparison;

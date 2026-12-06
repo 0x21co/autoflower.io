@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-03 · **Status:** accepted (decisions by the user on 2026-11-03) ·
 **ADR:** 0037 (MCP server per instance), 0004 (safety gateway) · **WP:** 558–564 ·
-**Concept:** [`../AGENTEN_KONZEPT.md`](../../AGENTEN_KONZEPT.md) (German)
+**Concept:** [`../AGENTEN_KONZEPT.md`](../AGENTEN_KONZEPT.md)
 
 ## Context
 

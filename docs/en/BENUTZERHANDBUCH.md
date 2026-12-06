@@ -1801,7 +1801,7 @@ In other words: at level 0 the system already collects and analyzes data. Level 
 does not switch "thinking" on but allows existing active rules to act.
 Level 2 allows, for the first time, deriving new recommendations from the analysis. Which
 analysis results arise, how they are stored and what happens when a
-grow is deleted is explained in [Analysis and data lifecycle](../ANALYSE_UND_DATENLEBENSZYKLUS.md) (German).
+grow is deleted is explained in [Analysis and data lifecycle](ANALYSE_UND_DATENLEBENSZYKLUS.md).
 
 #### 3. Common prerequisites
 

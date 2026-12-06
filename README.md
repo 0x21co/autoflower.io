@@ -154,9 +154,9 @@ structure and file names. Not translated (internal logs and working documents, G
 Links to those files point to the German originals. The German README is [`docs/README.de.md`](docs/README.de.md).
 
 **Done:** `README`, `CONTRIBUTING`, `THIRD_PARTY`, `FEATURES`, `ARCHITECTURE`, `MQTT`, `CLOUD`,
-`SPEC`, `BETRIEB`, `BENUTZERHANDBUCH`, `adr/*` (0001–0039), `product/*` (8 files; four were already English and are copied unchanged), `design/*` (the Markdown documents incl. `redesign-2026/`; the HTML mock-ups stay German-only prototypes).
+`SPEC`, `BETRIEB`, `BENUTZERHANDBUCH`, `adr/*` (0001–0039), `ANALYSE_UND_DATENLEBENSZYKLUS`, `GROW-DELETION`, `PFLANZENINTELLIGENZ_PRODUKTKONZEPT`, `KI_VISION_HARDWAREPLAN`, `AGENTEN_KONZEPT`, `product/*` (8 files; four were already English and are copied unchanged), `design/*` (the Markdown documents incl. `redesign-2026/`; the HTML mock-ups stay German-only prototypes).
 
 **Still to translate** (links to them currently resolve to a missing file in this tree):
-`ANALYSE_UND_DATENLEBENSZYKLUS`, `GROW-DELETION`,
-`PFLANZENINTELLIGENZ_PRODUKTKONZEPT`, `KI_VISION_HARDWAREPLAN`, `AGENTEN_KONZEPT`, plus the remaining concept documents in `docs/`, and `SECURITY.md` / `DEPLOY.md`
-from the repository root.
+`CAMERA_EDGE_NODE`, `GROW-COMPANION-QA`, `KLIMA_AUTOMATIK_EINFACH_ERKLAERT`, `SAATGUT_WISSENSBASIS`,
+`TELEGRAM-NACHRICHTEN`, `VISION_EDGE_SENSOR_FUSION`, `WP-245_CLOUD_NODE_SENSOR_PARITY`,
+`WP-246_VISION_EDGE_SENSOR_FUSION`, and `SECURITY.md` / `DEPLOY.md` from the repository root.
