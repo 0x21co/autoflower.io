@@ -9,10 +9,10 @@ getroffene Entscheidungen in [`adr/`](adr/).
 ## Englische Dokumentation unter `docs/en/` (2026-12-06, angefangen, nicht fertig)
 - Entscheidung des Benutzers: Spiegel der Struktur unter `docs/en/` (Originale bleiben), Umfang „öffentliche Kerndoku“
   ohne CHANGELOG, STATUS, REVIEW, DEVELOPMENT, CLAUDE/AGENTS, OPEN_QUESTIONS. Dateinamen bleiben identisch zu den deutschen.
-- **Fertig:** `README` (jetzt das Haupt-`README.md` im Repo-Root; die deutsche Fassung liegt unter `docs/README.de.md`), `CONTRIBUTING`, `THIRD_PARTY`, `FEATURES`, `ARCHITECTURE`, `MQTT`, `CLOUD`, `SPEC`, `BETRIEB`, `adr/0001`–`0039` (alle 40 Dateien), `BENUTZERHANDBUCH` (komplett bis B.17; Anker `#grows-loeschen` und `#die-autonomiestufen-0-bis-5-im-detail` sind gesetzt).
-- **Wiedereinstieg:** als Nächstes `docs/product/*` nach `docs/en/product/`, danach `docs/design/*` nach `docs/en/design/`.
+- **Fertig:** `README` (jetzt das Haupt-`README.md` im Repo-Root; die deutsche Fassung liegt unter `docs/README.de.md`), `CONTRIBUTING`, `THIRD_PARTY`, `FEATURES`, `ARCHITECTURE`, `MQTT`, `CLOUD`, `SPEC`, `BETRIEB`, `product/*` (8 Dateien; AI_CONTEXT, CURRENT_IMPLEMENTATION, PRODUCT_CONCEPT, UX_VISION waren schon englisch und sind unverändert kopiert), `adr/0001`–`0039` (alle 40 Dateien), `BENUTZERHANDBUCH` (komplett bis B.17; Anker `#grows-loeschen` und `#die-autonomiestufen-0-bis-5-im-detail` sind gesetzt).
+- **Wiedereinstieg:** als Nächstes `docs/design/*` nach `docs/en/design/`.
 - **Offen:** `ANALYSE_UND_DATENLEBENSZYKLUS`, `GROW-DELETION`, `PFLANZENINTELLIGENZ_PRODUKTKONZEPT`,
-  `KI_VISION_HARDWAREPLAN`, `AGENTEN_KONZEPT`, `product/*`, `design/*`, übrige Konzeptdokumente in `docs/`, sowie `SECURITY.md`
+  `KI_VISION_HARDWAREPLAN`, `AGENTEN_KONZEPT`, `design/*`, übrige Konzeptdokumente in `docs/`, sowie `SECURITY.md`
   und `DEPLOY.md` im Wurzelverzeichnis. Verlinkungen auf noch fehlende Dateien laufen bis dahin ins Leere; die Liste steht auch in
   `README.md` (Repo-Root) (Abschnitt „Translation status“).
 - Konventionen der Übersetzung: Befehle, Shell-Variablen und Unterbefehle der Skripte (`instance.sh anlegen`, `PROJEKT`, …) bleiben
